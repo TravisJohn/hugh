@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, Circle, Loader2, RotateCcw } from "lucide-react";
+import { AlertCircle, CheckCircle2, Circle, CircleDot, Loader2, RotateCcw } from "lucide-react";
 import type { MasteryTopic } from "@/lib/mastery/topics";
 
 export type TopicListState =
@@ -17,14 +17,19 @@ interface Props {
   /** Wrong beliefs stated and not yet taken back. Any left at the end fail the card. */
   heldCount: number;
   list:      TopicListState;
+  /** The topic Hugh is asking about. Null before a session, after it, and once none is open. */
+  current:   string | null;
 }
 
 /**
- * What to talk about, and what has been covered so far. Names only, so nothing
- * here can be read out as an answer. It never scrolls (Rule 4): at the column
- * width MasteryClient gives it, the tallest real card fits a window 600px high.
+ * The card's topics, the one Hugh is asking about, and what has been covered so
+ * far. Names only: the course's sentence for the current topic sits beside
+ * Hugh's question in MasteryClient, because here the longest one would push the
+ * tallest card past the window. It never scrolls (Rule 4): at the column width
+ * MasteryClient gives it, the tallest real card fits a window 600px high, and
+ * the highlight adds no height.
  */
-export default function TopicPanel({ topics, covered, heldCount, list }: Props) {
+export default function TopicPanel({ topics, covered, heldCount, list, current }: Props) {
   const done = new Set(covered);
 
   return (
@@ -65,14 +70,24 @@ export default function TopicPanel({ topics, covered, heldCount, list }: Props) 
         <ul className="space-y-1.5 [@media(max-height:660px)]:space-y-1">
           {topics.map(topic => {
             const ticked = done.has(topic.ref);
+            const asking = topic.ref === current;
             return (
-              <li key={topic.ref} className="flex items-start gap-2">
+              <li
+                key={topic.ref}
+                aria-current={asking ? "step" : undefined}
+                className={`-mx-1.5 flex items-start gap-2 rounded-md px-1.5 ${asking ? "bg-sky-500/10 ring-1 ring-sky-500/30" : ""}`}
+              >
                 {ticked
                   ? <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-green-400" aria-hidden />
+                  : asking
+                  ? <CircleDot size={14} className="mt-0.5 shrink-0 text-sky-300" aria-hidden />
                   : <Circle size={14} className="mt-0.5 shrink-0 text-slate-600" aria-hidden />}
-                <span title={topic.label} className={`line-clamp-2 text-[13px] leading-snug transition-colors ${ticked ? "text-slate-500" : "text-slate-200"}`}>
+                <span title={topic.label} className={`line-clamp-2 text-[13px] leading-snug transition-colors ${
+                  asking ? "text-sky-100" : ticked ? "text-slate-500" : "text-slate-200"
+                }`}>
                   {topic.label}
                   {ticked && <span className="sr-only"> (covered)</span>}
+                  {asking && <span className="sr-only"> (Hugh is asking about this)</span>}
                 </span>
               </li>
             );

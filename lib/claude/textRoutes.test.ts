@@ -29,7 +29,7 @@ const cases = [
   { name: "summary", post: summary, body: { topic: "SQL joins", messages } },
   { name: "refine", post: refine, body: { topic: "SQL joins", answers: [{ question: "Why?", answer: "Reporting" }] } },
   { name: "goals", post: goals, body: { topic: "SQL joins", end_date: "2026-12-01", answers: [{ question: "Why?", answer: "Reporting" }] } },
-  { name: "session", post: session, body: { phase: "turn", sessionId: "00000000-0000-0000-0000-000000000001", said: "A join combines rows by matching keys", recent: [] } },
+  { name: "session", post: session, body: { phase: "turn", sessionId: "00000000-0000-0000-0000-000000000001", said: "A join combines rows by matching keys", recent: [], focus: "p1", followUp: false } },
 ];
 /** What the mastery check replies. Every other route reads the default completion. */
 const TURN_CHECK = '{"covered":[],"stated":[],"corrected":[],"reply":"Go on."}';

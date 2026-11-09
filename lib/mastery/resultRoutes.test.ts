@@ -39,6 +39,7 @@ import { POST as answerRoute } from "@/app/api/tracker/review/answer/route";
 import { POST as submitRoute } from "@/app/api/tracker/review/submit/route";
 import { recordOperation } from "@/lib/observability/record";
 import { logUsage } from "@/lib/usage";
+import { followUpLine, maxTurns, moveOnLine } from "@/lib/mastery/interview";
 
 let userReplies: Result[];
 let serviceReplies: Result[];
@@ -93,7 +94,9 @@ function sessionCall(body: object) {
   }));
 }
 const startCall  = () => sessionCall({ phase: "start", milestoneId: "card" });
-const turnCall   = (said: string) => sessionCall({ phase: "turn", sessionId: "sess", said, recent: [] });
+/** A turn answering Hugh's question on `focus`; by default his first question, on the first topic. */
+const turnCall   = (said: string, focus: string | null = "p1", followUp = false) =>
+  sessionCall({ phase: "turn", sessionId: "sess", said, recent: [], focus, followUp });
 const finishCall = () => sessionCall({ phase: "finish", sessionId: "sess" });
 
 /** The server's record of a session in progress. */
@@ -309,14 +312,15 @@ describe("review submit: the server grades and records the pass", () => {
 describe("mastery start: the server opens the session and holds its list", () => {
   const noted = (count: number) => ({ data: null, error: null, count }) as Result;
 
-  it("opens with the service role, sends names only, and spends nothing", async () => {
+  it("opens with the service role, sends the list with a turn per topic and a few spare, and spends nothing", async () => {
     userReplies.push(owned(), noted(2));
     serviceReplies.push(reply(null), reply({ id: "sess" }));
     const res = await startCall();
     expect(await res.json()).toEqual({
       sessionId: "sess",
-      topics: CHECKLIST.map(p => ({ ref: p.id, label: p.text })),
-      turnsLeft: 12,
+      // An older card: its label is its whole item, so there is no summary to add.
+      topics: CHECKLIST.map(p => ({ ref: p.id, label: p.text, summary: null })),
+      turnsLeft: maxTurns(CHECKLIST.length),
     });
     expect(serviceInsert).toHaveBeenCalledWith({ user_id: "alice", milestone_id: "card", topic_refs: ["p1", "p2", "p3", "p4"] });
     expect(userInsert).not.toHaveBeenCalled();
@@ -373,12 +377,16 @@ describe("mastery turn: ticks are earned on the server and held there", () => {
   const SAID = "VIF tells you how much the variance of a coefficient is inflated";
   const QUOTE = "variance of a coefficient is inflated";
 
-  it("holds a verified tick with the service role, and tells the page where it stands", async () => {
+  it("holds a verified tick with the service role, and tells the page where it stands and what Hugh asks next", async () => {
     serviceReplies.push(heldSession({ covered: ["p2"], turns: 3 }), reply({ id: "sess" }));
     userReplies.push(owned(), reply([{ title: "Note", body: "x" }]));
-    checked({ covered: [{ ref: "p1", quote: QUOTE }], reply: "Say more." });
+    // p1 answered, p2 already covered, so the next open topic is p3.
+    checked({ covered: [{ ref: "p1", quote: QUOTE }], asking: "p3", reply: "Good. What about dropping one?" });
     const res = await turnCall(SAID);
-    expect(await res.json()).toEqual({ reply: "Say more.", covered: ["p2", "p1"], heldCount: 0, turnsLeft: 8 });
+    expect(await res.json()).toEqual({
+      reply: "Good. What about dropping one?", covered: ["p2", "p1"], heldCount: 0,
+      turnsLeft: maxTurns(4) - 4, focus: "p3", followUp: false,
+    });
     expect(serviceUpdate).toHaveBeenCalledWith({ covered: ["p2", "p1"], held: [], turns: 4 });
     expect(userUpdate).not.toHaveBeenCalled();
   });
@@ -386,9 +394,42 @@ describe("mastery turn: ticks are earned on the server and held there", () => {
   it("ticks nothing on a quote the learner never said, and records that it threw one out", async () => {
     serviceReplies.push(heldSession(), reply({ id: "sess" }));
     userReplies.push(owned(), reply([{ title: "Note", body: "x" }]));
-    checked({ covered: [{ ref: "p1", quote: "words nobody ever said" }] });
+    checked({ covered: [{ ref: "p1", quote: "words nobody ever said" }], asking: "p2" });
     expect((await (await turnCall(SAID)).json()).covered).toEqual([]);
-    expect(recordOperation).toHaveBeenCalledWith(expect.objectContaining({ detail: { phase: "turn", rejected: 1 } }));
+    expect(recordOperation).toHaveBeenCalledWith(expect.objectContaining({ detail: { phase: "turn", rejected: 1, offScript: true } }));
+  });
+
+  it("follows up once on a topic the answer missed, in the model's words when it asks about that topic", async () => {
+    serviceReplies.push(heldSession(), reply({ id: "sess" }));
+    userReplies.push(owned(), reply([{ title: "Note", body: "x" }]));
+    checked({ asking: "p1", reply: "What does it tell you about the coefficient?" });
+    const body = await (await turnCall("um I'm not sure")).json();
+    expect(body).toMatchObject({ reply: "What does it tell you about the coefficient?", focus: "p1", followUp: true });
+  });
+
+  it("moves on after the follow-up, even when that missed too, so one topic can't eat the session", async () => {
+    serviceReplies.push(heldSession(), reply({ id: "sess" }));
+    userReplies.push(owned(), reply([{ title: "Note", body: "x" }]));
+    checked({ asking: "p2", reply: "Let's leave that. When is VIF too high?" });
+    const body = await (await turnCall("still not sure", "p1", true)).json();
+    expect(body).toMatchObject({ reply: "Let's leave that. When is VIF too high?", focus: "p2", followUp: false });
+  });
+
+  it("says its own line when the model asks about a different topic, so a quote thrown out can't skip one", async () => {
+    serviceReplies.push(heldSession(), reply({ id: "sess" }));
+    userReplies.push(owned(), reply([{ title: "Note", body: "x" }]));
+    // The model thinks p1 was covered and moves on; the server throws the quote out and stays on p1.
+    checked({ covered: [{ ref: "p1", quote: "words nobody ever said" }], asking: "p2", reply: "Great. Now, when is VIF too high?" });
+    const body = await (await turnCall(SAID)).json();
+    expect(body).toMatchObject({ reply: followUpLine("What VIF measures"), focus: "p1", followUp: true });
+  });
+
+  it("starts from the top when the page names a topic that isn't on this card", async () => {
+    serviceReplies.push(heldSession({ covered: ["p1"] }), reply({ id: "sess" }));
+    userReplies.push(owned(), reply([{ title: "Note", body: "x" }]));
+    checked({});
+    const body = await (await turnCall(SAID, "not-a-topic", true)).json();
+    expect(body).toMatchObject({ reply: moveOnLine("When VIF is too high"), focus: "p2", followUp: false });
   });
 
   it("logs what the check cost, under the name the budget gate used", async () => {
@@ -425,7 +466,7 @@ describe("mastery turn: ticks are earned on the server and held there", () => {
   });
 
   it("spends nothing once the session has used all its turns", async () => {
-    serviceReplies.push(heldSession({ turns: 12 }));
+    serviceReplies.push(heldSession({ turns: maxTurns(4) }));
     expect((await turnCall(SAID)).status).toBe(409);
     expect(mocks.ai).not.toHaveBeenCalled();
   });

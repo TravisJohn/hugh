@@ -13,7 +13,10 @@ interface UseSpeechRecognitionReturn {
   problem:      MicProblem | null;
   start:        () => void;
   stop:         () => void;
+  /** Stops the mic and empties the transcript. */
   reset:        () => void;
+  /** Empties the transcript and leaves the mic as it is, for when what was said is being set aside. */
+  clear:        () => void;
 }
 
 export function useSpeechRecognition(): UseSpeechRecognitionReturn {
@@ -106,11 +109,15 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
     try { recognitionRef.current.stop(); } catch { /* already stopped */ }
   }, []);
 
-  const reset = useCallback(() => {
-    stop();
+  const clear = useCallback(() => {
     setFinalTranscript('');
     setInterimTranscript('');
-  }, [stop]);
+  }, []);
+
+  const reset = useCallback(() => {
+    stop();
+    clear();
+  }, [stop, clear]);
 
   // While recording: show live transcript (final + interim in progress).
   // After stop: finalTranscript only (interimTranscript cleared on stop).
@@ -118,5 +125,5 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
     ? finalTranscript + interimTranscript
     : finalTranscript;
 
-  return { transcript, isRecording, isSupported, problem, start, stop, reset };
+  return { transcript, isRecording, isSupported, problem, start, stop, reset, clear };
 }

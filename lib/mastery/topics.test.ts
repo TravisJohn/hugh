@@ -49,13 +49,27 @@ describe("where a card's topics come from", () => {
 });
 
 describe("what reaches the browser", () => {
-  it("sends names only, so the panel holds nothing that can be read out as an answer", () => {
+  it("sends each course topic with the course's own sentence, to help the learner gather their thoughts", () => {
     const found = cardTopics(COURSE_CARD, null);
     if (found.kind !== "ok") throw new Error("the collinearity card must ground");
     const sent = topicsForBrowser(found.topics);
-    expect(sent.length).toBe(found.topics.length);
-    for (const topic of sent) expect(Object.keys(topic).sort()).toEqual(["label", "ref"]);
-    for (const { point } of found.topics) expect(JSON.stringify(sent)).not.toContain(point);
+    expect(sent).toEqual(found.topics.map(t => ({ ref: t.ref, label: t.label, summary: t.point })));
+  });
+
+  it("sends an older card's topics with no summary, because its label already is the whole item", () => {
+    const found = cardTopics(null, [{ id: "p1", text: "Why joins matter" }]);
+    if (found.kind !== "ok") throw new Error("an older card with a checklist has topics");
+    expect(topicsForBrowser(found.topics)).toEqual([{ ref: "p1", label: "Why joins matter", summary: null }]);
+  });
+
+  it("never sends a wrong belief or its correction, which would tell the learner what is being watched for", () => {
+    const found = cardTopics(COURSE_CARD, null);
+    if (found.kind !== "ok" || !found.ground) throw new Error("the collinearity card must ground");
+    const sent = JSON.stringify(topicsForBrowser(found.topics));
+    for (const m of cardMisconceptions(found.ground)) {
+      expect(sent).not.toContain(m.claim);
+      expect(sent).not.toContain(m.correction);
+    }
   });
 });
 

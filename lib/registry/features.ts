@@ -202,7 +202,7 @@ export const FEATURES: readonly FeatureDefinition[] = [
     id:    "mastery",
     label: "Prove mastery",
     kind:  "learner",
-    blurb: "Explain a card's topics out loud, in any order: a model ticks each one as it is covered, and the server scores the ticks and records the result.",
+    blurb: "Hugh asks about a card's topics one at a time and the learner answers out loud: a model ticks each one as it is covered, and the server scores the ticks and records the result.",
     routes: ["/mastery/[milestoneId]"],
     apiRoutes: ["tracker/mastery/session"],
     libDirs:       ["mastery"],
@@ -222,7 +222,7 @@ export const FEATURES: readonly FeatureDefinition[] = [
     activityFeatures: ["mastery"],
     operations: ["mastery.session"],
     spendsTokens: true,
-    tests: 5,
+    tests: 6,
   },
   {
     id:    "code",

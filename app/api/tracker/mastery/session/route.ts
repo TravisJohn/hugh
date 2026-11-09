@@ -16,7 +16,8 @@ import {
   cardMisconceptions, cardTopics, coverageFeedback, coverageScore, coverageSummary, topicsForBrowser,
   type CardTopics,
 } from "@/lib/mastery/topics";
-import { applyTurnCheck, MAX_TURNS, parseTurnCheck, turnCheckPrompt } from "@/lib/mastery/turnCheck";
+import { applyTurnCheck, parseTurnCheck, turnCheckPrompt } from "@/lib/mastery/turnCheck";
+import { ALL_COVERED_LINE, focusAfterTurn, maxTurns, settleReply, type Focus } from "@/lib/mastery/interview";
 
 const anthropic = claudeClient();
 
@@ -173,17 +174,26 @@ async function startSession(userId: string, milestoneId: string): Promise<NextRe
   return NextResponse.json({
     sessionId: (data as { id: string }).id,
     topics:    topicsForBrowser(found.value.topics),
-    turnsLeft: MAX_TURNS,
+    turnsLeft: maxTurns(found.value.topics.length),
   });
 }
 
-/** Check one turn against the topics still open, and hold what it earned. */
-async function takeTurn(userId: string, sessionId: string, said: string, recent: SessionMessage[]): Promise<NextResponse> {
+interface TurnInput {
+  said:   string;
+  recent: SessionMessage[];
+  /** What the browser says Hugh last asked about. It only steers his next question, never a tick. */
+  focus:  Focus;
+}
+
+/** Check one turn against the topics still open, hold what it earned, and choose Hugh's next question. */
+async function takeTurn(userId: string, sessionId: string, { said, recent, focus }: TurnInput): Promise<NextResponse> {
   const loaded = await loadOwnSession(sessionId, userId);
   if (!loaded.ok) return loaded.response;
   const session = loaded.value;
   if (session.finished_at) return NextResponse.json({ error: "This session has already finished." }, { status: 409 });
-  if (session.turns >= MAX_TURNS) return NextResponse.json({ error: "This session has used all its turns. Press Finish." }, { status: 409 });
+  // Counted from the list the session began with, which is what its turns were sized by.
+  const limit = maxTurns(session.topic_refs.length);
+  if (session.turns >= limit) return NextResponse.json({ error: "This session has used all its turns. Press Finish." }, { status: 409 });
 
   const card = await loadOwnedCard(session.milestone_id, userId);
   if (!card.ok) return card.response;
@@ -196,11 +206,11 @@ async function takeTurn(userId: string, sessionId: string, said: string, recent:
   const ticked    = new Set(session.covered);
   const open      = topics.filter(t => !ticked.has(t.ref));
   const beliefs   = cardMisconceptions(found.value.ground).map(m => ({ ref: m.ref, claim: m.claim }));
-  const turnsLeft = MAX_TURNS - session.turns;
+  const turnsLeft = limit - session.turns;
 
   // Nothing left to judge, so nothing to spend.
   if (open.length === 0 && session.held.length === 0) {
-    return NextResponse.json({ reply: "That's every topic. Press Finish when you're ready.", covered: session.covered, heldCount: 0, turnsLeft });
+    return NextResponse.json({ reply: ALL_COVERED_LINE, covered: session.covered, heldCount: 0, turnsLeft, focus: null, followUp: false });
   }
 
   let notes: string | null = null;
@@ -216,7 +226,7 @@ async function takeTurn(userId: string, sessionId: string, said: string, recent:
       model:      MODEL,
       max_tokens: 1024,
       messages:   [{ role: "user", content: turnCheckPrompt({
-        cardTitle: card.value.title, open, beliefs, held: session.held, notes, recent, said,
+        cardTitle: card.value.title, topics, covered: session.covered, focus, beliefs, held: session.held, notes, recent, said,
       }) }],
     });
     void logUsage({ userId, model: MODEL, feature: "mastery/session", tokensIn: completion.usage.input_tokens, tokensOut: completion.usage.output_tokens });
@@ -255,16 +265,29 @@ async function takeTurn(userId: string, sessionId: string, said: string, recent:
         : NextResponse.json({ error: "Hugh checked that but couldn't save it." }, { status: 500 });
     }
 
-    // Counts only. A rising `rejected` means the check is drifting, and the learner's words stay out of it.
+    // Where Hugh goes next is decided from the ticks the server kept, not the
+    // model's view of them, so a quote thrown out can't skip a topic.
+    const next = focusAfterTurn({
+      order: topics.map(t => t.ref), covered: applied.covered, focus,
+      newlyHeld: applied.held.some(ref => !session.held.includes(ref)),
+    });
+    const settled = settleReply({
+      asking: check.asking, reply: stripEmphasis(check.reply), expected: next, topics, heldCount: applied.held.length,
+    });
+
+    // Counts only. A rising `rejected` means the check is drifting, a rising
+    // `offScript` that the model is losing the order, and the learner's words stay out of it.
     void recordOperation({
       userId, operation: "mastery.session", outcome: "ok",
-      durationMs: Date.now() - startedAt, detail: { phase: "turn", rejected: applied.rejected },
+      durationMs: Date.now() - startedAt, detail: { phase: "turn", rejected: applied.rejected, offScript: settled.offScript },
     });
     return NextResponse.json({
-      reply:     stripEmphasis(check.reply),
+      reply:     settled.reply,
       covered:   applied.covered,
       heldCount: applied.held.length,
       turnsLeft: turnsLeft - 1,
+      focus:     next.ref,
+      followUp:  next.followUp,
     });
   } catch (err) {
     const refusal = textBudgetResponse(err);
@@ -337,7 +360,9 @@ export async function POST(request: NextRequest) {
 
   switch (body.phase) {
     case "start":  return startSession(userId, body.milestoneId);
-    case "turn":   return takeTurn(userId, body.sessionId, body.said, body.recent);
+    case "turn":   return takeTurn(userId, body.sessionId, {
+      said: body.said, recent: body.recent, focus: { ref: body.focus, followUp: body.followUp },
+    });
     case "finish": return finishSession(userId, body.sessionId);
     default:       return NextResponse.json({ error: "Invalid phase" }, { status: 400 });
   }

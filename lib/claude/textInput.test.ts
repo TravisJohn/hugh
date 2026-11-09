@@ -47,15 +47,17 @@ describe("text request boundaries", () => {
   it("accepts a mastery session's three steps, each with only what that step needs", () => {
     const id = "00000000-0000-0000-0000-000000000001";
     const start = { phase: "start", milestoneId: id };
-    const turn = { phase: "turn", sessionId: id, said: "VIF measures inflation", recent: [] };
+    const turn = { phase: "turn", sessionId: id, said: "VIF measures inflation", recent: [], focus: "vif:1", followUp: false };
     const finish = { phase: "finish", sessionId: id };
     expect(parseTextBody("session", start)).toEqual(start);
     expect(parseTextBody("session", turn)).toEqual(turn);
     expect(parseTextBody("session", finish)).toEqual(finish);
+    // Once no topic is open, Hugh is not asking about one.
+    expect(parseTextBody("session", { ...turn, focus: null })).toEqual({ ...turn, focus: null });
   });
   it("refuses a browser naming its own ticks, score or result in a mastery request", () => {
     const id = "00000000-0000-0000-0000-000000000001";
-    expect(() => parseTextBody("session", { phase: "turn", sessionId: id, said: "x", recent: [], covered: ["a:1"] })).toThrow();
+    expect(() => parseTextBody("session", { phase: "turn", sessionId: id, said: "x", recent: [], focus: null, followUp: false, covered: ["a:1"] })).toThrow();
     expect(() => parseTextBody("session", { phase: "finish", sessionId: id, score: 10 })).toThrow();
     expect(() => parseTextBody("session", { phase: "start", milestoneId: id, topic_refs: ["a:1"] })).toThrow();
   });
@@ -66,8 +68,12 @@ describe("text request boundaries", () => {
       { phase: ["start"], milestoneId: id },
       { phase: "start", milestoneId: "oops" },
       { phase: "finish", sessionId: "oops" },
-      { phase: "turn", sessionId: id, said: "   ", recent: [] },
-      { phase: "turn", sessionId: id, said: "x", recent: {} },
+      { phase: "turn", sessionId: id, said: "   ", recent: [], focus: null, followUp: false },
+      { phase: "turn", sessionId: id, said: "x", recent: {}, focus: null, followUp: false },
+      { phase: "turn", sessionId: id, said: "x", recent: [], focus: null },
+      { phase: "turn", sessionId: id, said: "x", recent: [], focus: null, followUp: "yes" },
+      { phase: "turn", sessionId: id, said: "x", recent: [], focus: 3, followUp: false },
+      { phase: "turn", sessionId: id, said: "x", recent: [], focus: "a".repeat(129), followUp: false },
     ]) {
       expect(() => parseTextBody("session", body)).toThrow();
     }
@@ -75,9 +81,9 @@ describe("text request boundaries", () => {
   it("bounds how much earlier conversation a mastery turn may send", () => {
     const id = "00000000-0000-0000-0000-000000000001";
     const recent = Array.from({ length: 6 }, (_, i) => ({ role: i % 2 ? "learner" : "hugh", text: "A short response" }));
-    const accepted = parseTextBody("session", { phase: "turn", sessionId: id, said: "x", recent });
+    const accepted = parseTextBody("session", { phase: "turn", sessionId: id, said: "x", recent, focus: null, followUp: false });
     expect(accepted.phase === "turn" && accepted.recent).toEqual(recent);
-    expect(() => parseTextBody("session", { phase: "turn", sessionId: id, said: "x", recent: [...recent, ...recent] })).toThrow();
+    expect(() => parseTextBody("session", { phase: "turn", sessionId: id, said: "x", recent: [...recent, ...recent], focus: null, followUp: false })).toThrow();
   });
 });
 

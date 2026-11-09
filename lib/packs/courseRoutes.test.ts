@@ -127,19 +127,21 @@ describe("a mastery session on a course card (PRD row 4)", () => {
     id: "sess", milestone_id: "card", topic_refs: refs, covered: [], held: [], turns: 1, finished_at: null, ...over,
   });
   const start = () => session(post(URL, { phase: "start", milestoneId: "card" }));
-  const turn = (said: string) => session(post(URL, { phase: "turn", sessionId: "sess", said, recent: [] }));
+  const turn = (said: string) => session(post(URL, { phase: "turn", sessionId: "sess", said, recent: [], focus: refs[0], followUp: false }));
   const finish = () => session(post(URL, { phase: "finish", sessionId: "sess" }));
   const check = (over: Record<string, unknown> = {}) => mocks.ai.mockResolvedValue(text(JSON.stringify({
     covered: [], stated: [], corrected: [], reply: "Go on.", ...over,
   })));
   const noted = { data: null, error: null, count: 1 } as Result;
 
-  it("offers the pack's topics by name, keeping the statements behind them on the server", async () => {
+  it("offers the pack's topics with the course's own sentence for each, and keeps its wrong beliefs on the server", async () => {
     userReplies = [card(COURSE_CARD), noted];
     serviceReplies = [reply(null), reply({ id: "sess" })];
     const body = await (await start()).json();
     expect(body.topics.map((t: { ref: string }) => t.ref)).toEqual(refs);
-    expect(JSON.stringify(body)).not.toContain(ground.concepts[0]!.keyPoints[0]!.text);
+    expect(body.topics[0].summary).toBe(ground.concepts[0]!.keyPoints[0]!.text);
+    expect(JSON.stringify(body)).not.toContain(vif.claim);
+    expect(JSON.stringify(body)).not.toContain(vif.correction);
     expect(mocks.ai).not.toHaveBeenCalled();
   });
 

@@ -2,9 +2,10 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Mic, MicOff, Loader2, Trophy, RotateCcw, AlertCircle, Flag } from "lucide-react";
+import { Mic, MicOff, Loader2, Trophy, RotateCcw, AlertCircle, Flag, SkipForward } from "lucide-react";
 import ExitLink from "@/components/ui/ExitLink";
 import type { TextBodies } from "@/lib/claude/textInput";
+import { firstFocus, moveOnLine, openingLine, skipTarget, type Focus } from "@/lib/mastery/interview";
 import { MIC_PROBLEM_MESSAGE } from "@/lib/mastery/micProblem";
 import type { MasteryRecord } from "@/lib/mastery/outcome";
 import type { HeldCorrection } from "@/lib/packs/grounding";
@@ -19,7 +20,7 @@ import TopicPanel, { type TopicListState } from "./TopicPanel";
 type Phase =
   | "setup"      // the list and how it works
   | "starting"   // the server opening a session
-  | "listening"  // the learner's turn: they drive
+  | "listening"  // the learner answering Hugh's question
   | "thinking"   // Hugh checking what they just said
   | "finishing"  // the server adding it up and recording the result
   | "result";    // score + feedback
@@ -40,7 +41,12 @@ interface TurnReply {
   covered:   string[];
   heldCount: number;
   turnsLeft: number;
+  /** The topic Hugh's reply asks about, chosen on the server from the ticks it kept. */
+  focus:     string | null;
+  followUp:  boolean;
 }
+
+const NO_FOCUS: Focus = { ref: null, followUp: false };
 
 interface Evaluation {
   score:       number;
@@ -79,7 +85,8 @@ async function fetchCardTopics(milestoneId: string): Promise<MasteryTopic[]> {
   if (!res.ok || !data.learningPoints?.length) {
     throw new Error(data.error ?? "Hugh couldn't build this card's list of topics.");
   }
-  return data.learningPoints.map(p => ({ ref: p.id, label: p.text }));
+  // The item is the whole of what an older card has, so there is no summary to add.
+  return data.learningPoints.map(p => ({ ref: p.id, label: p.text, summary: null }));
 }
 
 async function callSession<T>(body: TextBodies["session"]): Promise<T> {
@@ -113,6 +120,8 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
   const [covered,    setCovered]    = useState<string[]>([]);
   const [heldCount,  setHeldCount]  = useState(0);
   const [turnsLeft,  setTurnsLeft]  = useState(0);
+  // Which topic Hugh is asking about. It only steers his questions: the ticks are the server's.
+  const [focus,      setFocus]      = useState<Focus>(NO_FOCUS);
   const [messages,   setMessages]   = useState<ConversationMessage[]>([]);
   // Words Hugh could not check. Kept, so a failed turn loses nothing the learner said.
   const [unsent,     setUnsent]     = useState("");
@@ -167,6 +176,7 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
     setMessages([]);
     setCovered([]);
     setHeldCount(0);
+    setFocus(NO_FOCUS);
     setUnsent("");
     setEvaluation(null);
     setApiError(null);
@@ -178,6 +188,11 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
       setSessionId(data.sessionId);
       setTopics(data.topics);
       setTurnsLeft(data.turnsLeft);
+      // Hugh's first question is a fixed line, so it costs nothing and needs no wait.
+      const first = firstFocus(data.topics.map(t => t.ref));
+      const label = data.topics.find(t => t.ref === first.ref)?.label;
+      setFocus(first);
+      setMessages(label ? [{ role: "hugh", text: openingLine(label) }] : []);
       setPhase("listening");
     } catch (e) {
       setApiError((e as Error).message);
@@ -209,11 +224,13 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
     try {
       const data = await callSession<TurnReply>({
         phase: "turn", sessionId, said, recent: context.slice(-RECENT_LINES),
+        focus: focus.ref, followUp: focus.followUp,
       });
       setUnsent("");
       setCovered(data.covered);
       setHeldCount(data.heldCount);
       setTurnsLeft(data.turnsLeft);
+      setFocus({ ref: data.focus, followUp: data.followUp });
       setMessages([...updated, { role: "hugh", text: data.reply }]);
       return data;
     } catch (e) {
@@ -251,6 +268,21 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
     setPhase("listening");
   }
 
+  // ── Skip: on to the next open topic ───────────────────────────────────────
+  // Free: no model call and no turn used. The skipped topic comes round again
+  // after the rest. Anything said about it so far is set aside with it, and the
+  // mic stays open for the next question.
+  function skipTopic() {
+    const next  = skipTarget(topics.map(t => t.ref), covered, focus.ref);
+    const label = topics.find(t => t.ref === next)?.label;
+    if (!next || !label) return;
+    speech.clear();
+    setUnsent("");
+    setApiError(null);
+    setFocus({ ref: next, followUp: false });
+    setMessages(m => [...m, { role: "hugh", text: moveOnLine(label) }]);
+  }
+
   // Someone mid-sentence who presses Finish means to include what they just said.
   async function handleFinish() {
     if (unsent || speech.transcript.trim()) {
@@ -286,6 +318,11 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
   // On an already-mastered card every practice run is "positive" — mastery is
   // locked, so we never show a fail/almost framing.
   const positive     = alreadyMastered || !!evaluation?.passed;
+  const inSession    = !["setup", "result"].includes(phase);
+  const asking       = inSession ? topics.find(t => t.ref === focus.ref) ?? null : null;
+  const canSkip      = phase === "listening" && skipTarget(topics.map(t => t.ref), covered, focus.ref) !== null;
+  // An older card has no course sentences, so the setup copy can't promise one.
+  const hasSummaries = topics.some(t => t.summary);
 
   const list: TopicListState =
     listError                    ? { kind: "failed", message: listError, onRetry: topicsProblem ? undefined : retryList }
@@ -332,7 +369,7 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
                     {alreadyMastered ? "Practice Your Mastery" : "Profess Your Mastery"}
                   </h1>
                   <p className="mt-3 text-sm text-slate-400 leading-relaxed max-w-sm mx-auto">
-                    Explain the topics out loud, in any order and in your own words.{" "}
+                    Hugh asks about each topic in turn. Explain it out loud, in your own words.{" "}
                     {alreadyMastered
                       ? "This is a practice run — your mastery is already locked in, so explore freely."
                       : <>Cover <span className="text-slate-200 font-semibold">at least 70%</span> of them, with no wrong belief left standing, to confirm mastery.</>}
@@ -340,7 +377,7 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
                 </div>
                 <div className="rounded-2xl border border-sky-500/30 bg-sky-500/10 px-5 py-4 text-sm text-slate-400 leading-relaxed text-left">
                   <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">How it works</p>
-                  You lead. Your mic opens when you begin. Press Done talking after each point and Hugh checks it against the list, then replies in a line. Hugh won&apos;t bring up the next topic or give you an answer. Press Finish whenever you&apos;re ready.
+                  Hugh asks about one topic at a time{hasSummaries ? ", with the course's own point for it beside his question to help you gather your thoughts" : ""}. Your mic opens when you begin. Answer, then press Done talking. If an answer misses, Hugh asks once more, then moves on. Skip moves on straight away, and a skipped topic comes round again. Hugh won&apos;t give you an answer. Press Finish whenever you&apos;re ready.
                 </div>
                 {apiError && (
                   <p role="alert" className="text-sm text-red-400">{apiError}</p>
@@ -359,21 +396,42 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
           {/* ── ACTIVE CONVERSATION ───────────────────────────────────────────── */}
           {!["setup", "result"].includes(phase) && (
             <div className="flex flex-1 flex-col min-h-0">
+              {/* The topic Hugh is asking about, with the course's own sentence for
+                  it, to help the learner gather their thoughts. It sits here rather
+                  than in the panel because the longest sentence would push the
+                  tallest card past the window there, and because the panel is
+                  hidden on a narrow screen. The thread below gives way to it. */}
+              {asking && (
+                <div className="shrink-0 px-6 pb-2">
+                  <div className="mx-auto max-w-2xl rounded-2xl border border-sky-500/30 bg-sky-500/[0.07] px-4 py-3">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="text-xs font-semibold uppercase tracking-widest text-sky-300/80">
+                        Hugh is asking about
+                      </p>
+                      {canSkip && (
+                        <button
+                          onClick={skipTopic}
+                          className="flex shrink-0 items-center gap-1 text-xs font-semibold text-slate-400 transition-colors hover:text-slate-200"
+                        >
+                          <SkipForward size={12} />
+                          Skip for now
+                        </button>
+                      )}
+                    </div>
+                    <p className="mt-1 text-sm font-semibold text-slate-100">{asking.label}</p>
+                    {asking.summary && (
+                      <p className="mt-1 text-[13px] leading-relaxed text-slate-400">
+                        <span className="text-slate-500">From the course: </span>
+                        {asking.summary}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Message thread */}
               <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">
                 <div className="max-w-2xl mx-auto space-y-4">
-
-                  {/* Not a real line of Hugh's: it costs nothing and is never sent. */}
-                  {messages.length === 0 && phase === "listening" && (
-                    <div className="flex gap-3 max-w-[85%]">
-                      <div className="shrink-0 mt-1 flex h-7 w-7 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-300">
-                        H
-                      </div>
-                      <div className="rounded-2xl rounded-tl-sm border border-slate-700/60 bg-slate-800/60 px-4 py-3">
-                        <p className="text-sm text-slate-200 leading-relaxed">Start wherever you like. I&apos;m listening.</p>
-                      </div>
-                    </div>
-                  )}
 
                   {/* Announces each new line to a screen reader, now that Hugh makes
                       no sound. The live transcript stays outside: announcing every
@@ -713,7 +771,7 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
             it stays mounted. Its width is what lets the longest card fit: narrower,
             and most labels wrap (TopicPanel). */}
         <aside className="hidden md:block w-80 shrink-0 min-h-0">
-          <TopicPanel topics={topics} covered={covered} heldCount={heldCount} list={list} />
+          <TopicPanel topics={topics} covered={covered} heldCount={heldCount} list={list} current={asking?.ref ?? null} />
         </aside>
       </main>
 

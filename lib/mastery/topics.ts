@@ -13,14 +13,24 @@ import {
 } from "@/lib/packs/grounding";
 import { MASTERY_FEEDBACK_MAX_CHARS, MASTERY_SCORE_MAX, MASTERY_SCORE_MIN } from "./outcome";
 
-/** What the browser receives: a name, never the statement behind it. */
-export interface MasteryTopic {
+export interface TopicName {
   ref:   string;
   label: string;
 }
 
+/**
+ * What the browser receives. On a course card, `summary` is the course's own
+ * source-checked sentence, shown beside the topic Hugh is asking about to help
+ * the learner gather their thoughts. It can be read aloud for a tick: the owner
+ * accepted that on 2026-11-09. Null on an older card, whose label already is
+ * its whole checklist item.
+ */
+export interface MasteryTopic extends TopicName {
+  summary: string | null;
+}
+
 /** What the check reads. `point` is what the learner has to show. */
-export interface CheckableTopic extends MasteryTopic {
+export interface CheckableTopic extends TopicName {
   point: string;
 }
 
@@ -57,9 +67,8 @@ export function cardTopics(conceptIds: readonly string[] | null | undefined, lea
   return topics.length > 0 ? { kind: "ok", topics, ground: null } : { kind: "missing" };
 }
 
-/** Labels only: the statements stay on the server. */
 export function topicsForBrowser(topics: readonly CheckableTopic[]): MasteryTopic[] {
-  return topics.map(({ ref, label }) => ({ ref, label }));
+  return topics.map(({ ref, label, point }) => ({ ref, label, summary: point === label ? null : point }));
 }
 
 /** The card's wrong beliefs, or none on an older card. */
@@ -85,7 +94,7 @@ export interface CoverageSummary {
   missed:   string[];
 }
 
-export function coverageSummary(topics: readonly MasteryTopic[], covered: readonly string[]): CoverageSummary {
+export function coverageSummary(topics: readonly TopicName[], covered: readonly string[]): CoverageSummary {
   const done   = new Set(covered);
   const missed = topics.filter(t => !done.has(t.ref)).map(t => t.label);
   const total  = topics.length;
@@ -101,7 +110,7 @@ export function coverageSummary(topics: readonly MasteryTopic[], covered: readon
  * missed.
  */
 export function coverageFeedback(
-  topics: readonly MasteryTopic[], covered: readonly string[], corrections: readonly string[] = [],
+  topics: readonly TopicName[], covered: readonly string[], corrections: readonly string[] = [],
 ): string {
   const { headline, missed } = coverageSummary(topics, covered);
   const coverage = missed.length > 0 ? `${headline} Not covered: ${missed.join("; ")}.` : headline;

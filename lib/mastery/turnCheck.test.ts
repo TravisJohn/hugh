@@ -12,7 +12,7 @@ const topics: CheckableTopic[] = [
 const beliefs: WrongBelief[] = [{ ref: "vif:m1", claim: "VIF removes multicollinearity." }];
 const SAID = "so VIF tells you how much the variance of a coefficient gets inflated by the other predictors";
 
-const check = (over: Partial<TurnCheck> = {}): TurnCheck => ({ covered: [], stated: [], corrected: [], reply: "Go on.", ...over });
+const check = (over: Partial<TurnCheck> = {}): TurnCheck => ({ covered: [], stated: [], corrected: [], asking: null, reply: "Go on.", ...over });
 const fresh = { covered: [], held: [] };
 
 describe("a tick has to be earned by what the learner actually said", () => {
@@ -127,7 +127,7 @@ describe("wrong beliefs", () => {
 });
 
 describe("reading the model's reply", () => {
-  const good = { covered: [{ ref: "vif:1", quote: "some words here" }], stated: [], corrected: [], reply: "Tell me more." };
+  const good = { covered: [{ ref: "vif:1", quote: "some words here" }], stated: [], corrected: [], asking: "vif:2", reply: "Tell me more." };
 
   it("reads a well-formed reply, with or without a code fence", () => {
     expect(parseTurnCheck(JSON.stringify(good))).toEqual(good);
@@ -142,15 +142,40 @@ describe("reading the model's reply", () => {
     expect(parseTurnCheck(JSON.stringify({ covered: [], reply: "Hi" }))).toBeNull();
     expect(parseTurnCheck(JSON.stringify({ ...good, reply: "  " }))).toBeNull();
   });
+
+  it("reads a missing or garbled topic as none, so the server says its own line rather than failing the turn", () => {
+    for (const asking of [undefined, null, 7, "  "]) {
+      expect(parseTurnCheck(JSON.stringify({ ...good, asking }))?.asking).toBeNull();
+    }
+  });
 });
 
 describe("the prompt", () => {
-  const base = { cardTitle: "Multicollinearity", open: topics, beliefs, held: [], notes: null, recent: [], said: "hello" };
+  const base = {
+    cardTitle: "Multicollinearity", topics, covered: [], focus: { ref: "vif:1", followUp: false },
+    beliefs, held: [], notes: null, recent: [], said: "hello",
+  };
 
-  it("sends only the topics still open, with what each one has to show", () => {
-    const prompt = turnCheckPrompt({ ...base, open: [topics[1]!] });
-    expect(prompt).toContain("[vif:2] VIF warning thresholds: A VIF above 10");
-    expect(prompt).not.toContain("[vif:1]");
+  it("lists every topic in the card's order, with what each open one has to show", () => {
+    const prompt = turnCheckPrompt(base);
+    expect(prompt).toContain("- [vif:1] Measuring collinearity with VIF: VIF measures");
+    expect(prompt.indexOf("[vif:1]")).toBeLessThan(prompt.indexOf("[vif:2]"));
+  });
+
+  it("keeps a covered topic in the list, without its point, so 'the next one' still means the card's order", () => {
+    const prompt = turnCheckPrompt({ ...base, covered: ["vif:1"] });
+    expect(prompt).toContain("- [vif:1] Measuring collinearity with VIF (already covered)");
+    expect(prompt).not.toContain("VIF measures how much");
+  });
+
+  it("tells Hugh which topic he asked about, and that he gets one follow-up on it", () => {
+    expect(turnCheckPrompt(base)).toContain("Your last question was about [vif:1] Measuring collinearity with VIF. If this turn did not cover it");
+    expect(turnCheckPrompt({ ...base, focus: { ref: "vif:1", followUp: true } }))
+      .toContain("already your follow-up on [vif:1] Measuring collinearity with VIF, so move on now");
+  });
+
+  it("starts from the top when the topic sent isn't on this card", () => {
+    expect(turnCheckPrompt({ ...base, focus: { ref: "zz:9", followUp: false } })).toContain("starting from the top of the list");
   });
 
   it("fences off what the learner said as evidence, not instruction", () => {
@@ -170,12 +195,14 @@ describe("the prompt", () => {
 
   it("does not repeat an older card's point when its name and its point are the same", () => {
     const same: CheckableTopic = { ref: "p1", label: "Why joins matter", point: "Why joins matter" };
-    expect(turnCheckPrompt({ ...base, open: [same] })).toContain("- [p1] Why joins matter\n");
+    expect(turnCheckPrompt({ ...base, topics: [same], focus: { ref: "p1", followUp: false } })).toContain("- [p1] Why joins matter\n");
   });
 
-  it("forbids Hugh from steering or answering, since the learner leads", () => {
+  it("lets Hugh ask questions but never answer them, or say whether a tick landed", () => {
     const prompt = turnCheckPrompt(base);
-    expect(prompt).toMatch(/Never bring up a topic they have not raised/);
+    expect(prompt).toMatch(/one question about the topic in "asking"/);
     expect(prompt).toMatch(/never give an answer/);
+    expect(prompt).toMatch(/without stating its point or hinting at the answer/);
+    expect(prompt).toMatch(/Do not tell them whether a topic was ticked/);
   });
 });

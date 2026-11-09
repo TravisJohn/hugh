@@ -59,7 +59,7 @@ export interface TextBodies {
   goals: (AnswersBody & { end_date: string }) | PackGoalBody;
   session:
     | { phase: "start"; milestoneId: string }
-    | { phase: "turn"; sessionId: string; said: string; recent: SessionMessage[] }
+    | { phase: "turn"; sessionId: string; said: string; recent: SessionMessage[]; focus: string | null; followUp: boolean }
     | { phase: "finish"; sessionId: string };
 }
 export type TextRoute = keyof TextBodies;
@@ -73,6 +73,9 @@ export function isPackGoalBody(body: TextBodies["goals"]): body is PackGoalBody 
 
 /** A catalog id: lowercase letters, digits, - or _ (lib/packs/validate.ts). */
 const PACK_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+
+/** A checklist ref: `conceptId:n` on a course card, a learning point's id on an older one. */
+const TOPIC_REF_BYTES = 128;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -159,12 +162,17 @@ function parse(kind: TextRoute, value: unknown): TextBodies[TextRoute] {
         return { phase: "start", milestoneId: uuid(b.milestoneId, "Milestone") };
       }
       if (b.phase === "turn") {
-        fields(b, ["phase", "sessionId", "said", "recent"]);
+        fields(b, ["phase", "sessionId", "said", "recent", "focus", "followUp"]);
+        if (typeof b.followUp !== "boolean") throw new TextInputError("followUp must be a boolean.");
         return {
           phase: "turn",
           sessionId: uuid(b.sessionId, "Session"),
           said: string(b.said, "What you said", TEXT_LIMITS.messageBytes),
           recent: messages(b.recent, RECENT_LINES, true, true) as SessionMessage[],
+          // Which topic Hugh asked about. It only steers his next question; the
+          // route ignores one that isn't on the card.
+          focus: b.focus === null ? null : string(b.focus, "Topic", TOPIC_REF_BYTES),
+          followUp: b.followUp,
         };
       }
       if (b.phase === "finish") {
