@@ -39,10 +39,12 @@ import { POST as answerRoute } from "@/app/api/tracker/review/answer/route";
 import { POST as submitRoute } from "@/app/api/tracker/review/submit/route";
 import { recordOperation } from "@/lib/observability/record";
 import { logUsage } from "@/lib/usage";
-import { followUpLine, maxTurns, moveOnLine } from "@/lib/mastery/interview";
+import { SPOT_CHECK_DONE_LINE, followUpLine, maxTurns, moveOnLine } from "@/lib/mastery/interview";
 
 let userReplies: Result[];
 let serviceReplies: Result[];
+/** Every filter either client was asked for, in order, so a test can see which rows a write was aimed at. */
+let filters: unknown[][];
 const userUpdate = vi.fn();
 const serviceUpdate = vi.fn();
 const userInsert = vi.fn();
@@ -58,9 +60,10 @@ function fakeClient(replies: () => Result[], update: ReturnType<typeof vi.fn>, i
     if (!r) throw new Error("Unexpected database query");
     return Promise.resolve(r);
   };
+  const filter = (name: string) => (...args: unknown[]) => { filters.push([name, ...args]); return chain; };
   const chain = {
-    select: () => chain, eq: () => chain, order: () => chain, limit: () => chain,
-    is: () => chain, returns: () => chain,
+    select: () => chain, eq: filter("eq"), order: () => chain, limit: () => chain,
+    is: filter("is"), not: filter("not"), gte: filter("gte"), returns: () => chain,
     maybeSingle: next, single: next,
     then: (resolve: (r: Result) => unknown) => next().then(resolve),
     update, insert, delete: del,
@@ -102,7 +105,8 @@ const finishCall = () => sessionCall({ phase: "finish", sessionId: "sess" });
 /** The server's record of a session in progress. */
 const heldSession = (over: Record<string, unknown> = {}) => reply({
   id: "sess", milestone_id: "card", topic_refs: ["p1", "p2", "p3", "p4"],
-  covered: [], held: [], turns: 1, finished_at: null, ...over,
+  covered: [], held: [], turns: 1, finished_at: null,
+  created_at: "2026-11-09T00:00:00Z", record_covered: null, card_topic_count: null, ...over,
 });
 
 /** The check's reply, as Sonnet would send it. */
@@ -118,6 +122,7 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   userReplies = [];
   serviceReplies = [];
+  filters = [];
   mocks.userDb.from.mockReturnValue(fakeClient(() => userReplies, userUpdate, userInsert, userDelete));
   mocks.serviceDb.from.mockReturnValue(fakeClient(() => serviceReplies, serviceUpdate, serviceInsert, serviceDelete));
 });
@@ -332,6 +337,13 @@ describe("mastery start: the server opens the session and holds its list", () =>
     serviceReplies.push(reply(null), reply({ id: "sess" }));
     await startCall();
     expect(serviceDelete).toHaveBeenCalledOnce();
+  });
+
+  it("leaves a live spot check alone, so starting an interview can't hand back its try or redraw it", async () => {
+    userReplies.push(owned(), noted(2));
+    serviceReplies.push(reply(null), reply({ id: "sess" }));
+    await startCall();
+    expect(filters).toContainEqual(["is", "record_covered", null]);
   });
 
   it("does not open a session it could not clear the way for", async () => {
@@ -588,5 +600,222 @@ describe("mastery finish: the server adds up the ticks it holds and records the 
     serviceReplies.push(heldSession({ covered: ["p1"] }), reply(null));
     userReplies.push(owned({ learning_points: [CHECKLIST[0]] }));
     expect(await (await finishCall()).json()).toMatchObject({ score: 2, passed: false });
+  });
+});
+
+// ── A record from the learner's own AI, and the spot check that confirms it ─
+
+const RECORD = [
+  "HUGH-RECORD v1 card",
+  "## [p1] What VIF measures",
+  "VIF tells you how much the variance of a coefficient is inflated",
+  "## [p2] When VIF is too high above ten it is a warning",
+  "people usually start to worry once it goes past ten",
+  "## [p3] Dropping a predictor",
+  "you can drop one of the correlated predictors and refit the model",
+  "## [p4] Ridge regression",
+  "(nothing)",
+  "END-HUGH-RECORD",
+].join("\n");
+const P1 = "variance of a coefficient is inflated";
+const P2 = "start to worry once it goes past ten";
+const P3 = "drop one of the correlated predictors";
+
+const recordCall = (record: string) => sessionCall({ phase: "record", milestoneId: "card", record });
+const counted = (count: number) => ({ data: null, error: null, count }) as Result;
+const notes = reply([{ title: "Note", body: "x" }]);
+
+/** The server's record of a spot check: a draw from what the record showed, started just now. */
+const spotSession = (over: Record<string, unknown> = {}) => heldSession({
+  topic_refs: ["p1", "p2", "p3"], record_covered: ["p1", "p2", "p3"], card_topic_count: 4,
+  created_at: new Date().toISOString(), turns: 1, ...over,
+});
+
+describe("mastery record: a pasted record is checked, and a passing one only starts a spot check", () => {
+  it("draws a spot check from what the record showed, holds it on the server, and writes no result yet", async () => {
+    userReplies.push(owned(), notes);
+    serviceReplies.push(counted(0), reply(null), reply({ id: "spot" }));
+    checked({ covered: [{ ref: "p1", quote: P1 }, { ref: "p2", quote: P2 }, { ref: "p3", quote: P3 }] });
+    expect(await (await recordCall(RECORD)).json()).toEqual({
+      verdict: "spot-check", score: 7, sessionId: "spot",
+      // Names only: the spot check is asked without the course's sentences.
+      topics: CHECKLIST.slice(0, 3).map(p => ({ ref: p.id, label: p.text, summary: null })),
+      turnsLeft: 6, checksLeft: 2, minutes: 15,
+    });
+    expect(serviceInsert).toHaveBeenCalledWith({
+      user_id: "alice", milestone_id: "card", topic_refs: ["p1", "p2", "p3"],
+      record_covered: ["p1", "p2", "p3"], card_topic_count: 4,
+    });
+    expect(serviceUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ mastery_score: expect.anything() }));
+    expect(userUpdate).not.toHaveBeenCalled();
+    expect(logUsage).toHaveBeenCalledWith(expect.objectContaining({ feature: "mastery/session", model: "claude-sonnet-4-6" }));
+  });
+
+  it("closes a live spot check on this card before drawing, so two draws are never open at once", async () => {
+    userReplies.push(owned(), notes);
+    serviceReplies.push(counted(1), reply(null), reply({ id: "spot" }));
+    checked({ covered: [{ ref: "p1", quote: P1 }, { ref: "p2", quote: P2 }, { ref: "p3", quote: P3 }] });
+    await recordCall(RECORD);
+    expect(serviceUpdate).toHaveBeenCalledWith({ finished_at: expect.any(String) });
+    expect(filters).toContainEqual(["not", "record_covered", "is", null]);
+    expect(serviceUpdate.mock.invocationCallOrder[0]).toBeLessThan(serviceInsert.mock.invocationCallOrder[0]);
+  });
+
+  it("tells a record that would not pass what it is missing, and writes and draws nothing", async () => {
+    userReplies.push(owned(), notes);
+    serviceReplies.push(counted(0));
+    checked({ covered: [{ ref: "p1", quote: P1 }] });
+    expect(await (await recordCall(RECORD)).json()).toEqual({
+      verdict: "not-yet", score: 2, headline: "You covered 1 of 4 topics.",
+      missed: ["When VIF is too high", "Dropping a predictor", "Ridge regression"], corrections: [], covered: ["p1"],
+    });
+    expect(serviceInsert).not.toHaveBeenCalled();
+    expect(serviceUpdate).not.toHaveBeenCalled();
+  });
+
+  it("ticks nothing on a quote that is not in the record", async () => {
+    userReplies.push(owned(), notes);
+    serviceReplies.push(counted(0));
+    checked({ covered: [{ ref: "p1", quote: P1 }, { ref: "p2", quote: P2 }, { ref: "p3", quote: "ridge shrinks the coefficients towards zero" }] });
+    expect(await (await recordCall(RECORD)).json()).toMatchObject({ verdict: "not-yet", covered: ["p1", "p2"] });
+  });
+
+  it("ticks nothing on a quote taken from a heading, which the learner's AI wrote, not the learner", async () => {
+    userReplies.push(owned(), notes);
+    serviceReplies.push(counted(0));
+    checked({ covered: [{ ref: "p2", quote: "VIF is too high above ten it is a warning" }] });
+    expect(await (await recordCall(RECORD)).json()).toMatchObject({ verdict: "not-yet", covered: [] });
+  });
+
+  it("refuses another card's record before spending anything, in its own words", async () => {
+    userReplies.push(owned());
+    const res = await recordCall(RECORD.replace("v1 card", "v1 other-card"));
+    expect(res.status).toBe(422);
+    expect(await res.json()).toMatchObject({ problem: "wrong-card" });
+    expect(mocks.ai).not.toHaveBeenCalled();
+    expect(mocks.serviceDb.from).not.toHaveBeenCalled();
+  });
+
+  it("refuses once today's spot checks are used, before paying for the check", async () => {
+    userReplies.push(owned(), notes);
+    serviceReplies.push(counted(3));
+    const res = await recordCall(RECORD);
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toMatch(/spot checks for today/);
+    expect(mocks.ai).not.toHaveBeenCalled();
+  });
+
+  it("counts only the last 24 hours' spot checks", async () => {
+    userReplies.push(owned(), notes);
+    serviceReplies.push(counted(3));
+    await recordCall(RECORD);
+    expect(filters).toContainEqual(["gte", "created_at", expect.any(String)]);
+  });
+
+  it("reports a failed count as an error, never as checks left", async () => {
+    userReplies.push(owned(), notes);
+    serviceReplies.push(failure("timeout"));
+    expect((await recordCall(RECORD)).status).toBe(500);
+    expect(mocks.ai).not.toHaveBeenCalled();
+  });
+
+  it("fails a garbled check, rather than telling the learner their record covered nothing", async () => {
+    userReplies.push(owned(), notes);
+    serviceReplies.push(counted(0));
+    mocks.ai.mockResolvedValue({ content: [{ type: "text", text: "They did well." }], usage: { input_tokens: 10, output_tokens: 5 } });
+    expect((await recordCall(RECORD)).status).toBe(502);
+    expect(serviceInsert).not.toHaveBeenCalled();
+    expect(logUsage).toHaveBeenCalled();
+  });
+
+  it("refuses a second spot check started at the same moment, rather than holding two draws", async () => {
+    userReplies.push(owned(), notes);
+    serviceReplies.push(counted(0), reply(null), failure("duplicate key", "23505"));
+    checked({ covered: [{ ref: "p1", quote: P1 }, { ref: "p2", quote: P2 }, { ref: "p3", quote: P3 }] });
+    expect((await recordCall(RECORD)).status).toBe(409);
+  });
+
+  it("refuses another learner's card before reading the record", async () => {
+    userReplies.push(notMine);
+    expect((await recordCall(RECORD)).status).toBe(404);
+    expect(mocks.ai).not.toHaveBeenCalled();
+  });
+});
+
+describe("the spot check's turns: few, timed, and never back over a topic", () => {
+  const SAID = "VIF tells you how much the variance of a coefficient is inflated";
+
+  it("refuses a turn once its minutes are up, and spends nothing", async () => {
+    serviceReplies.push(spotSession({ created_at: new Date(Date.now() - 60 * 60_000).toISOString() }));
+    const res = await turnCall(SAID);
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toMatch(/passed its 15 minutes/);
+    expect(mocks.ai).not.toHaveBeenCalled();
+  });
+
+  it("allows a question and one follow-up per drawn topic, and no more", async () => {
+    serviceReplies.push(spotSession({ turns: 6 }));
+    expect((await turnCall(SAID)).status).toBe(409);
+    expect(mocks.ai).not.toHaveBeenCalled();
+  });
+
+  it("tells the model it is a spot check, with no notes", async () => {
+    serviceReplies.push(spotSession(), reply({ id: "sess" }));
+    userReplies.push(owned(), notes);
+    checked({ asking: "p1", reply: "Can you give me an example?" });
+    await turnCall("not sure");
+    const prompt = mocks.ai.mock.calls[0]![3].messages[0].content as string;
+    expect(prompt).toContain("running a short spoken spot check");
+    expect(prompt).toContain("Never go back to an earlier topic.");
+  });
+
+  it("ends after the last drawn topic's follow-up, instead of going back to one it missed", async () => {
+    serviceReplies.push(spotSession({ covered: ["p2"] }), reply({ id: "sess" }));
+    userReplies.push(owned(), notes);
+    checked({ asking: "p1", reply: "Let's go back to the first one." });
+    const body = await (await turnCall("no idea", "p3", true)).json();
+    expect(body).toMatchObject({ focus: null, reply: SPOT_CHECK_DONE_LINE });
+  });
+});
+
+describe("the spot check's finish: confirmed, the record's score is written; not, nothing is", () => {
+  it("writes the record's score once every drawn topic held up, and says how it was earned", async () => {
+    serviceReplies.push(spotSession({ covered: ["p1", "p2", "p3"] }), reply(null), reply(null));
+    userReplies.push(owned());
+    expect(await (await finishCall()).json()).toEqual({
+      score: 7, headline: "You covered 3 of 4 topics.", missed: ["Ridge regression"], corrections: [],
+      covered: ["p1", "p2", "p3"], passed: true, record: "saved",
+      spotCheck: { confirmed: true, asked: ["What VIF measures", "When VIF is too high", "Dropping a predictor"], missed: [] },
+    });
+    expect(serviceUpdate).toHaveBeenCalledWith({
+      mastery_validated: true, mastery_score: 7,
+      mastery_feedback: "You covered 3 of 4 topics. Not covered: Ridge regression.\n\nConfirmed by a spot check on: What VIF measures; When VIF is too high; Dropping a predictor.",
+    });
+    expect(userUpdate).not.toHaveBeenCalled();
+    expect(mocks.ai).not.toHaveBeenCalled();
+  });
+
+  it("writes nothing when a drawn topic did not hold up, even as practice on a mastered card", async () => {
+    serviceReplies.push(spotSession({ covered: ["p1", "p3"] }), reply(null));
+    userReplies.push(owned({ mastery_validated: true }));
+    expect(await (await finishCall()).json()).toMatchObject({
+      passed: false, record: "skipped",
+      spotCheck: { confirmed: false, missed: ["When VIF is too high"] },
+    });
+    expect(serviceUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ mastery_score: expect.anything() }));
+    expect(serviceUpdate).toHaveBeenCalledWith({ finished_at: expect.any(String) });
+  });
+
+  it("counts a spot check left before its first answer as not confirmed, and writes nothing", async () => {
+    serviceReplies.push(spotSession({ turns: 0 }), reply(null));
+    userReplies.push(owned());
+    expect(await (await finishCall()).json()).toMatchObject({ passed: false, spotCheck: { confirmed: false } });
+    expect(serviceUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ mastery_score: expect.anything() }));
+  });
+
+  it("scores against the card as it stood when the record was read", async () => {
+    serviceReplies.push(spotSession({ covered: ["p1", "p2", "p3"], card_topic_count: 3 }), reply(null), reply(null));
+    userReplies.push(owned());
+    expect(await (await finishCall()).json()).toMatchObject({ score: 10, passed: true });
   });
 });

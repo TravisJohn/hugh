@@ -51,7 +51,8 @@ function fakeClient(replies: () => Result[]) {
   };
   const chain = {
     select: () => chain, eq: () => chain, order: () => chain, limit: () => chain,
-    is: () => chain, returns: () => chain, update: () => chain, insert: () => chain, delete: () => chain,
+    is: () => chain, not: () => chain, gte: () => chain, returns: () => chain,
+    update: () => chain, insert: () => chain, delete: () => chain,
     maybeSingle: next, single: next,
     then: (resolve: (r: Result) => unknown) => next().then(resolve),
   };
@@ -259,5 +260,49 @@ describe("the review quiz on a course card", () => {
     const prompt = mocks.claude.mock.calls[0]![0].messages[0].content as string;
     expect(prompt).not.toContain("<course_syllabus>");
     expect(prompt).not.toContain("keyPoint");
+  });
+});
+
+// ── Mastery by record: a course card is judged against its syllabus ─────────
+
+describe("a pasted record and its spot check on a course card", () => {
+  const URL = "/api/tracker/mastery/session";
+  const refs = ground.concepts.flatMap(c => c.keyPoints.map(k => k.ref));
+  const point = ground.concepts[0]!.keyPoints[0]!.text;
+  const noted = { data: null, error: null, count: 1 } as Result;
+  const counted = { data: null, error: null, count: 0 } as Result;
+  const findings = (over: Record<string, unknown>) => mocks.ai.mockResolvedValue(text(JSON.stringify({
+    covered: [], stated: [], corrected: [], ...over,
+  })));
+
+  it("fails a full record that states a listed wrong belief, with the course's correction, and draws nothing", async () => {
+    const record = [`HUGH-RECORD v1 card`, `## [${refs[0]}] x`, `I think ${vif.claim}`, "END-HUGH-RECORD"].join("\n");
+    userReplies = [card(COURSE_CARD), noted];
+    serviceReplies = [counted];
+    findings({ stated: [{ ref: vifRef, quote: vif.claim }] });
+    const body = await (await session(post(URL, { phase: "record", milestoneId: "card", record }))).json();
+    expect(body.verdict).toBe("not-yet");
+    expect(body.corrections[0]).toMatchObject({ correction: vif.correction, href: vif.source.href });
+    // The check was judged against the syllabus, with the wrong beliefs the brief never shows.
+    const prompt = mocks.ai.mock.calls[0]![3].messages[0].content as string;
+    expect(prompt).toContain(point);
+    expect(prompt).toContain(vif.claim);
+    expect(prompt).not.toContain("<learner_notes>");
+  });
+
+  it("earns no tick in a spot check for the course's sentence read out", async () => {
+    const said = point;
+    const quote = said.split(/\s+/).slice(2, 9).join(" ");
+    userReplies = [card(COURSE_CARD)];
+    serviceReplies = [reply({
+      id: "sess", milestone_id: "card", topic_refs: [refs[0]], covered: [], held: [], turns: 0, finished_at: null,
+      created_at: new Date().toISOString(), record_covered: [refs[0]], card_topic_count: refs.length,
+    }), reply({ id: "sess" })];
+    findings({ covered: [{ ref: refs[0], quote }], asking: refs[0], reply: "Can you give me an example?" });
+    const body = await (await session(post(URL, {
+      phase: "turn", sessionId: "sess", said, recent: [], focus: refs[0], followUp: false,
+    }))).json();
+    expect(body.covered).toEqual([]);
+    expect(body).toMatchObject({ focus: refs[0], followUp: true });
   });
 });

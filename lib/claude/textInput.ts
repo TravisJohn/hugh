@@ -9,6 +9,8 @@ export const TEXT_LIMITS = {
   topicBytes: 1600,
   contextBytes: 8 * 1024,
   answerBytes: 4 * 1024,
+  /** A mastery record pasted from the learner's own AI: their words on every topic of one card. */
+  recordBytes: 48 * 1024,
   answers: 5,
 } as const;
 
@@ -60,7 +62,8 @@ export interface TextBodies {
   session:
     | { phase: "start"; milestoneId: string }
     | { phase: "turn"; sessionId: string; said: string; recent: SessionMessage[]; focus: string | null; followUp: boolean }
-    | { phase: "finish"; sessionId: string };
+    | { phase: "finish"; sessionId: string }
+    | { phase: "record"; milestoneId: string; record: string };
 }
 export type TextRoute = keyof TextBodies;
 
@@ -178,6 +181,14 @@ function parse(kind: TextRoute, value: unknown): TextBodies[TextRoute] {
       if (b.phase === "finish") {
         fields(b, ["phase", "sessionId"]);
         return { phase: "finish", sessionId: uuid(b.sessionId, "Session") };
+      }
+      if (b.phase === "record") {
+        fields(b, ["phase", "milestoneId", "record"]);
+        return {
+          phase: "record",
+          milestoneId: uuid(b.milestoneId, "Milestone"),
+          record: string(b.record, "Your record", TEXT_LIMITS.recordBytes),
+        };
       }
       throw new TextInputError("Invalid phase.");
     }

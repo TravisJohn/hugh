@@ -222,8 +222,8 @@ export const OPERATIONS: readonly OperationDefinition[] = [
     clientReportable: false,
     failureIsSilent:  false,
     description:
-      "A mastery session: Hugh's opening line, each reply, and the score the " +
-      "server records.",
+      "A mastery session: Hugh's opening line, each reply, a pasted record's check, " +
+      "the spot check that confirms it, and the score the server records.",
   },
   {
     id:               "ask.summarize",

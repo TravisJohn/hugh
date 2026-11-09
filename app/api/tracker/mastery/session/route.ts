@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { readTextRequest } from "@/lib/claude/textRequest";
 import { createTextMessage, textBudgetResponse } from "@/lib/claude/textBudget";
 import { type NextRequest, NextResponse } from "next/server";
@@ -17,7 +18,14 @@ import {
   type CardTopics,
 } from "@/lib/mastery/topics";
 import { applyTurnCheck, parseTurnCheck, turnCheckPrompt } from "@/lib/mastery/turnCheck";
-import { ALL_COVERED_LINE, focusAfterTurn, maxTurns, settleReply, type Focus } from "@/lib/mastery/interview";
+import {
+  ALL_COVERED_LINE, SPOT_CHECK_DONE_LINE, focusAfterTurn, maxTurns, settleReply, type Focus,
+} from "@/lib/mastery/interview";
+import {
+  SPOT_CHECK_MINUTES, SPOT_CHECK_SIZE, SPOT_CHECK_TIMED_OUT_MESSAGE, SPOT_CHECKS_PER_DAY, SPOT_CHECKS_USED_MESSAGE,
+  confirmedLine, drawSpotCheck, parseRecordCheck, readRecord, recordCheckPrompt, recordVerdict, spotCheckExpired,
+  spotCheckPassed, spotChecksLeftAfter, spotCheckTurns,
+} from "@/lib/mastery/record";
 
 const anthropic = claudeClient();
 
@@ -42,6 +50,17 @@ interface SessionRow {
   held:         string[];
   turns:        number;
   finished_at:  string | null;
+  created_at:   string;
+  /** Set on a spot check (migration 064): what the record it confirms showed. Null on Hugh's own interview. */
+  record_covered:   string[] | null;
+  card_topic_count: number | null;
+}
+
+/** A spot check's row: its draw is `topic_refs`, and these say what the record showed. */
+type SpotCheckRow = SessionRow & { record_covered: string[]; card_topic_count: number };
+
+function isSpotCheck(session: SessionRow): session is SpotCheckRow {
+  return Array.isArray(session.record_covered) && typeof session.card_topic_count === "number";
 }
 
 type Loaded<T> = { ok: true; value: T } | { ok: false; response: NextResponse };
@@ -69,7 +88,7 @@ async function loadOwnedCard(milestoneId: string, userId: string): Promise<Loade
 async function loadOwnSession(sessionId: string, userId: string): Promise<Loaded<SessionRow>> {
   const { data, error } = await createServiceClient()
     .from("mastery_sessions")
-    .select("id, milestone_id, topic_refs, covered, held, turns, finished_at")
+    .select("id, milestone_id, topic_refs, covered, held, turns, finished_at, created_at, record_covered, card_topic_count")
     .eq("id", sessionId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -127,33 +146,41 @@ async function recordMasteryResult(milestoneId: string, write: MasteryWrite): Pr
   return "saved";
 }
 
+/** Mastery comes after study: a card with no diary entries has nothing to prove yet. */
+async function requireNotes(milestoneId: string): Promise<Loaded<true>> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("milestone_entries")
+    .select("id", { count: "exact", head: true })
+    .eq("milestone_id", milestoneId);
+  if (error) {
+    console.error("[mastery/session] notes count error:", error.message);
+    return refused("Couldn't load your notes. Please try again.", 500);
+  }
+  if (!count) return refused("No diary entries found", 422);
+  return { ok: true, value: true };
+}
+
 /** Begin a session: no model call, just the card's list and a row to hold the ticks. */
 async function startSession(userId: string, milestoneId: string): Promise<NextResponse> {
   const card = await loadOwnedCard(milestoneId, userId);
   if (!card.ok) return card.response;
   const found = topicsOrRefusal(cardTopics(card.value.concept_ids, card.value.learning_points));
   if (!found.ok) return found.response;
-
-  const supabase = await createClient();
-  const { count, error: countError } = await supabase
-    .from("milestone_entries")
-    .select("id", { count: "exact", head: true })
-    .eq("milestone_id", milestoneId);
-  if (countError) {
-    console.error("[mastery/session] notes count error:", countError.message);
-    return NextResponse.json({ error: "Couldn't load your notes. Please try again." }, { status: 500 });
-  }
-  if (!count) return NextResponse.json({ error: "No diary entries found" }, { status: 422 });
+  const notes = await requireNotes(milestoneId);
+  if (!notes.ok) return notes.response;
 
   const service = createServiceClient();
   // One live session per card: starting again abandons the last attempt, so
-  // ticks never carry over. A pass is earned in one sitting.
+  // ticks never carry over. A pass is earned in one sitting. A live spot check
+  // is left alone: deleting it would hand back the try it used, and a new draw.
   const { error: clearError } = await service
     .from("mastery_sessions")
     .delete()
     .eq("user_id", userId)
     .eq("milestone_id", milestoneId)
-    .is("finished_at", null);
+    .is("finished_at", null)
+    .is("record_covered", null);
   if (clearError) {
     console.error("[mastery/session] Failed to clear the last attempt:", clearError.message);
     return NextResponse.json({ error: "Couldn't start the session. Please try again." }, { status: 500 });
@@ -191,8 +218,13 @@ async function takeTurn(userId: string, sessionId: string, { said, recent, focus
   if (!loaded.ok) return loaded.response;
   const session = loaded.value;
   if (session.finished_at) return NextResponse.json({ error: "This session has already finished." }, { status: 409 });
+  const spotCheck = isSpotCheck(session);
+  // A spot check left open while its topics are looked up is not a spot check.
+  if (spotCheck && spotCheckExpired(session.created_at, Date.now())) {
+    return NextResponse.json({ error: SPOT_CHECK_TIMED_OUT_MESSAGE }, { status: 409 });
+  }
   // Counted from the list the session began with, which is what its turns were sized by.
-  const limit = maxTurns(session.topic_refs.length);
+  const limit = spotCheck ? spotCheckTurns(session.topic_refs.length) : maxTurns(session.topic_refs.length);
   if (session.turns >= limit) return NextResponse.json({ error: "This session has used all its turns. Press Finish." }, { status: 409 });
 
   const card = await loadOwnedCard(session.milestone_id, userId);
@@ -210,7 +242,8 @@ async function takeTurn(userId: string, sessionId: string, { said, recent, focus
 
   // Nothing left to judge, so nothing to spend.
   if (open.length === 0 && session.held.length === 0) {
-    return NextResponse.json({ reply: ALL_COVERED_LINE, covered: session.covered, heldCount: 0, turnsLeft, focus: null, followUp: false });
+    const reply = spotCheck ? SPOT_CHECK_DONE_LINE : ALL_COVERED_LINE;
+    return NextResponse.json({ reply, covered: session.covered, heldCount: 0, turnsLeft, focus: null, followUp: false });
   }
 
   let notes: string | null = null;
@@ -227,6 +260,7 @@ async function takeTurn(userId: string, sessionId: string, { said, recent, focus
       max_tokens: 1024,
       messages:   [{ role: "user", content: turnCheckPrompt({
         cardTitle: card.value.title, topics, covered: session.covered, focus, beliefs, held: session.held, notes, recent, said,
+        mode: spotCheck ? "spot-check" : "interview",
       }) }],
     });
     void logUsage({ userId, model: MODEL, feature: "mastery/session", tokensIn: completion.usage.input_tokens, tokensOut: completion.usage.output_tokens });
@@ -242,7 +276,10 @@ async function takeTurn(userId: string, sessionId: string, { said, recent, focus
       return NextResponse.json({ error: "Hugh couldn't check that." }, { status: 502 });
     }
 
-    const applied = applyTurnCheck({ covered: session.covered, held: session.held }, check, said, topics, beliefs);
+    // The spot check has no notes beside it, so the course's sentence read out earns nothing.
+    const applied = applyTurnCheck(
+      { covered: session.covered, held: session.held }, check, said, topics, beliefs, { refuseReadBack: spotCheck },
+    );
 
     // Conditional on the turn count, so a double-send cannot count one turn twice.
     const stored = writeOutcome(
@@ -270,16 +307,20 @@ async function takeTurn(userId: string, sessionId: string, { said, recent, focus
     const next = focusAfterTurn({
       order: topics.map(t => t.ref), covered: applied.covered, focus,
       newlyHeld: applied.held.some(ref => !session.held.includes(ref)),
+      wrap: !spotCheck,
     });
     const settled = settleReply({
-      asking: check.asking, reply: stripEmphasis(check.reply), expected: next, topics, heldCount: applied.held.length,
+      asking: check.asking, reply: stripEmphasis(check.reply), expected: next, topics, heldCount: applied.held.length, spotCheck,
     });
 
     // Counts only. A rising `rejected` means the check is drifting, a rising
     // `offScript` that the model is losing the order, and the learner's words stay out of it.
     void recordOperation({
       userId, operation: "mastery.session", outcome: "ok",
-      durationMs: Date.now() - startedAt, detail: { phase: "turn", rejected: applied.rejected, offScript: settled.offScript },
+      durationMs: Date.now() - startedAt,
+      detail: spotCheck
+        ? { phase: "turn", spotCheck: true, rejected: applied.rejected, readBack: applied.readBack, offScript: settled.offScript }
+        : { phase: "turn", rejected: applied.rejected, offScript: settled.offScript },
     });
     return NextResponse.json({
       reply:     settled.reply,
@@ -310,13 +351,17 @@ async function finishSession(userId: string, sessionId: string): Promise<NextRes
   if (!loaded.ok) return loaded.response;
   const session = loaded.value;
   if (session.finished_at) return NextResponse.json({ error: "This session has already finished." }, { status: 409 });
-  // Otherwise opening a practice run and leaving would replace a real score with the lowest one.
-  if (session.turns === 0) return NextResponse.json({ error: "Say something first, so Hugh has something to check." }, { status: 409 });
+  // Otherwise opening a practice run and leaving would replace a real score with
+  // the lowest one. A spot check finished early writes nothing, so it may.
+  if (session.turns === 0 && !isSpotCheck(session)) {
+    return NextResponse.json({ error: "Say something first, so Hugh has something to check." }, { status: 409 });
+  }
 
   const card = await loadOwnedCard(session.milestone_id, userId);
   if (!card.ok) return card.response;
   const found = topicsOrRefusal(cardTopics(card.value.concept_ids, card.value.learning_points));
   if (!found.ok) return found.response;
+  if (isSpotCheck(session)) return finishSpotCheck(userId, session, card.value, found.value);
 
   const inSession = new Set(session.topic_refs);
   const topics    = found.value.topics.filter(t => inSession.has(t.ref));
@@ -330,14 +375,7 @@ async function finishSession(userId: string, sessionId: string): Promise<NextRes
 
   // Left open when the result did not save, so pressing again can save it
   // without a word of the session being repeated.
-  if (record !== "failed") {
-    const { error } = await createServiceClient()
-      .from("mastery_sessions")
-      .update({ finished_at: new Date().toISOString() })
-      .eq("id", session.id);
-    // The result is safe by now; the row only stops further turns, and it expires anyway.
-    if (error) console.error("[mastery/session] Failed to close a session:", error.message);
-  }
+  if (record !== "failed") await closeSession(session.id);
 
   void recordOperation({
     userId, operation: "mastery.session", outcome: record === "failed" ? "failed" : "ok",
@@ -348,6 +386,207 @@ async function finishSession(userId: string, sessionId: string): Promise<NextRes
     score, ...coverageSummary(topics, session.covered), corrections, covered: session.covered,
     passed: outcome.passed, record,
   });
+}
+
+/** Close a session so it takes no more turns. The row only stops turns, and it expires anyway. */
+async function closeSession(sessionId: string): Promise<void> {
+  const { error } = await createServiceClient()
+    .from("mastery_sessions")
+    .update({ finished_at: new Date().toISOString() })
+    .eq("id", sessionId);
+  if (error) console.error("[mastery/session] Failed to close a session:", error.message);
+}
+
+/**
+ * The end of a spot check. Confirmed, the record's score is written as if Hugh
+ * had run the whole interview; not confirmed, nothing is written, practice or
+ * not. Either way the learner sees which drawn topics did not hold up.
+ */
+async function finishSpotCheck(
+  userId: string, session: SpotCheckRow, card: CardRow, found: Extract<CardTopics, { kind: "ok" }>,
+): Promise<NextResponse> {
+  const drawn       = found.topics.filter(t => session.topic_refs.includes(t.ref));
+  const confirmed   = spotCheckPassed(session.topic_refs, session.covered, session.held);
+  const corrections = found.ground ? misconceptionCorrections(found.ground, session.held) : [];
+  // The record's score, from the list as it stood when the record was read.
+  const score = coverageScore(session.record_covered.length, session.card_topic_count);
+
+  let passed = false;
+  let record: MasteryRecord = "skipped";
+  if (confirmed) {
+    const feedback = coverageFeedback(found.topics, session.record_covered, [confirmedLine(drawn)]);
+    const outcome  = masteryOutcome({ score, feedback, misconceptionsHeld: [] }, card.mastery_validated);
+    passed = outcome.passed;
+    record = outcome.write ? await recordMasteryResult(session.milestone_id, outcome.write) : "skipped";
+  }
+  // Left open when the result did not save, so pressing again can save it.
+  if (record !== "failed") await closeSession(session.id);
+
+  void recordOperation({
+    userId, operation: "mastery.session", outcome: record === "failed" ? "failed" : "ok",
+    detail: { phase: "finish", spotCheck: confirmed ? "confirmed" : "not-confirmed", record },
+  });
+  const done = new Set(session.covered);
+  return NextResponse.json({
+    score, ...coverageSummary(found.topics, session.record_covered), corrections, covered: session.record_covered,
+    passed, record,
+    spotCheck: { confirmed, asked: drawn.map(t => t.label), missed: drawn.filter(t => !done.has(t.ref)).map(t => t.label) },
+  });
+}
+
+/**
+ * Read a record pasted from the learner's own AI. One model call checks it with
+ * the interview's rules. A record that would not pass is told what is missing,
+ * and nothing is written; one that would pass starts a spot check, drawn here
+ * and held on the server, and is written only if the spot check confirms it.
+ */
+async function checkRecord(userId: string, milestoneId: string, raw: string): Promise<NextResponse> {
+  const card = await loadOwnedCard(milestoneId, userId);
+  if (!card.ok) return card.response;
+  const found = topicsOrRefusal(cardTopics(card.value.concept_ids, card.value.learning_points));
+  if (!found.ok) return found.response;
+
+  // Read before anything is spent: a wrong card or a cut-off paste costs nothing.
+  const read = readRecord(raw, milestoneId);
+  if (!read.ok) {
+    void recordOperation({ userId, operation: "mastery.session", outcome: "refused", detail: { phase: "record", reason: read.problem } });
+    return NextResponse.json({ error: read.message, problem: read.problem }, { status: 422 });
+  }
+
+  let notes: string | null = null;
+  if (found.value.ground) {
+    const has = await requireNotes(milestoneId);
+    if (!has.ok) return has.response;
+  } else {
+    const loadedNotes = await loadNotes(milestoneId);
+    if (!loadedNotes.ok) return loadedNotes.response;
+    notes = loadedNotes.value;
+  }
+
+  const service = createServiceClient();
+  // Counted before the check is paid for: a record that would pass with no
+  // spot check left to confirm it would be money spent on nothing.
+  const { count: startedToday, error: countError } = await service
+    .from("mastery_sessions")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("milestone_id", milestoneId)
+    .not("record_covered", "is", null)
+    .gte("created_at", new Date(Date.now() - 24 * 60 * 60_000).toISOString());
+  if (countError) {
+    console.error("[mastery/session] spot check count error:", countError.message);
+    return NextResponse.json({ error: "Couldn't check your record. Please try again." }, { status: 500 });
+  }
+  if ((startedToday ?? 0) >= SPOT_CHECKS_PER_DAY) {
+    void recordOperation({ userId, operation: "mastery.session", outcome: "refused", detail: { phase: "record", reason: "spot-checks-used" } });
+    return NextResponse.json({ error: SPOT_CHECKS_USED_MESSAGE }, { status: 429 });
+  }
+
+  const topics  = found.value.topics;
+  const order   = topics.map(t => t.ref);
+  const beliefs = cardMisconceptions(found.value.ground).map(m => ({ ref: m.ref, claim: m.claim }));
+
+  const startedAt = Date.now();
+  try {
+    const completion = await createTextMessage(anthropic, userId, "mastery/session", {
+      model:      MODEL,
+      max_tokens: 2048,
+      messages:   [{ role: "user", content: recordCheckPrompt({
+        cardTitle: card.value.title, topics, beliefs, notes, sections: read.sections,
+      }) }],
+    });
+    void logUsage({ userId, model: MODEL, feature: "mastery/session", tokensIn: completion.usage.input_tokens, tokensOut: completion.usage.output_tokens });
+
+    const first    = completion.content[0];
+    const findings = parseRecordCheck(first?.type === "text" ? first.text : "");
+    if (!findings) {
+      console.error("[mastery/session] Failed to parse a record check");
+      void recordOperation({
+        userId, operation: "mastery.session", outcome: "failed",
+        durationMs: Date.now() - startedAt, detail: { phase: "record", stage: "parse" },
+      });
+      return NextResponse.json({ error: "Hugh couldn't read that record." }, { status: 502 });
+    }
+
+    // The same rules as a spoken turn: every tick quotes the learner, and the
+    // quote must be among their words in the record, never a heading.
+    const applied = applyTurnCheck({ covered: [], held: [] }, findings, read.said, topics, beliefs);
+    const covered = order.filter(ref => applied.covered.includes(ref));
+    const verdict = recordVerdict(covered.length, topics.length, applied.held);
+
+    if (!verdict.passes) {
+      const corrections = found.value.ground ? misconceptionCorrections(found.value.ground, applied.held) : [];
+      void recordOperation({
+        userId, operation: "mastery.session", outcome: "ok",
+        durationMs: Date.now() - startedAt, detail: { phase: "record", verdict: "not-yet", rejected: applied.rejected },
+      });
+      return NextResponse.json({
+        verdict: "not-yet", score: verdict.score, ...coverageSummary(topics, covered), corrections, covered,
+      });
+    }
+
+    const drawn = drawSpotCheck(order, covered, SPOT_CHECK_SIZE, n => randomInt(n));
+    // A live spot check on this card ends here, and the try it used stays used.
+    const { error: closeError } = await service
+      .from("mastery_sessions")
+      .update({ finished_at: new Date().toISOString() })
+      .eq("user_id", userId)
+      .eq("milestone_id", milestoneId)
+      .not("record_covered", "is", null)
+      .is("finished_at", null);
+    if (closeError) {
+      console.error("[mastery/session] Failed to close the last spot check:", closeError.message);
+      return NextResponse.json({ error: "Hugh checked your record but couldn't start the spot check. Please try again." }, { status: 500 });
+    }
+
+    const { data, error } = await service
+      .from("mastery_sessions")
+      .insert({
+        user_id: userId, milestone_id: milestoneId, topic_refs: drawn,
+        record_covered: covered, card_topic_count: topics.length,
+      })
+      .select("id")
+      .single();
+    if (error || !data) {
+      console.error("[mastery/session] Failed to start a spot check:", error?.message);
+      void recordOperation({
+        userId, operation: "mastery.session", outcome: "failed",
+        durationMs: Date.now() - startedAt, detail: { phase: "record", stage: "store" },
+      });
+      // 23505: another record for this card started its spot check at the same moment (migration 064).
+      return error?.code === "23505"
+        ? NextResponse.json({ error: "A spot check for this card has just started somewhere else." }, { status: 409 })
+        : NextResponse.json({ error: "Hugh checked your record but couldn't start the spot check. Please try again." }, { status: 500 });
+    }
+
+    void recordOperation({
+      userId, operation: "mastery.session", outcome: "ok",
+      durationMs: Date.now() - startedAt, detail: { phase: "record", verdict: "spot-check", rejected: applied.rejected },
+    });
+    const drawnSet = new Set(drawn);
+    return NextResponse.json({
+      verdict:    "spot-check",
+      score:      verdict.score,
+      sessionId:  (data as { id: string }).id,
+      // Names only: the spot check is asked without the course's sentences.
+      topics:     topics.filter(t => drawnSet.has(t.ref)).map(t => ({ ref: t.ref, label: t.label, summary: null })),
+      turnsLeft:  spotCheckTurns(drawn.length),
+      checksLeft: spotChecksLeftAfter(startedToday ?? 0),
+      minutes:    SPOT_CHECK_MINUTES,
+    });
+  } catch (err) {
+    const refusal = textBudgetResponse(err);
+    if (refusal) {
+      void recordOperation({ userId, operation: "mastery.session", outcome: "refused", detail: { reason: "text-admission" } });
+      return refusal;
+    }
+    console.error("[mastery/session] Anthropic error:", err);
+    void recordOperation({
+      userId, operation: "mastery.session", outcome: "failed",
+      durationMs: Date.now() - startedAt, error: err, detail: { phase: "record" },
+    });
+    return NextResponse.json({ error: "Hugh couldn't read that record." }, { status: 502 });
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -364,6 +603,7 @@ export async function POST(request: NextRequest) {
       said: body.said, recent: body.recent, focus: { ref: body.focus, followUp: body.followUp },
     });
     case "finish": return finishSession(userId, body.sessionId);
+    case "record": return checkRecord(userId, body.milestoneId, body.record);
     default:       return NextResponse.json({ error: "Invalid phase" }, { status: 400 });
   }
 }

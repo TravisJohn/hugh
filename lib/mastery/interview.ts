@@ -31,11 +31,17 @@ export interface Focus {
  * The first topic still open after `from`, in the card's order, going round to
  * any passed over before it. `from` itself comes last, so a topic is only asked
  * again once nothing else is open. Null when nothing is open.
+ *
+ * The spot check never goes round (`wrap: false`): each drawn topic gets its
+ * question and one follow-up, and a topic passed over stays passed over.
  */
-export function nextOpen(order: readonly string[], covered: readonly string[], from: string | null): string | null {
+export function nextOpen(
+  order: readonly string[], covered: readonly string[], from: string | null, wrap = true,
+): string | null {
   const done  = new Set(covered);
   const start = from === null ? -1 : order.indexOf(from);
-  for (let step = 1; step <= order.length; step++) {
+  const steps = wrap ? order.length : order.length - 1 - start;
+  for (let step = 1; step <= steps; step++) {
     const ref = order[(start + step + order.length) % order.length];
     if (!done.has(ref)) return ref;
   }
@@ -59,12 +65,14 @@ export function focusAfterTurn(params: {
   focus:     Focus;
   /** This turn stated a wrong belief that wasn't held before it. */
   newlyHeld: boolean;
+  /** False in the spot check, which never goes back to a topic. */
+  wrap?:     boolean;
 }): Focus {
-  const { order, covered, newlyHeld } = params;
+  const { order, covered, newlyHeld, wrap = true } = params;
   const ref      = params.focus.ref !== null && order.includes(params.focus.ref) ? params.focus.ref : null;
   const followUp = ref !== null && params.focus.followUp;
   if (ref !== null && !followUp && (!covered.includes(ref) || newlyHeld)) return { ref, followUp: true };
-  return { ref: nextOpen(order, covered, ref), followUp: false };
+  return { ref: nextOpen(order, covered, ref, wrap), followUp: false };
 }
 
 /** Skip: the next open topic other than this one, or null when there is no other. */
@@ -78,8 +86,9 @@ export function skipTarget(order: readonly string[], covered: readonly string[],
 // the model's own question is about a different topic from the one this module
 // chose. A label is a name, never a claim, so it is safe to say.
 
-export const ALL_COVERED_LINE = "That's every topic. Press Finish when you're ready.";
-export const HELD_LINE        = "That's every topic, but something you said needs another look before you finish. Is there anything you'd take back?";
+export const ALL_COVERED_LINE     = "That's every topic. Press Finish when you're ready.";
+export const HELD_LINE            = "That's every topic, but something you said needs another look before you finish. Is there anything you'd take back?";
+export const SPOT_CHECK_DONE_LINE = "Thanks, that's the spot check done.";
 
 export function openingLine(label: string): string {
   return `First topic: ${label}. What can you tell me about it?`;
@@ -94,9 +103,10 @@ export function followUpLine(label: string): string {
 }
 
 /** Hugh's line for a focus, when the model's own can't be used. */
-export function fixedLine(focus: Focus, topics: readonly TopicName[], heldCount: number): string {
+export function fixedLine(focus: Focus, topics: readonly TopicName[], heldCount: number, spotCheck = false): string {
   const label = focus.ref === null ? undefined : topics.find(t => t.ref === focus.ref)?.label;
-  if (label === undefined) return heldCount > 0 ? HELD_LINE : ALL_COVERED_LINE;
+  // A spot check has nothing to go back to: once its topics are asked, it is over.
+  if (label === undefined) return spotCheck ? SPOT_CHECK_DONE_LINE : heldCount > 0 ? HELD_LINE : ALL_COVERED_LINE;
   return focus.followUp ? followUpLine(label) : moveOnLine(label);
 }
 
@@ -111,8 +121,9 @@ export function settleReply(params: {
   expected:  Focus;
   topics:    readonly TopicName[];
   heldCount: number;
+  spotCheck?: boolean;
 }): { reply: string; offScript: boolean } {
-  const { asking, reply, expected, topics, heldCount } = params;
+  const { asking, reply, expected, topics, heldCount, spotCheck = false } = params;
   if (asking === expected.ref) return { reply, offScript: false };
-  return { reply: fixedLine(expected, topics, heldCount), offScript: true };
+  return { reply: fixedLine(expected, topics, heldCount, spotCheck), offScript: true };
 }

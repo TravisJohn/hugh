@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  applyTurnCheck, parseTurnCheck, quoteIsFrom, saysMoreThanLabel, turnCheckPrompt,
+  applyTurnCheck, parseTurnCheck, quoteIsFrom, readFindings, readJsonObject, readsBack, saysMoreThanLabel, turnCheckPrompt,
   type TurnCheck, type WrongBelief,
 } from "./turnCheck";
 import type { CheckableTopic } from "./topics";
@@ -204,5 +204,58 @@ describe("the prompt", () => {
     expect(prompt).toMatch(/never give an answer/);
     expect(prompt).toMatch(/without stating its point or hinting at the answer/);
     expect(prompt).toMatch(/Do not tell them whether a topic was ticked/);
+  });
+});
+
+describe("the spot check: the course's sentence read out earns nothing", () => {
+  const point = topics[0].point;
+  const readOut = "vif measures how much a coefficient's variance is inflated by correlation with other predictors";
+
+  it("spots a sentence read out, whatever part of it the model quoted", () => {
+    expect(readsBack("variance is inflated by correlation", readOut, point)).toBe(true);
+    expect(readsBack(readOut, readOut, point)).toBe(true);
+  });
+
+  it("lets the learner's own words through, even around a read-out sentence", () => {
+    const said = `${readOut} so for example if two predictors move together their standard errors blow up`;
+    expect(readsBack("if two predictors move together their standard errors blow up", said, point)).toBe(false);
+  });
+
+  it("does not mistake a short shared phrase for reading out", () => {
+    expect(readsBack("the variance gets inflated", SAID, point)).toBe(false);
+  });
+
+  it("refuses a read-out tick only in the spot check, and counts it apart from other refusals", () => {
+    const c = check({ covered: [{ ref: "vif:1", quote: "variance is inflated by correlation" }] });
+    expect(applyTurnCheck(fresh, c, readOut, topics, beliefs).covered).toEqual(["vif:1"]);
+    const spot = applyTurnCheck(fresh, c, readOut, topics, beliefs, { refuseReadBack: true });
+    expect(spot.covered).toEqual([]);
+    expect(spot).toMatchObject({ rejected: 1, readBack: 1 });
+  });
+
+  it("tells the model about read-out answers and never to go back, in the spot check only", () => {
+    const base = { cardTitle: "VIF", topics, covered: [], focus: { ref: "vif:1", followUp: false }, beliefs, held: [], notes: null, recent: [], said: "x" };
+    const spot = turnCheckPrompt({ ...base, mode: "spot-check" });
+    expect(spot).toContain("running a short spoken spot check");
+    expect(spot).toContain("ask them for an example or for why it is true");
+    expect(spot).toContain("Never go back to an earlier topic.");
+    expect(spot).toContain("the spot check is done");
+    const interview = turnCheckPrompt(base);
+    expect(interview).not.toContain("spot check");
+    expect(interview).toContain("continuing from the top of the list");
+  });
+});
+
+describe("reading the lists every check returns", () => {
+  it("reads a JSON object with or without a code fence, and nothing else", () => {
+    expect(readJsonObject('```json\n{"a":1}\n```')).toEqual({ a: 1 });
+    expect(readJsonObject("[1, 2]")).toBeNull();
+    expect(readJsonObject("not json")).toBeNull();
+  });
+
+  it("needs all three lists well formed", () => {
+    expect(readFindings({ covered: [], stated: [], corrected: [] })).toEqual({ covered: [], stated: [], corrected: [] });
+    expect(readFindings({ covered: [], stated: [] })).toBeNull();
+    expect(readFindings({ covered: [{ ref: 1, quote: "a b c" }], stated: [], corrected: [] })).toBeNull();
   });
 });

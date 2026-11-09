@@ -1,29 +1,38 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Mic, MicOff, Loader2, Trophy, RotateCcw, AlertCircle, Flag, SkipForward } from "lucide-react";
 import ExitLink from "@/components/ui/ExitLink";
 import type { TextBodies } from "@/lib/claude/textInput";
+import { briefFileName, masteryBrief } from "@/lib/mastery/brief";
 import { firstFocus, moveOnLine, openingLine, skipTarget, type Focus } from "@/lib/mastery/interview";
 import { MIC_PROBLEM_MESSAGE } from "@/lib/mastery/micProblem";
 import type { MasteryRecord } from "@/lib/mastery/outcome";
+import { readRecord } from "@/lib/mastery/record";
 import type { HeldCorrection } from "@/lib/packs/grounding";
 import type { MasteryTopic } from "@/lib/mastery/topics";
 import { RECENT_LINES } from "@/lib/mastery/turnCheck";
 import type { CoverageResponse } from "@/types";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import TopicPanel, { type TopicListState } from "./TopicPanel";
+import RecordSetup, { type CopyState } from "./RecordSetup";
+import SpotCheckIntro from "./SpotCheckIntro";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
 type Phase =
-  | "setup"      // the list and how it works
+  | "setup"      // the brief and the paste box, or how Hugh's own interview works
+  | "checking"   // Hugh reading a pasted record
+  | "spot-intro" // a record that would pass, before its spot check starts
   | "starting"   // the server opening a session
   | "listening"  // the learner answering Hugh's question
   | "thinking"   // Hugh checking what they just said
   | "finishing"  // the server adding it up and recording the result
   | "result";    // score + feedback
+
+/** Hugh's own interview, or the spot check that confirms a pasted record. */
+type Mode = "interview" | "spot-check";
 
 interface ConversationMessage {
   role: "hugh" | "learner";
@@ -60,7 +69,24 @@ interface Evaluation {
   passed:      boolean;
   /** Whether the server recorded it. The score is real either way. */
   record:      MasteryRecord;
+  /** Set on the end of a spot check: which drawn topics did not hold up. */
+  spotCheck?:  { confirmed: boolean; asked: string[]; missed: string[] };
 }
+
+/** What a result came from. Only the client needs to know, to word it and to offer the right way back. */
+type Source = "interview" | "record" | "spot-check";
+
+/** The server's reading of a pasted record (the route's checkRecord). */
+type RecordReply =
+  | ({ verdict: "not-yet" } & Pick<Evaluation, "score" | "headline" | "missed" | "corrections" | "covered">)
+  | { verdict: "spot-check"; score: number; sessionId: string; topics: MasteryTopic[];
+      turnsLeft: number; checksLeft: number; minutes: number };
+
+type SpotCheckDraw = Extract<RecordReply, { verdict: "spot-check" }>;
+
+// The Web Speech API is a browser fact that never changes during a visit. Read
+// this way, the server's render and the first browser render agree.
+const noSubscription = () => () => {};
 
 // ── Props ──────────────────────────────────────────────────────────────────
 
@@ -114,7 +140,18 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
   const boardUrl = returnUrl ?? fallbackUrl;
 
   const [phase,      setPhase]      = useState<Phase>("setup");
+  const [mode,       setMode]       = useState<Mode>("interview");
+  // The setup shows the brief and paste box, or how Hugh's own interview works.
+  const [setupView,  setSetupView]  = useState<"record" | "hugh">("record");
+  // The card's whole list. `topics` below is what the panel shows, which during
+  // a spot check is only its draw.
+  const [cardList,   setCardList]   = useState<MasteryTopic[]>(initialTopics);
   const [topics,     setTopics]     = useState<MasteryTopic[]>(initialTopics);
+  // A pasted record, kept so "Back to your record" needs no second paste.
+  const [pasted,     setPasted]     = useState("");
+  const [copy,       setCopy]       = useState<CopyState>("idle");
+  const [draw,       setDraw]       = useState<SpotCheckDraw | null>(null);
+  const [source,     setSource]     = useState<Source>("interview");
   const [listError,  setListError]  = useState<string | null>(topicsProblem);
   const [sessionId,  setSessionId]  = useState<string | null>(null);
   const [covered,    setCovered]    = useState<string[]>([]);
@@ -130,6 +167,7 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
   const [apiError,   setApiError]   = useState<string | null>(null);
 
   const speech       = useSpeechRecognition();
+  const canHear      = useSyncExternalStore(noSubscription, () => speech.isSupported, () => true);
   const messagesRef  = useRef<ConversationMessage[]>([]);
   const threadEndRef = useRef<HTMLDivElement>(null);
 
@@ -142,14 +180,19 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
     threadEndRef.current?.scrollIntoView({ block: "end" });
   }, [messages, phase, speech.transcript]);
 
+  function showCardList(list: MasteryTopic[]) {
+    setCardList(list);
+    setTopics(list);
+  }
+
   function retryList() {
     setListError(null);
-    fetchCardTopics(milestoneId).then(setTopics).catch((e: Error) => setListError(e.message));
+    fetchCardTopics(milestoneId).then(showCardList).catch((e: Error) => setListError(e.message));
   }
 
   useEffect(() => {
     if (initialTopics.length > 0 || topicsProblem) return;
-    fetchCardTopics(milestoneId).then(setTopics).catch((e: Error) => setListError(e.message));
+    fetchCardTopics(milestoneId).then(showCardList).catch((e: Error) => setListError(e.message));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -170,30 +213,123 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, allDone]);
 
-  // ── Start or restart a session ────────────────────────────────────────────
-  // Every attempt starts clean on the server too: a pass is earned in one sitting.
-  async function startSession() {
-    setMessages([]);
+  // ── The brief for the learner's own AI ─────────────────────────────────────
+  // Built here from the list the page already has, so it costs nothing.
+  function briefText(): string {
+    return masteryBrief({ cardTitle: milestoneTitle, milestoneId, topics: cardList });
+  }
+
+  function downloadBrief() {
+    const url = URL.createObjectURL(new Blob([briefText()], { type: "text/markdown;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = briefFileName(milestoneTitle);
+    link.click();
+    // Revoked once the browser has started the download, not before.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function copyBrief() {
+    try {
+      await navigator.clipboard.writeText(briefText());
+      setCopy("copied");
+      setTimeout(() => setCopy("idle"), 2000);
+    } catch {
+      // A browser may refuse the clipboard; the download always works.
+      setCopy("failed");
+    }
+  }
+
+  function pasteRecord(text: string) {
+    setPasted(text);
+    setApiError(null);
+  }
+
+  // Read before sending, so a wrong card or a cut-off record is told at once and costs nothing.
+  const reading = useMemo(() => pasted ? readRecord(pasted, milestoneId) : null, [pasted, milestoneId]);
+  const answered = useMemo(() => {
+    if (!reading?.ok) return 0;
+    const onCard = new Set(cardList.map(t => t.ref));
+    return new Set(reading.sections.flatMap(s => s.ref !== null && onCard.has(s.ref) ? [s.ref] : [])).size;
+  }, [reading, cardList]);
+
+  // ── Check a pasted record: "not yet", or a spot check drawn on the server ──
+  async function checkRecord() {
+    if (!reading?.ok) return;
+    setApiError(null);
+    setPhase("checking");
+    try {
+      const data = await callSession<RecordReply>({ phase: "record", milestoneId, record: pasted });
+      if (data.verdict === "not-yet") {
+        // The panel shows what the record covered, beside what it is missing.
+        setTopics(cardList);
+        setCovered(data.covered);
+        setHeldCount(0);
+        setFocus(NO_FOCUS);
+        setSource("record");
+        setEvaluation({ ...data, passed: false, record: "skipped" });
+        setCorrectionAt(0);
+        setPhase("result");
+        return;
+      }
+      setDraw(data);
+      setPhase("spot-intro");
+    } catch (e) {
+      setApiError((e as Error).message);
+      setPhase("setup");
+    }
+  }
+
+  /** Begin the conversation screen for a session the server has opened. */
+  function openConversation(next: Mode, id: string, list: MasteryTopic[], turns: number) {
+    setMode(next);
+    setSessionId(id);
+    setTopics(list);
+    setTurnsLeft(turns);
     setCovered([]);
     setHeldCount(0);
-    setFocus(NO_FOCUS);
     setUnsent("");
     setEvaluation(null);
     setApiError(null);
+    setSource(next);
     speech.reset();  // clear any transcript leftover from a previous session
+    // Hugh's first question is a fixed line, so it costs nothing and needs no wait.
+    const first = firstFocus(list.map(t => t.ref));
+    const label = list.find(t => t.ref === first.ref)?.label;
+    setFocus(first);
+    setMessages(label ? [{ role: "hugh", text: openingLine(label) }] : []);
+    setPhase("listening");
+  }
+
+  // The draw is already held on the server; its topics appear only now.
+  function startSpotCheck() {
+    if (!draw) return;
+    openConversation("spot-check", draw.sessionId, draw.topics, draw.turnsLeft);
+  }
+
+  function backToRecord() {
+    setSetupView("record");
+    setTopics(cardList);
+    setCovered([]);
+    setHeldCount(0);
+    setFocus(NO_FOCUS);
+    setEvaluation(null);
+    setDraw(null);
+    setApiError(null);
+    setPhase("setup");
+  }
+
+  // ── Start or restart Hugh's own interview ─────────────────────────────────
+  // Every attempt starts clean on the server too: a pass is earned in one sitting.
+  async function startSession() {
+    setEvaluation(null);
+    setApiError(null);
     setPhase("starting");
 
     try {
       const data = await callSession<StartReply>({ phase: "start", milestoneId });
-      setSessionId(data.sessionId);
-      setTopics(data.topics);
-      setTurnsLeft(data.turnsLeft);
-      // Hugh's first question is a fixed line, so it costs nothing and needs no wait.
-      const first = firstFocus(data.topics.map(t => t.ref));
-      const label = data.topics.find(t => t.ref === first.ref)?.label;
-      setFocus(first);
-      setMessages(label ? [{ role: "hugh", text: openingLine(label) }] : []);
-      setPhase("listening");
+      setCardList(data.topics);
+      openConversation("interview", data.sessionId, data.topics, data.turnsLeft);
     } catch (e) {
       setApiError((e as Error).message);
       setPhase("setup");
@@ -249,7 +385,13 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
     try {
       const data = await callSession<Evaluation>({ phase: "finish", sessionId });
       setEvaluation(data);
-      setCovered(data.covered);
+      // A confirmed spot check counts the whole record, so the panel shows the
+      // card's list with what the record covered. One that did not confirm keeps
+      // its draw, with the ticks it earned, beside what did not hold up.
+      if (!data.spotCheck || data.spotCheck.confirmed) {
+        setTopics(cardList);
+        setCovered(data.covered);
+      }
       setCorrectionAt(0);
     } catch (e) {
       setEvaluation(null);
@@ -261,7 +403,9 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
   async function handleDone() {
     const reply = await submitTurn();
     if (!reply) return;
-    if (reply.turnsLeft === 0) {
+    // A spot check never goes back over a topic, so once Hugh has nothing left
+    // to ask it is over, and adding it up needs no press of Finish.
+    if (reply.turnsLeft === 0 || (mode === "spot-check" && reply.focus === null)) {
       await finish();
       return;
     }
@@ -313,16 +457,29 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
   const learnerCount = messages.filter(m => m.role === "learner").length;
   const isBusy       = ["starting", "thinking", "finishing"].includes(phase);
   const micOff       = speech.problem !== null || !speech.isSupported;
-  const canFinish    = learnerCount > 0 || !!unsent || !!speech.transcript.trim();
+  const spotCheck    = mode === "spot-check";
+  // A spot check may be ended at any point; it is simply not confirmed.
+  const canFinish    = spotCheck || learnerCount > 0 || !!unsent || !!speech.transcript.trim();
   const saveFailed   = evaluation?.record === "failed";
+  // A record that would not pass, or a spot check that did not confirm one, has
+  // written nothing, so it is never framed as a pass or as logged practice.
+  const unconfirmed  = source === "record" || (evaluation?.spotCheck !== undefined && !evaluation.spotCheck.confirmed);
   // On an already-mastered card every practice run is "positive" — mastery is
   // locked, so we never show a fail/almost framing.
-  const positive     = alreadyMastered || !!evaluation?.passed;
-  const inSession    = !["setup", "result"].includes(phase);
+  const positive     = !unconfirmed && (alreadyMastered || !!evaluation?.passed);
+  const verdict      = saveFailed                      ? "Scored, but not saved"
+    : source === "record"                              ? "Not yet"
+    : unconfirmed                                      ? "Not confirmed"
+    : alreadyMastered                                  ? "Still mastered — practice logged"
+    : evaluation?.passed                               ? "Mastery confirmed"
+    :                                                    "Not yet";
+  // From a record, the way back is to the record; from Hugh's interview, a new one.
+  const retry        = source === "interview" ? startSession : backToRecord;
+  const inSession    = !["setup", "checking", "spot-intro", "result"].includes(phase);
   const asking       = inSession ? topics.find(t => t.ref === focus.ref) ?? null : null;
-  const canSkip      = phase === "listening" && skipTarget(topics.map(t => t.ref), covered, focus.ref) !== null;
+  const canSkip      = !spotCheck && phase === "listening" && skipTarget(topics.map(t => t.ref), covered, focus.ref) !== null;
   // An older card has no course sentences, so the setup copy can't promise one.
-  const hasSummaries = topics.some(t => t.summary);
+  const hasSummaries = cardList.some(t => t.summary);
 
   const list: TopicListState =
     listError                    ? { kind: "failed", message: listError, onRetry: topicsProblem ? undefined : retryList }
@@ -354,16 +511,47 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
         {/* The count, which is all a screen too narrow for the panel gets, and
             what a screen reader hears as a topic is ticked. */}
         <p aria-live="polite" className="min-w-[3.5rem] text-right text-xs font-semibold text-slate-400">
-          {list.kind === "ready" && phase !== "setup" ? `${covered.length} of ${topics.length}` : ""}
+          {list.kind === "ready" && (inSession || phase === "result") ? `${covered.length} of ${topics.length}` : ""}
         </p>
       </header>
 
       <main className="relative z-10 flex flex-1 min-h-0 gap-4 px-4 py-4 md:px-6">
         <section className="flex flex-1 min-w-0 min-h-0 flex-col">
-          {/* ── SETUP ───────────────────────────────────────────────────────── */}
-          {phase === "setup" && (
-            <div className="flex flex-1 flex-col items-center justify-center px-6 py-6">
-              <div className="w-full max-w-md space-y-6 text-center">
+          {/* ── SETUP: the learner's own AI ──────────────────────────────────── */}
+          {(phase === "setup" || phase === "checking") && setupView === "record" && (
+            <RecordSetup
+              alreadyMastered={alreadyMastered}
+              ready={list.kind === "ready"}
+              onDownloadBrief={downloadBrief}
+              onCopyBrief={copyBrief}
+              copy={copy}
+              reading={reading}
+              answered={answered}
+              total={cardList.length}
+              onPaste={pasteRecord}
+              onCheck={checkRecord}
+              checking={phase === "checking"}
+              canHear={canHear}
+              error={apiError}
+              onTalkWithHugh={() => { setApiError(null); setSetupView("hugh"); }}
+            />
+          )}
+
+          {/* ── SPOT CHECK INTRO ─────────────────────────────────────────────── */}
+          {phase === "spot-intro" && draw && (
+            <SpotCheckIntro
+              score={draw.score}
+              count={draw.topics.length}
+              minutes={draw.minutes}
+              checksLeft={draw.checksLeft}
+              onStart={startSpotCheck}
+            />
+          )}
+
+          {/* ── SETUP: Hugh's own interview ──────────────────────────────────── */}
+          {phase === "setup" && setupView === "hugh" && (
+            <div className="flex flex-1 flex-col items-center justify-center px-6 py-2">
+              <div className="w-full max-w-md space-y-3 text-center">
                 <div>
                   <h1 className="text-2xl font-bold text-slate-100">
                     {alreadyMastered ? "Practice Your Mastery" : "Profess Your Mastery"}
@@ -389,12 +577,18 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
                 >
                   Begin Session
                 </button>
+                <button
+                  onClick={() => { setApiError(null); setSetupView("record"); }}
+                  className="text-xs font-semibold text-slate-500 underline underline-offset-2 transition-colors hover:text-slate-300"
+                >
+                  Use your own AI instead
+                </button>
               </div>
             </div>
           )}
 
           {/* ── ACTIVE CONVERSATION ───────────────────────────────────────────── */}
-          {!["setup", "result"].includes(phase) && (
+          {inSession && (
             <div className="flex flex-1 flex-col min-h-0">
               {/* The topic Hugh is asking about, with the course's own sentence for
                   it, to help the learner gather their thoughts. It sits here rather
@@ -406,7 +600,7 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
                   <div className="mx-auto max-w-2xl rounded-2xl border border-sky-500/30 bg-sky-500/[0.07] px-4 py-3">
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="text-xs font-semibold uppercase tracking-widest text-sky-300/80">
-                        Hugh is asking about
+                        {spotCheck ? "Spot check · Hugh is asking about" : "Hugh is asking about"}
                       </p>
                       {canSkip && (
                         <button
@@ -569,7 +763,7 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
                         }`}
                       >
                         <Flag size={15} />
-                        Finish
+                        {spotCheck ? "End spot check" : "Finish"}
                       </button>
                     </div>
                   )}
@@ -610,22 +804,28 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
                         <span className="text-xl font-normal text-slate-500">/10</span>
                       </div>
                       <p className={`text-sm font-semibold ${positive ? "text-green-400" : "text-amber-400"}`}>
-                        {saveFailed
-                          ? "Scored, but not saved"
-                          : alreadyMastered
-                          ? "Still mastered — practice logged"
-                          : evaluation.passed
-                          ? "Mastery confirmed"
-                          : "Not yet"}
+                        {verdict}
                       </p>
                     </div>
 
                     {/* This screen cannot scroll (Rule 4). The list of what is open lives in
                         the panel beside it, and corrections take turns rather than stack. */}
                     <div className="rounded-2xl border border-slate-700/60 bg-slate-800/40 px-5 py-3.5">
-                      <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1.5">Where you got to</p>
-                      <p className="text-sm text-slate-300 leading-relaxed">{evaluation.headline}</p>
-                      {evaluation.missed.length > 0 && evaluation.corrections.length === 0 && (
+                      <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1.5">
+                        {source === "record" ? "What your record showed" : "Where you got to"}
+                      </p>
+                      {evaluation.spotCheck && !evaluation.spotCheck.confirmed ? (
+                        <p className="text-sm text-slate-300 leading-relaxed">
+                          Your record would have scored {evaluation.score}/10, but the spot check didn&apos;t confirm it, so nothing was saved.
+                          {evaluation.spotCheck.missed.length > 0 && <> Didn&apos;t hold up: {evaluation.spotCheck.missed.join("; ")}.</>}
+                        </p>
+                      ) : (
+                        <p className="text-sm text-slate-300 leading-relaxed">
+                          {evaluation.headline}
+                          {evaluation.spotCheck?.confirmed && <> Confirmed by a spot check on: {evaluation.spotCheck.asked.join("; ")}.</>}
+                        </p>
+                      )}
+                      {!evaluation.spotCheck && evaluation.missed.length > 0 && evaluation.corrections.length === 0 && (
                         <p className="mt-1.5 text-sm text-slate-400 leading-relaxed md:hidden">
                           Not covered: {evaluation.missed.join("; ")}.
                         </p>
@@ -718,6 +918,24 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
                       />
                     </div>
                   </div>
+                ) : unconfirmed ? (
+                  // Nothing was written, so nothing is celebrated: the way on is the record.
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={backToRecord}
+                      className="w-full flex items-center justify-center gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/10 py-3 text-sm font-semibold text-amber-300 hover:bg-amber-500/20 transition-colors"
+                    >
+                      <RotateCcw size={14} />
+                      Back to your record
+                    </button>
+                    <ExitLink
+                      href={boardUrl}
+                      label="Back to board"
+                      onNavigate={stopListening}
+                      showIcon={false}
+                      className="block w-full rounded-2xl border border-slate-700 py-3 text-center text-sm text-slate-500 hover:text-slate-300 hover:border-slate-600 transition-colors"
+                    />
+                  </div>
                 ) : alreadyMastered ? (
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -728,7 +946,7 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
                       Finish
                     </button>
                     <button
-                      onClick={startSession}
+                      onClick={retry}
                       className="w-full flex items-center justify-center gap-2 rounded-2xl border border-slate-700 py-3 text-sm text-slate-400 hover:text-slate-200 hover:border-slate-600 transition-colors"
                     >
                       <RotateCcw size={14} />
@@ -746,7 +964,7 @@ export default function MasteryClient({ milestoneId, milestoneTitle, returnUrl,
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
                     <button
-                      onClick={startSession}
+                      onClick={retry}
                       className="w-full flex items-center justify-center gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/10 py-3 text-sm font-semibold text-amber-300 hover:bg-amber-500/20 transition-colors"
                     >
                       <RotateCcw size={14} />

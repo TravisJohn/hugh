@@ -89,6 +89,10 @@ jobs:
         run: docker exec "${{ job.services.postgres.id }}" createdb -U postgres hugh_063_mastery_sessions_test
       - name: Test that mastery ticks are server-only
         run: docker exec "${{ job.services.postgres.id }}" psql -U postgres -d hugh_063_mastery_sessions_test -f /tmp/hugh-s1/tests/063_mastery_sessions.sql
+      - name: Create disposable mastery-records database
+        run: docker exec "${{ job.services.postgres.id }}" createdb -U postgres hugh_064_mastery_records_test
+      - name: Test that a spot check is drawn only from its record, and stays server-only
+        run: docker exec "${{ job.services.postgres.id }}" psql -U postgres -d hugh_064_mastery_records_test -f /tmp/hugh-s1/tests/064_mastery_records.sql
 
   verify:
     name: lint · typecheck · test · audit · build

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ALL_COVERED_LINE, HELD_LINE, SPARE_TURNS, firstFocus, fixedLine, focusAfterTurn, followUpLine,
-  maxTurns, moveOnLine, nextOpen, openingLine, settleReply, skipTarget,
+  maxTurns, moveOnLine, nextOpen, openingLine, settleReply, skipTarget, SPOT_CHECK_DONE_LINE,
 } from "./interview";
 
 const ORDER  = ["a", "b", "c", "d"];
@@ -125,5 +125,31 @@ describe("whose line Hugh says after a turn", () => {
     const done = { ref: null, followUp: false };
     expect(settleReply({ asking: null, reply: "All done. Press Finish.", expected: done, topics: TOPICS, heldCount: 0 }).reply)
       .toBe("All done. Press Finish.");
+  });
+});
+
+describe("the spot check walks its topics once, and never goes back", () => {
+  it("moves on to the next open topic without going round to an earlier one", () => {
+    expect(nextOpen(ORDER, ["c"], "b", false)).toBe("d");
+    expect(nextOpen(ORDER, [], "d", false)).toBeNull();
+    expect(nextOpen(ORDER, ["d"], "c", false)).toBeNull();
+  });
+
+  it("starts from the first topic when it has asked nothing yet", () => {
+    expect(nextOpen(ORDER, [], null, false)).toBe("a");
+  });
+
+  it("gives a missed topic its one follow-up, then leaves it behind for good", () => {
+    const missed = focusAfterTurn({ order: ORDER, covered: [], focus: { ref: "d", followUp: false }, newlyHeld: false, wrap: false });
+    expect(missed).toEqual({ ref: "d", followUp: true });
+    const after = focusAfterTurn({ order: ORDER, covered: [], focus: missed, newlyHeld: false, wrap: false });
+    expect(after).toEqual({ ref: null, followUp: false });
+  });
+
+  it("ends with its own line, not an invitation to go back over anything", () => {
+    const done = { ref: null, followUp: false };
+    expect(fixedLine(done, TOPICS, 1, true)).toBe(SPOT_CHECK_DONE_LINE);
+    expect(settleReply({ asking: "a", reply: "Back to A?", expected: done, topics: TOPICS, heldCount: 0, spotCheck: true }))
+      .toEqual({ reply: SPOT_CHECK_DONE_LINE, offScript: true });
   });
 });

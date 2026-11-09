@@ -85,6 +85,15 @@ describe("text request boundaries", () => {
     expect(accepted.phase === "turn" && accepted.recent).toEqual(recent);
     expect(() => parseTextBody("session", { phase: "turn", sessionId: id, said: "x", recent: [...recent, ...recent], focus: null, followUp: false })).toThrow();
   });
+  it("accepts a pasted mastery record up to its own limit, and nothing beside it", () => {
+    const id = "00000000-0000-0000-0000-000000000001";
+    const body = { phase: "record", milestoneId: id, record: "HUGH-RECORD v1 x\n## [a:1] A\nmy words\nEND-HUGH-RECORD" };
+    expect(parseTextBody("session", body)).toEqual(body);
+    expect(() => parseTextBody("session", { ...body, record: "x".repeat(TEXT_LIMITS.recordBytes + 1) })).toThrow(/too long/);
+    // What the record showed is the server's reading, never the browser's.
+    expect(() => parseTextBody("session", { ...body, covered: ["a:1"] })).toThrow();
+    expect(() => parseTextBody("session", { ...body, record: "   " })).toThrow();
+  });
 });
 
 describe("assembled prompt reservation", () => {
