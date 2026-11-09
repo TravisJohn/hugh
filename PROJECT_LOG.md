@@ -9814,3 +9814,65 @@ Left as they are:
 - The conversation thread scrolls, as it always has. Rule 4 doesn't mention it.
 - About a cent a turn on a course card is an estimate, not a measurement. It is free on
   the plan.
+
+## 2026-11-09 - Mastery becomes an interview, with the course's point beside each question
+
+The owner tried the checklist: it worked, but names alone didn't help a learner gather
+their thoughts. They asked for a summary on screen and for the interviewer to ask about
+each topic. Offered three sources for the summary, they chose the course's own sentence
+for the topic being asked about. More commits on the same PR. No migration.
+
+What it does now:
+- Hugh opens with a fixed question on the first topic, free and instant. After each
+  answer he asks about the next open topic in the card's order. If the answer missed
+  the topic or stated a wrong belief, he follows up once first, then moves on whatever
+  the answer. A topic passed over comes round again after the rest.
+- Skip moves on at once: no model call, no turn used, and any words said about the
+  skipped topic are set aside.
+- A card above the conversation shows the topic being asked about and, on a course
+  card, the pack's own sentence for it. The panel highlights the same topic. An older
+  card has no sentence, so its card shows the name only.
+- A session gets one turn per topic plus 4 (it was 12), so a 15-topic card has 19.
+- Scoring is unchanged: the share ticked, 7+ to pass, a wrong belief left standing
+  fails, and every tick quotes the learner.
+
+How the order is kept: which topic comes next is decided in code
+(`lib/mastery/interview.ts`, pure and tested) from the ticks the server kept. The
+browser sends which topic Hugh asked about, and that only steers the next question.
+Sonnet writes the question and names its topic in the same call as the check, so it
+is still one call per answer. Its line is used only when it names the topic the code
+chose; otherwise Hugh says a fixed line ("One more go at this topic: ..."), so a quote
+the server throws out can't skip a topic. The operations log counts how often that
+happens (`offScript`).
+
+The trade-off the owner accepted: the course's sentence can be read aloud for a tick.
+Wrong beliefs and their corrections still never reach the browser, and a test holds
+that.
+
+Why the sentence sits by the question, not in the panel as first described: the
+longest is 263 characters, about seven lines there, and on the tallest card (15
+topics, 388px of list) it would push past a 600px window. By the question it always
+fits, and it also shows below `md`, where the panel is hidden.
+
+Tested:
+- Real turns on the plan, writing nothing, on the collinearity card. A correct answer
+  ticked its topic and moved on. A miss got a follow-up, then a move. Two topics in
+  one answer ticked both and skipped ahead. Reading the label, instructing the check
+  and asking for the answer earned nothing. A stated wrong belief was held, and the
+  follow-up asked them to look again without giving the correction. The model named
+  the same topic as the code in all eight, so the fixed line was never needed. About
+  3 seconds a turn.
+- The real screen with a faked session route and mic: the order through hits, misses,
+  skips and the wrap-round, Skip mid-sentence, and the layout at 1280x720, 1366x600,
+  1024x700, 768x600 and 700x650 on the tallest card and the longest sentence. No page
+  scroll anywhere, and the panel never overflows.
+
+Left as they are:
+- At 768x600 with the longest sentence, the conversation thread shrinks to about
+  150px. It scrolls inside itself, as it always has, and Hugh's newest line stays in
+  view.
+- Hugh sometimes says "you covered that", though the prompt tells him not to report
+  ticks. When the server disagrees, its fixed line usually replaces his, so it rarely
+  reaches the learner.
+- Cost per turn is still an estimate. Input is a little larger now, since covered
+  topics stay in the prompt by name.

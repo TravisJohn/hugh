@@ -583,12 +583,14 @@ voice, and Claude Code's voice mode can't be reached from `claude -p`. So a spok
 Hugh could not move to the plan. Mastery stopped speaking instead, on the live site
 as well, so there is one code path.
 
-- **What runs.** The learner leads by mic and Hugh replies on screen.
-  `tracker/mastery/session` makes one Sonnet call per turn, already through
-  `claudeClient()` and the text path, so the plan needed no new code. Finish makes no
-  call at all: the score is the share of topics ticked.
+- **What runs.** Hugh asks about one topic at a time on screen and the learner
+  answers by mic. `tracker/mastery/session` makes one Sonnet call per turn, already
+  through `claudeClient()` and the text path, so the plan needed no new code. The
+  first question, Skip and Finish make no call at all: the score is the share of
+  topics ticked.
 - **What sits beside it.** A checklist of topic names, from the pack on a course card
-  and from the card's own `learning_points` on an older one.
+  and from the card's own `learning_points` on an older one, with the current topic
+  highlighted. A course card also shows that topic's own sentence from the pack.
 - **Speech-to-text is unchanged.** It stays in the browser: Chrome and Edge only, and
   the audio goes to Google, on the plan as on the API. The plan does not cover it
   and is not asked to.

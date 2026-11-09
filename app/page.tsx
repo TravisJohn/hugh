@@ -141,8 +141,8 @@ export default async function LandingPage() {
                 Start speaking about it
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                You lead, out loud and in your own words. Hugh replies on
-                screen and ticks off each topic you explain.
+                Hugh asks about each topic in turn. You answer out loud, in
+                your own words, and he ticks off each one you explain.
               </p>
             </div>
 

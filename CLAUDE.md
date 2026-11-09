@@ -15,8 +15,8 @@ and survives in `/mastery`.
 
 Hugh stopped speaking on 2026-11-05. Realtime voice and ElevenLabs were both
 removed: Claude has no live voice, and the owner no longer wanted the spoken
-lines. In `/mastery`, the learner talks through the card's topics out loud and
-Hugh replies on screen. The old path is on the `parked/voice-before-claude` tag. Past voice spend
+lines. In `/mastery`, Hugh asks about the card's topics one at a time on screen
+and the learner answers out loud. The old path is on the `parked/voice-before-claude` tag. Past voice spend
 stays in `/admin`, so `tts_chars`, `reserve_tts` and the old rates stay too.
 
 `/learn` — a second, standalone "Focused Learning" chat with its own topic
@@ -34,7 +34,7 @@ BY its goal. Do not reintroduce a chat surface outside `/study/[goalId]/ask`.
 | `/home/learn` → `/study/[goalId]` | Choose a course (one group at a time), then the goal's Kanban track |
 | `/study/[goalId]/ask` | Ask Hugh — tutor chat, diary, focus timer |
 | `/review/[milestoneId]` | Diary-grounded review quiz |
-| `/mastery/[milestoneId]` | Prove mastery out loud: the learner leads through a checklist of the card's topics by mic, Hugh ticks each one they explain and replies on screen, and the server adds up the ticks and records the score |
+| `/mastery/[milestoneId]` | Prove mastery out loud: Hugh asks about each of the card's topics in turn, with the course's own sentence for it on screen; the learner answers by mic, Hugh ticks each one they explain, and the server adds up the ticks and records the score |
 | `/code/start` · `/code/drill` · `/code` | Pattern map, timed fluency drills, free-form Python sandbox |
 | `/cases` · `/cases/lab` | The Case Room (judgment cases) · Case Lab (long-form + CSV) |
 | `/cloud` | Cloud-services reference — assistant, margin notes, and a review list |
@@ -69,7 +69,7 @@ bulk of Claude spend, so cheap routes should use the cheap model:
 - **`claude-sonnet-4-6`** ($3/$15 per MTok) — reasoning-heavy generation where
   quality matters: track generation, backlog priority, quiz generation, diary
   fact-check, learn/summarize, mastery's **turn check** (which topics a turn
-  covered, and Hugh's reply), document topic extraction, the Notes Coach (it reads screenshots), Notes summarise.
+  covered, and Hugh's next question), document topic extraction, the Notes Coach (it reads screenshots), Notes summarise.
 - **`claude-haiku-4-5`** ($1/$5 per MTok — 5× cheaper input) — classification and
   short, low-stakes generation: similarity checks, hints, 5-whys refinement
   questions, learn/chat, cloud/chat, code/chat, the topic-domain gate.
@@ -342,8 +342,8 @@ component or a route that imports `server-only`. See `lib/notes/layout.ts`,
 | Review quizzes | Must quote verified diary lines | A quiz on untaught material is noise |
 | Cases | Static JSON, zero runtime AI | Fast, cheap, portable; AI is used to author them offline |
 | Cost accounting | Per-row, per-model | Models differ by up to 20×; one blended rate mis-states spend |
-| Mastery's format | The learner leads by mic, in any order, and Hugh replies on screen in a line. No scenario, persona or opening question | The owner asked for this on 2026-11-05. Claude has no live voice, and one scored path runs the same on the plan and the live site. Hugh may ask them to expand on what they just said, but never raises the next topic or gives an answer |
-| Mastery's checklist | Topic names only: a `label` on each key point, at most 6 words and 44 characters | Replaced the full-summary panel on 2026-11-05, because a pass could be read out from it. A label says what to talk about, never what to say. It was also the only teaching-screen scrollbar, now gone. Do not bring back explanations without asking |
+| Mastery's format | Hugh interviews. He asks about each topic in the card's order, follows up once when an answer misses it or states a wrong belief, then moves on. Skip moves on at no cost, and a topic passed over comes round again. Questions on screen, answers by mic. A session gets one turn per topic plus 4 | The owner asked for this on 2026-11-09, replacing the learner-led session of 2026-11-05. Which topic comes next is decided in code from the server's ticks (`lib/mastery/interview.ts`); Sonnet writes the question, and its line is used only when it asks about that topic, otherwise Hugh says a fixed one. Hugh never gives an answer. Claude has no live voice, so one scored path runs the same on the plan and the live site |
+| Mastery's checklist | The panel lists topic names only (a `label` on each key point, at most 6 words and 44 characters) and highlights the one Hugh is asking about. Above the conversation, that topic's own course sentence is shown to help the learner gather their thoughts; an older card has none | The owner found names alone didn't help a learner gather their thoughts, and on 2026-11-09 chose the course's sentence over the learner's own summary: free, instant, source-checked, and no scrollbar. It can be read aloud for a tick, a trade-off the owner accepted. It sits by the question, not in the panel, because there the longest one pushes the tallest card past a 600px window. Wrong beliefs and their corrections never reach the browser |
 | Mastery's score | The share of the card's topics ticked, out of 10, rounded down, with no model call at Finish. A pass is 7+ with no listed wrong belief left standing | The owner asked for it to be deterministic. Fixed: the list, ticks that never come off, the arithmetic, and that each tick quotes the learner. Not fixed: whether a sentence explains a topic correctly, which is Sonnet's call. A tick means "said something correct and specific", stricter than "touched" |
 
 ## DO NOT Build (deferred)
