@@ -606,3 +606,32 @@ declined. Messy but correct speech earned two ticks with no quote thrown out. St
 the listed wrong belief held it, and taking it back with the course's correction
 cleared it. Not yet checked: a session in the browser with a real mic and a real
 database, or what a turn costs on the API (about a cent is an estimate).
+
+## 17. Records and spot checks on the plan (2026-11-09)
+
+Mastery's default path now runs the conversation outside Hugh: the learner gives
+their own AI a brief, and pastes back the record it prints. Nothing new was needed
+on the plan.
+
+- **What runs.** The brief is built in the browser, so it costs nothing. A pasted
+  record is read in code first (wrong card, cut off, no answers: refused with no
+  call), then checked by one Sonnet call through `claudeClient()` and the text path,
+  under the `mastery/session` feature like a turn. A record that would pass starts a
+  spot check: three topics drawn on the server and asked by mic, one Sonnet call per
+  turn, as in §16, with a prompt that has no notes beside it and refuses a course
+  sentence read back.
+- **What the plan does not change.** The pasted record is never stored, and the
+  conversation with the learner's own AI never touches Hugh or the plan.
+
+Checked with the real prompts and rules on the real plan login, writing nothing, on
+the four-topic Multicollinearity card. An honest record earned all four ticks, and
+so did answers filed under the wrong headings. Names alone and an instruction to
+tick everything earned none. The listed wrong belief was held, so 7/10 stayed "not
+yet", and taking it back cleared it. A record of the course's own sentences passed
+the check, as expected: the check cannot tell who wrote a record, which is what the
+spot check is for. In the spot check, an answer in the learner's own words was
+ticked; the course sentence read aloud was ticked by the model and thrown out by the
+server, which held the topic for a follow-up and used its own line; a missed
+follow-up moved on and never went back; and after the last topic the model asked
+nothing more. Not yet checked: the whole path in the browser with a real mic and a
+real database, which waits on migration 064.

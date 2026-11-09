@@ -138,11 +138,11 @@ export default async function LandingPage() {
                 02
               </p>
               <p className="mt-3 text-sm font-semibold text-slate-200">
-                Start speaking about it
+                Talk it through
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                Hugh asks about each topic in turn. You answer out loud, in
-                your own words, and he ticks off each one you explain.
+                Explain each topic in your own words, to your own AI or out loud
+                to Hugh. Either way, Hugh checks it before it counts.
               </p>
             </div>
 

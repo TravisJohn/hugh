@@ -9876,3 +9876,87 @@ Left as they are:
   reaches the learner.
 - Cost per turn is still an estimate. Input is a little larger now, since covered
   topics stay in the prompt by name.
+
+## 2026-11-09 - Mastery with your own AI: a brief out, a record back, and a spot check
+
+The owner found Hugh's interview "doesn't click" and proposed the learner take a brief
+to their own AI (ChatGPT, Claude or Gemini), have the conversation there, and bring
+back a record for Hugh to validate and approve. They added: "lets include a final
+approval or a test to determine the authenticity", and approved the design as
+written. Hugh's own interview stays, as the fallback ("No AI of your own? Talk it
+through with Hugh"). Same PR. Migration 064, not yet applied.
+
+What it does now:
+- The brief. Download (.md) or Copy, built in the browser at no cost
+  (`lib/mastery/brief.ts`). It tells the other AI to interview topic by topic, follow
+  up once, never give answers, and how Hugh scores. It gives each topic's course
+  sentence as what a good answer shows, and ends with the exact record to print:
+  `HUGH-RECORD v1 <card id>`, a `## [ref] label` heading per topic with the learner's
+  own words under it, then `END-HUGH-RECORD`. Wrong beliefs are never in it.
+- The record check. The learner pastes the record. The page reads it before anything
+  is sent (wrong card, cut off, no answers: said at once, nothing spent), then one
+  Sonnet call ticks it under the same rules as a spoken turn: every tick quotes the
+  learner's words in the record, never a heading, and wrong beliefs are checked.
+  Below 7, or a wrong belief left standing, is "Not yet": what was missing and the
+  course's correction. Nothing is written.
+- The spot check. A record that would pass starts one. The server draws 3 of the
+  topics the record explained, at random, and holds the draw. Hugh asks each by mic:
+  names only, no course sentence, no Skip, one follow-up each, never going back. All
+  three ticked and no wrong belief writes the record's score, with "Confirmed by a
+  spot check on: ..." in the feedback. Anything else is "Not confirmed" and writes
+  nothing.
+
+The honesty rules: the draw is held on the server (`topic_refs` drawn from
+`record_covered`); leaving counts as a try; up to 3 spot checks per card per day; a
+course sentence read back (a quote mostly made of 6-word runs from it) earns no tick
+in the spot check; the odds are stated, so someone who knows half the topics passes
+about 1 in 8; the learner's words are never stored, only refs; results stay
+server-written.
+
+Where the build differs from the design as approved:
+- Two new columns, not three. `record_covered` and `card_topic_count` are enough: a
+  spot check's draw already sits in `topic_refs`, so a `record_held` column had
+  nothing to hold.
+- The daily limit of 3 counts spot checks started, not records pasted. A record that
+  fails the check counts toward nothing, and the count is taken before the model is
+  paid, so a learner who has used all three spends nothing.
+- A spot check has 15 minutes from the draw. After that its turns are refused, so the
+  tab can't be left open while the three topics are looked up.
+- One live spot check per learner per card, by a partial unique index. Without it, a
+  learner could send several records at once and keep the easiest draw.
+- A spot check's turns are capped at 2 per drawn topic (6 for 3), which bounds the
+  tries. Which topic is being asked is still held by the browser, as in the interview.
+- Starting Hugh's own interview no longer deletes a live spot check. Deleting it would
+  have handed back the try it used, and a new draw.
+
+Tested:
+- 54 new unit tests: `record.ts` (34), `brief.ts` (8), and 12 more for the read-back
+  rule, the spot-check prompt, the no-wrap walk and the record field. 23 new route
+  tests: the record step (12), the spot-check turns (4) and finish (4), a live spot
+  check left alone by a new interview (1), and on a course card a wrong belief in a
+  record and a read-out sentence in a spot check (2). The migration's SQL test (35 checks, local
+  and in CI) covers the shape check, the unique index, and that learners can neither
+  read nor write the new columns. Full suite: 119 files, 2,413 tests. tsc, eslint and
+  the build are clean.
+- Real calls on the plan, writing nothing, on the four-topic Multicollinearity card.
+  An honest record earned all four ticks, and so did answers filed under the wrong
+  headings. Names alone and a hidden instruction earned none. The wrong belief was
+  held (7/10 stayed "not yet"), and taking it back cleared it. In the spot check, the
+  course sentence read aloud was ticked by the model and thrown out by the server,
+  which held the topic for a follow-up and used its own line. A missed follow-up moved
+  on and never went back. About 3 seconds a call.
+- The real screen with a faked route and mic, on the 15-topic card: paste states,
+  "Not yet", the spot-check intro, a confirmed and an unconfirmed spot check, the
+  download, and the fallback interview. No page or panel overflow at 1280x600,
+  1024x600, 768x1024 and 1440x900, in every state including two messages at once.
+
+Known soft spots:
+- The spot check is not proctored. Another tab is still open to the learner; the 15
+  minutes and the read-back rule only narrow that.
+- A record made of the course's own sentences passes the record check. The check
+  cannot tell who wrote a record; the spot check is what answers that.
+- The daily count is not atomic under a race. Two records sent in the same instant
+  could both pass the count; the unique index still lets only one spot check live.
+
+Waiting on: migration 064 applied, then the owner's browser check of the whole path
+with a real mic and database.

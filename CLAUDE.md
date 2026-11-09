@@ -15,8 +15,10 @@ and survives in `/mastery`.
 
 Hugh stopped speaking on 2026-11-05. Realtime voice and ElevenLabs were both
 removed: Claude has no live voice, and the owner no longer wanted the spoken
-lines. In `/mastery`, Hugh asks about the card's topics one at a time on screen
-and the learner answers out loud. The old path is on the `parked/voice-before-claude` tag. Past voice spend
+lines. In `/mastery`, the learner talks a card through with their own AI from a
+brief Hugh gives them, pastes back the record, and confirms it in a short spoken
+spot check; or Hugh asks about the topics himself, on screen, and the learner
+answers out loud. The old path is on the `parked/voice-before-claude` tag. Past voice spend
 stays in `/admin`, so `tts_chars`, `reserve_tts` and the old rates stay too.
 
 `/learn` — a second, standalone "Focused Learning" chat with its own topic
@@ -34,7 +36,7 @@ BY its goal. Do not reintroduce a chat surface outside `/study/[goalId]/ask`.
 | `/home/learn` → `/study/[goalId]` | Choose a course (one group at a time), then the goal's Kanban track |
 | `/study/[goalId]/ask` | Ask Hugh — tutor chat, diary, focus timer |
 | `/review/[milestoneId]` | Diary-grounded review quiz |
-| `/mastery/[milestoneId]` | Prove mastery out loud: Hugh asks about each of the card's topics in turn, with the course's own sentence for it on screen; the learner answers by mic, Hugh ticks each one they explain, and the server adds up the ticks and records the score |
+| `/mastery/[milestoneId]` | Prove mastery: the learner talks the card through with their own AI (ChatGPT, Claude or Gemini) from a brief Hugh gives them, and pastes back the record it prints. Sonnet ticks the topics the record explains; a record that would pass is confirmed by a 3-topic spoken spot check before the server records its score. Or, as the fallback, Hugh asks about each topic himself, with the course's own sentence on screen, and the learner answers by mic |
 | `/code/start` · `/code/drill` · `/code` | Pattern map, timed fluency drills, free-form Python sandbox |
 | `/cases` · `/cases/lab` | The Case Room (judgment cases) · Case Lab (long-form + CSV) |
 | `/cloud` | Cloud-services reference — assistant, margin notes, and a review list |
@@ -69,7 +71,8 @@ bulk of Claude spend, so cheap routes should use the cheap model:
 - **`claude-sonnet-4-6`** ($3/$15 per MTok) — reasoning-heavy generation where
   quality matters: track generation, backlog priority, quiz generation, diary
   fact-check, learn/summarize, mastery's **turn check** (which topics a turn
-  covered, and Hugh's next question), document topic extraction, the Notes Coach (it reads screenshots), Notes summarise.
+  covered, and Hugh's next question) and **record check** (which topics a
+  pasted record explains), document topic extraction, the Notes Coach (it reads screenshots), Notes summarise.
 - **`claude-haiku-4-5`** ($1/$5 per MTok — 5× cheaper input) — classification and
   short, low-stakes generation: similarity checks, hints, 5-whys refinement
   questions, learn/chat, cloud/chat, code/chat, the topic-domain gate.
@@ -302,6 +305,14 @@ component or a route that imports `server-only`. See `lib/notes/layout.ts`,
   row holds which topics, never the learner's words, and expires after 7 days.
   Each tick must quote the learner, and the server checks the quote is in what
   they said (`lib/mastery/turnCheck.ts`).
+- **A spot check is drawn and held by the server.** Since migration 064 a
+  `mastery_sessions` row can be a spot check: `record_covered` (the topics a
+  pasted record explained) and `card_topic_count`, set together or not at all.
+  Its `topic_refs` are 3 drawn from `record_covered` on the server
+  (`lib/mastery/record.ts`), never sent by the browser. A partial unique index
+  allows one live spot check per learner per card, and only a confirmed one
+  writes the record's score. The pasted record is read for one call and never
+  stored, so the row still holds refs only.
 - **A card's concepts are server-written.** `milestones.concept_ids`
   (migration 060) names the reference-pack concepts a course card teaches, as
   `packId:conceptId`. Grounding keys off it, so no learner grant ever includes
@@ -342,9 +353,10 @@ component or a route that imports `server-only`. See `lib/notes/layout.ts`,
 | Review quizzes | Must quote verified diary lines | A quiz on untaught material is noise |
 | Cases | Static JSON, zero runtime AI | Fast, cheap, portable; AI is used to author them offline |
 | Cost accounting | Per-row, per-model | Models differ by up to 20×; one blended rate mis-states spend |
-| Mastery's format | Hugh interviews. He asks about each topic in the card's order, follows up once when an answer misses it or states a wrong belief, then moves on. Skip moves on at no cost, and a topic passed over comes round again. Questions on screen, answers by mic. A session gets one turn per topic plus 4 | The owner asked for this on 2026-11-09, replacing the learner-led session of 2026-11-05. Which topic comes next is decided in code from the server's ticks (`lib/mastery/interview.ts`); Sonnet writes the question, and its line is used only when it asks about that topic, otherwise Hugh says a fixed one. Hugh never gives an answer. Claude has no live voice, so one scored path runs the same on the plan and the live site |
-| Mastery's checklist | The panel lists topic names only (a `label` on each key point, at most 6 words and 44 characters) and highlights the one Hugh is asking about. Above the conversation, that topic's own course sentence is shown to help the learner gather their thoughts; an older card has none | The owner found names alone didn't help a learner gather their thoughts, and on 2026-11-09 chose the course's sentence over the learner's own summary: free, instant, source-checked, and no scrollbar. It can be read aloud for a tick, a trade-off the owner accepted. It sits by the question, not in the panel, because there the longest one pushes the tallest card past a 600px window. Wrong beliefs and their corrections never reach the browser |
-| Mastery's score | The share of the card's topics ticked, out of 10, rounded down, with no model call at Finish. A pass is 7+ with no listed wrong belief left standing | The owner asked for it to be deterministic. Fixed: the list, ticks that never come off, the arithmetic, and that each tick quotes the learner. Not fixed: whether a sentence explains a topic correctly, which is Sonnet's call. A tick means "said something correct and specific", stricter than "touched" |
+| Mastery's format | Two ways in. The default: Hugh gives the learner a brief (Markdown, built in the browser at no cost, `lib/mastery/brief.ts`) for their own AI, which interviews them topic by topic, gives no answers, and prints a `HUGH-RECORD` with the learner's words under each topic. They paste it back, and one Sonnet call ticks it under the same rules as a spoken turn. The fallback, "Talk it through with Hugh": Hugh asks about each topic in the card's order, follows up once when an answer misses it or states a wrong belief, then moves on. Skip moves on at no cost, and a topic passed over comes round again. Questions on screen, answers by mic, one turn per topic plus 4 | On 2026-11-09 the owner found Hugh's interview didn't click and asked for the learner's own AI to run the conversation, with Hugh validating and approving what comes back. A better conversationalist, and one call per record instead of one per turn. The brief never names a wrong belief. In Hugh's interview, which topic comes next is decided in code from the server's ticks (`lib/mastery/interview.ts`); Sonnet writes the question, and its line is used only when it asks about that topic, otherwise Hugh says a fixed one. Hugh never gives an answer |
+| Mastery's spot check | A record that would pass is not taken on its word. The server draws 3 of the topics it explained, at random, holds the draw, and Hugh asks each by mic: names only, no course sentence, no Skip, one follow-up each, 2 turns per topic, 15 minutes from the draw. All three ticked with no wrong belief standing writes the record's score; anything else writes nothing. A course sentence read back (a quote mostly made of 6-word runs from it) earns no tick. Up to 3 spot checks per card per day, and leaving one counts as a try | The owner asked on 2026-11-09 for "a final approval or a test to determine the authenticity". A record is text anyone can write, so it proves nothing until the learner says it again unaided. The odds are stated plainly: someone who knows half the topics passes about 1 in 8. It is not proctored, and another tab is still open to them; the 15 minutes and the read-back rule only narrow that. One live spot check per card (a unique index) stops a learner sending several records to pick the easiest draw |
+| Mastery's checklist | The panel lists topic names only (a `label` on each key point, at most 6 words and 44 characters) and highlights the one Hugh is asking about. Above the conversation, that topic's own course sentence is shown to help the learner gather their thoughts; an older card has none | The owner found names alone didn't help a learner gather their thoughts, and on 2026-11-09 chose the course's sentence over the learner's own summary: free, instant, source-checked, and no scrollbar. It can be read aloud for a tick, a trade-off the owner accepted. It sits by the question, not in the panel, because there the longest one pushes the tallest card past a 600px window. In a spot check the panel lists only the three drawn topics and no sentence is shown. Wrong beliefs and their corrections never reach the browser |
+| Mastery's score | The share of the card's topics ticked, out of 10, rounded down, with no model call at Finish. A pass is 7+ with no listed wrong belief left standing. With a record, it is the share the record explained, written only once the spot check confirms it | The owner asked for it to be deterministic. Fixed: the list, ticks that never come off, the arithmetic, and that each tick quotes the learner. Not fixed: whether a sentence explains a topic correctly, which is Sonnet's call. A tick means "said something correct and specific", stricter than "touched" |
 
 ## DO NOT Build (deferred)
 - Voice analysis: filler words, speech pace, volume, confidence scoring

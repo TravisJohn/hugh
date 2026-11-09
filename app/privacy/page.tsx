@@ -83,8 +83,8 @@ export default function PrivacyPage() {
           <ul className="mt-3 space-y-3">
             <li><strong className="text-slate-300">Anthropic (Claude)</strong> — receives your
               topic, your answers, diary entries and tutor messages, to generate and teach
-              your track — and the text of what you say in the Prove-it exercise, to reply to
-              you and score the conversation. When you ask the Coach or ask for a summary in
+              your track — and the text of what you say in the Prove-it exercise, or of the
+              record you paste back from your own AI, to reply to you and score it. When you ask the Coach or ask for a summary in
               Notes, it also receives that screenshot and the thoughts you wrote beside it, so a
               vision model can read and comment on them. Anthropic states it does not use
               commercial API data to train its models by default.</li>
@@ -92,6 +92,10 @@ export default function PrivacyPage() {
               Prove-it exercise, transcription uses your browser&apos;s built-in speech
               recognition. In Chrome that is not processed on your device: your browser sends
               the audio to Google to be transcribed. Hugh receives only the text back.</li>
+            <li><strong className="text-slate-300">Your own AI</strong> — if you prove a card by
+              talking it through with ChatGPT, Claude, Gemini or another assistant, that
+              conversation happens on that service, under its terms, not Hugh&apos;s. Hugh sees
+              only the record you choose to paste back.</li>
             <li><strong className="text-slate-300">Supabase and Vercel</strong> — host the database
               and the application itself, so your data is stored on their infrastructure.</li>
           </ul>
@@ -118,7 +122,8 @@ export default function PrivacyPage() {
             after {RETENTION_DAYS.reviewQuizzes} days; whether you passed stays on the
             card. The list of topics ticked in a mastery session is deleted
             after {RETENTION_DAYS.masterySessions} days; it holds which topics, never your
-            words, and your score stays on the card. And technical records of what Hugh
+            words, and your score stays on the card. A record you paste back from your own AI
+            is read to check it and never stored. And technical records of what Hugh
             did — whether a request succeeded
             and how long it took — are deleted after {RETENTION_DAYS.operationEvents} days.
           </p>
