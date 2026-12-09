@@ -181,6 +181,16 @@ export default async function LandingPage() {
         <div className="mx-auto max-w-5xl px-6 flex items-center justify-between">
           <span className="font-serif text-sm text-slate-600">Hugh</span>
           <div className="flex items-center gap-4">
+            {/* Temporary: a public slide deck on how Hugh was built. Remove
+                this link when the deck is unshared, or it becomes a dead end. */}
+            <a
+              href="https://claude.ai/artifact/WqrPEQexN7ULEgeeGbuPEh"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-slate-600 transition-colors hover:text-slate-400"
+            >
+              How Hugh was built
+            </a>
             <Link href="/privacy" className="text-xs text-slate-600 transition-colors hover:text-slate-400">
               Privacy
             </Link>
