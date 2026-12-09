@@ -9519,3 +9519,15 @@ fix; details in the doc's §14.
 
 Gate: 2,234 tests pass (about 110 new on this branch), the type check and
 lint are clean, and the build passes.
+
+## 2026-12-09 - The landing page links to a deck on how Hugh was built (temporary)
+
+The landing page's footer gains a "How Hugh was built" link, beside Privacy,
+to a public 14-slide deck (a claude.ai artifact) that walks through the build:
+what Hugh is, the agent pattern in mastery, the multi-agent course pipeline,
+evals, guardrails, how the agents were directed, cost, and operations.
+
+Temporary by decision: the owner wants the deck up for a short window and
+then taken down. When the deck is unshared, revert this commit in the same
+step, or the footer points at a dead page. The link opens in a new tab and
+carries no tracking.
