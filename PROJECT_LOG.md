@@ -9566,3 +9566,27 @@ Checked:
 
 Gate: 2,244 tests pass (10 new), the type check and lint are clean, and the build
 passes.
+
+## 2026-12-28 - Security advisories cleared, and cheerio is gone
+
+New advisories had made the CI audit step fail on `main` (1 critical, 8 high, 4
+moderate), so no pull request could go green, whatever it changed.
+
+- **`next` and `eslint-config-next` 16.4.1 -> 16.4.6.** A patch bump inside 16.4,
+  not the jump to 16.5. It covers the image optimiser's SVG bypass.
+- **`cross-spawn`, `qs` and `semver`** move to patched versions in the lockfile. The
+  critical one was `cross-spawn`; it only affects Windows, and Vercel runs Linux.
+- **`cheerio` is replaced by `parse5`**, the parser it was built on. Its latest
+  release, 1.2.0, still needs the vulnerable packages, and forcing the patched ones
+  under it crashed on every file tried. Hugh used it in one place, the HTML half of
+  document upload (`lib/documents/extractHtml.ts`), to drop hidden elements and
+  read the text that is left.
+
+That file is part of the prompt-injection defence, so the old and new readers were
+compared: identical text on three real pages and on 60,000 random messy documents.
+The new one walks the page without recursion. The old one crashed on 5,000 nested
+tags and held the process for 14 seconds on 20,000. Document upload is off by default
+(`DOCUMENT_UPLOAD_ENABLED`), so this was only reachable if that flag was on.
+
+Gate: 2,238 tests pass (4 new); lint, types, the cloud check, the production build
+and the audit (0 vulnerabilities) are clean.
