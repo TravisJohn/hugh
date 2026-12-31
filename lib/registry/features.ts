@@ -465,7 +465,7 @@ export const FEATURES: readonly FeatureDefinition[] = [
     activityFeatures: [],
     operations: [],
     spendsTokens: false,
-    tests: 1,
+    tests: 2,
   },
 ] as const;
 

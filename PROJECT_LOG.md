@@ -9751,3 +9751,10 @@ Built with Codex and approved by Travis. The shelf goes from 15 apps to 19.
 - **The importer takes more than one source folder.** Two of the new apps are kept apart from the
   rest, and a plain `npm run apps:import` deleted MathLab's copy and stopped. APPS_SOURCE can now
   list several folders, and an app whose source is not found keeps the copy it has.
+
+## 2026-12-31 - One scrollbar on the signed-in shelf
+
+Bola went live with 19 apps, and Travis saw two scrollbars side by side on `/home`. Each card's
+hidden "Opens in a new tab" text was positioned against the page, not its card, so it escaped the
+scrolling shelf and stretched the page behind it. The cards are now `relative`, with a test.
+Measured before and after at four sizes: two scrollbars, then one.
