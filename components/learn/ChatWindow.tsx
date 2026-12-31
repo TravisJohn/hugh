@@ -5,6 +5,7 @@ import { recentTextMessages } from "@/lib/claude/textInput";
 import { useState, useRef, useEffect } from "react";
 import { Send, Loader2, Sparkles, Code2, Download, AlertCircle, RotateCw } from "lucide-react";
 import ChatBubble from "./ChatBubble";
+import HughMascot from "@/components/brand/HughMascot";
 import OffTrackNotice from "./OffTrackNotice";
 import SummaryPanel, { type SummaryData } from "./SummaryPanel";
 import PomodoroControl from "./PomodoroControl";
@@ -459,9 +460,7 @@ export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle,
 
           {loading && (
             <div className="flex justify-start">
-              <div className="mr-2.5 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-900/60 text-xs font-bold text-violet-400">
-                H
-              </div>
+              <HughMascot size={32} framing="icon" mood="thinking" className="mr-2 shrink-0" />
               <div className="flex items-center gap-2 rounded-2xl rounded-tl-sm border border-slate-700 bg-slate-800 px-4 py-3">
                 <Loader2 size={14} className="animate-spin text-slate-500" />
                 <span className="text-xs text-slate-500">Hugh is thinking…</span>
@@ -489,9 +488,7 @@ export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle,
             }[offerReason];
             return (
               <div className="flex gap-2.5">
-                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-900/60 text-xs font-bold text-violet-400">
-                  H
-                </div>
+                <HughMascot size={32} framing="icon" mood="noticed" className="shrink-0" />
                 <div className="rounded-2xl rounded-tl-sm border border-violet-500/30 bg-violet-900/15 px-4 py-3.5 space-y-3 max-w-[85%]">
                   <p className="text-sm text-slate-200 leading-relaxed">{copy.body}</p>
                   <div className="flex gap-2 flex-wrap">

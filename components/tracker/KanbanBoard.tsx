@@ -22,6 +22,8 @@ import KanbanColumnComponent from "./KanbanColumn";
 import MilestoneCard from "./MilestoneCard";
 import MilestoneDrawer from "./MilestoneDrawer";
 import SaveFailureNotice from "@/components/ui/SaveFailureNotice";
+import HughMascot from "@/components/brand/HughMascot";
+import { courseGrowth } from "@/lib/brand/hugh";
 import type { CardSourcesView } from "@/lib/packs/grounding";
 
 interface Props {
@@ -301,6 +303,9 @@ export default function KanbanBoard({
     setActiveMilestone(null);
   }
 
+  // The plant on Hugh's tray when a card is passed. Mastered cards only.
+  const growth = courseGrowth(milestones.filter(m => m.mastery_validated).length, milestones.length);
+
   const byColumn = KANBAN_COLUMNS.reduce<Record<KanbanColumn, Milestone[]>>(
     (acc, col) => {
       const cards = milestones.filter(m => m.kanban_column === col);
@@ -456,11 +461,12 @@ export default function KanbanBoard({
         <div className="fixed bottom-8 left-1/2 z-50 animate-toast-in">
           {toastKind === "mastery" ? (
             <div className="flex items-center gap-3 rounded-2xl border border-amber-500/50 bg-[#1a1000] px-5 py-4 shadow-2xl shadow-black/60 backdrop-blur-sm">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20">
-                <Medal size={18} className="text-amber-400" />
-              </div>
+              <HughMascot size={112} mood="bow" growth={growth} className="-my-2 shrink-0" />
               <div>
-                <p className="text-sm font-semibold text-amber-300">Mastered!</p>
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-amber-300">
+                  <Medal size={15} className="text-amber-400" />
+                  {growth === 1 ? "Course mastered!" : "Mastered!"}
+                </p>
                 {toastTitle && (
                   <p className="mt-0.5 max-w-[220px] truncate text-xs text-amber-500/70">{toastTitle}</p>
                 )}
@@ -468,11 +474,12 @@ export default function KanbanBoard({
             </div>
           ) : (
             <div className="flex items-center gap-3 rounded-2xl border border-green-500/40 bg-[#0a1a12] px-5 py-4 shadow-2xl shadow-black/60 backdrop-blur-sm">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-green-500/20">
-                <Trophy size={18} className="text-green-400" />
-              </div>
+              <HughMascot size={112} mood="pleased" growth={growth} className="-my-2 shrink-0" />
               <div>
-                <p className="text-sm font-semibold text-green-300">Card Validated!</p>
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-green-300">
+                  <Trophy size={15} className="text-green-400" />
+                  Card Validated!
+                </p>
                 {toastTitle && (
                   <p className="mt-0.5 max-w-[220px] truncate text-xs text-green-500/70">{toastTitle}</p>
                 )}

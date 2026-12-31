@@ -6,7 +6,7 @@ import { readProvisioning } from "@/lib/auth/requireProvisioned";
 import { isProvisioned } from "@/lib/auth/provisioning";
 import SignOutButton from "@/components/landing/SignOutButton";
 import HeaderUsage from "@/components/usage/HeaderUsage";
-import HughOrb from "@/components/brand/HughOrb";
+import HughMascot from "@/components/brand/HughMascot";
 
 // Top-level activity picker — the post-login landing for every user. Picking
 // "Learn" leads to the "What do you want to learn?" dashboard (/home/learn);
@@ -88,9 +88,9 @@ export default async function HomePage() {
         {/* Logo */}
         <div className="relative hidden shrink-0 sm:block">
           <div className="absolute inset-0 rounded-full bg-sky-400/15 blur-2xl scale-150" />
-          <HughOrb
+          <HughMascot
             size={88}
-            framing="tight"
+            framing="head"
             label="Hugh"
             className="relative h-[clamp(36px,9vh,88px)] w-[clamp(36px,9vh,88px)] drop-shadow-2xl"
           />

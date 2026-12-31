@@ -11,6 +11,7 @@ import TrackBuildPanel from "@/components/tracker/TrackBuildPanel";
 import { buildState, trackViewState } from "@/lib/tracker/buildState";
 import { type LearningGoal, type Track, type Milestone } from "@/types";
 import RecordActivity from "@/components/monitor/RecordActivity";
+import CoursePlant from "@/components/brand/CoursePlant";
 
 interface Props {
   params:       Promise<{ goalId: string }>;
@@ -126,7 +127,14 @@ export default async function StudyTrackPage({ params, searchParams }: Props) {
           <h1 className="min-w-0 truncate text-sm font-semibold text-slate-200" title={g.topic}>
             {g.topic}
           </h1>
-          <span className={`ml-auto flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${daysTone}`}>
+          {view === "board" && (
+            <CoursePlant
+              mastered={milestones.filter(m => m.mastery_validated).length}
+              total={milestones.length}
+              className="ml-auto"
+            />
+          )}
+          <span className={`${view === "board" ? "" : "ml-auto "}flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${daysTone}`}>
             <CalendarClock size={12} />
             {daysLabel}
           </span>

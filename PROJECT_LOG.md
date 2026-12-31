@@ -9590,3 +9590,42 @@ tags and held the process for 14 seconds on 20,000. Document upload is off by de
 
 Gate: 2,238 tests pass (4 new); lint, types, the cloud check, the production build
 and the audit (0 vulnerabilities) are clean.
+
+## 2026-12-31 - Hugh is a gentleman: the Orb is gone
+
+Travis found the Orb boring. Part of the reason: it had five moods and every screen
+showed only the resting one. He tried livelier Orbs, asked for a butler with an
+Einstein feel, then asked to leave the Orb behind, and chose the Gentleman over a
+penguin and a robot butler. This reverses the 2026-10-27 choice.
+
+- **`lib/brand/hugh.ts`** decides everything he can look like, as tested data:
+  seven moods, three framings (full, head, and a plainer icon for 32px and under)
+  and the plant. `HughFigure` draws it, `HughMascot` adds CSS motion, and
+  `PointerGaze` lets his eyes follow the pointer on the landing page and Learn.
+  The pointer is never recorded or sent.
+- **He now reacts in Learn.** Ask Hugh showed a letter "H"; it shows his face, and
+  he thinks while an answer is on its way. He waits with the learner while a track
+  builds, looks puzzled if the build fails (the red warning and the retry stay),
+  cheers a passed review and bows for a mastered card.
+- **The plant means real progress and nothing else.** It is the course's mastered
+  cards out of all its cards, and it flowers only when every one is mastered. It
+  is on his tray when a card is passed, and beside "5 of 12 mastered" on the track
+  page. With no course in view he carries tea.
+- **The ring still means "Hugh is watching"**, in that mood and no other. The
+  observer it is meant for is not built.
+- He is never called Einstein in the app: that name and likeness are licensed.
+- The tab icon is rendered from the same drawing (`npm run brand:icon`).
+
+No AI calls, no database change. Videos and slides that show the Orb are now out of
+date. Not built yet: "Try it" panels on course cards, and a butler's manner of
+speaking.
+
+Checked: the real board, chat, build panel and landing page in a browser at desktop
+and phone sizes, with made-up cards. Not checked: the signed-in pages with a real
+account.
+
+**Parked the same day, not merged.** Travis then decided to rebrand Hugh as BOA
+(Bunch of Apps) with a snake mascot. This version is kept as the tag
+`parked/gentleman-mascot`, and the live version before the rebrand as
+`stable-2026-12-31`. The moods, small sizes, plant and Learn placements are meant to
+be reused for the snake.

@@ -5,7 +5,8 @@ import { verifyUserAccess } from "@/lib/supabase/verify-access";
 import SignOutButton from "@/components/landing/SignOutButton";
 import HeaderUsage from "@/components/usage/HeaderUsage";
 import DashboardPanel from "@/components/dashboard/DashboardPanel";
-import HughOrb from "@/components/brand/HughOrb";
+import HughMascot from "@/components/brand/HughMascot";
+import PointerGaze from "@/components/brand/PointerGaze";
 import { type LearningGoal } from "@/types";
 import { checkSessionQuota, FREE_SESSION_LIMIT } from "@/lib/quota";
 import { canUsePackLearn } from "@/lib/packs/access";
@@ -58,9 +59,11 @@ export default async function LearnDashboardPage({ searchParams }: {
       <aside className="hidden md:flex w-72 shrink-0 flex-col items-center justify-center border-r border-slate-800 bg-slate-900/60">
         <div className="relative">
           <div className="absolute inset-0 rounded-full bg-sky-400/15 blur-2xl scale-150" />
-          <HughOrb size={240} className="relative drop-shadow-2xl" />
+          <PointerGaze className="relative">
+            <HughMascot size={240} className="drop-shadow-2xl" />
+          </PointerGaze>
         </div>
-        {/* The old logo image carried the name; the Orb doesn't, so say it. */}
+        {/* The drawing doesn't carry his name, so say it. */}
         <span className="mt-4 font-serif text-4xl font-semibold tracking-tight text-white">
           Hugh.
         </span>

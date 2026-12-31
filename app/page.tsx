@@ -2,7 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import FeatureCards from "@/components/landing/FeatureCards";
-import HughOrb from "@/components/brand/HughOrb";
+import HughMascot from "@/components/brand/HughMascot";
+import PointerGaze from "@/components/brand/PointerGaze";
 
 export default async function LandingPage() {
   const supabase = await createClient();
@@ -50,7 +51,9 @@ export default async function LandingPage() {
           {/* Logo */}
           <div className="relative">
             <div className="absolute inset-0 rounded-full bg-sky-400/10 blur-2xl scale-150" />
-            <HughOrb size={240} label="Hugh" className="relative drop-shadow-2xl" />
+            <PointerGaze className="relative">
+              <HughMascot size={240} mood="noticed" label="Hugh" className="drop-shadow-2xl" />
+            </PointerGaze>
           </div>
 
           {/* Headline */}
