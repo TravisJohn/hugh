@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { SHELF, type ShelfApp } from "@/lib/shelf/apps";
 
-const CARD = "group flex h-full flex-col overflow-hidden rounded-2xl border border-[#1E2D4A] bg-[#0C1425] transition duration-200 hover:-translate-y-1 hover:border-[#4C8DFF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300 motion-reduce:hover:translate-y-0";
+// `relative` keeps each card's hidden screen-reader text inside it. Without that, the text
+// escapes a scrolling shelf and stretches the page, which adds a second scrollbar.
+const CARD = "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#1E2D4A] bg-[#0C1425] transition duration-200 hover:-translate-y-1 hover:border-[#4C8DFF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300 motion-reduce:hover:translate-y-0";
 
 function Card({ app, signedIn, eager }: { app: ShelfApp; signedIn: boolean; eager: boolean }) {
   const own = app.kind === "account";
