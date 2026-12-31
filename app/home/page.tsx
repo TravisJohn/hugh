@@ -1,3 +1,4 @@
+import Wordmark from "@/components/brand/Wordmark";
 import Link from "next/link";
 import { GraduationCap, Code2, Trophy, Cloud, NotebookPen, Activity, Headphones, Newspaper, PieChart, Briefcase } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -56,7 +57,7 @@ export default async function HomePage() {
 
       {/* ── Header ──────────────────────────────────────────────────── */}
       <header className="relative flex shrink-0 items-center justify-between border-b border-slate-800 px-3 py-2 sm:px-8 sm:py-3">
-        <span className="font-serif text-lg font-semibold text-white">Hugh.</span>
+        <Wordmark className="text-lg" />
 
         <div className="flex items-center gap-2 text-sm sm:gap-4">
           <HeaderUsage />
@@ -91,7 +92,7 @@ export default async function HomePage() {
           <Mascot
             size={88}
             framing="head"
-            label="Hugh"
+            label="Bola"
             className="relative h-[clamp(36px,9vh,88px)] w-[clamp(36px,9vh,88px)] drop-shadow-2xl"
           />
         </div>
@@ -126,7 +127,7 @@ export default async function HomePage() {
                 </span>
               </div>
               <p className="hidden text-xs leading-snug text-slate-500 sm:block">
-                Pick a topic and build real knowledge — follow your track, ask Hugh
+                Pick a topic and build real knowledge — follow your track, ask Bola
                 anything, and practise out loud.
               </p>
             </div>
@@ -224,7 +225,7 @@ export default async function HomePage() {
             <div>
               <p className="font-semibold text-slate-100 text-base mb-1">Notes</p>
               <p className="hidden text-xs leading-snug text-slate-500 sm:block">
-                Drop a screenshot of a question you got wrong, jot your thinking, and let Hugh correct it.
+                Drop a screenshot of a question you got wrong, jot your thinking, and let Bola correct it.
               </p>
             </div>
             <span className="mt-auto hidden text-xs font-semibold text-rose-400 transition-all group-hover:text-rose-300 sm:block">
@@ -257,9 +258,9 @@ export default async function HomePage() {
               <p className="hidden text-xs leading-snug text-slate-500 sm:block">
                 {monitorDocsOn
                   ? <>Your own record, kept by hand — skills you&apos;re learning, jobs you&apos;ve
-                      applied for, and where your time on Hugh actually went.</>
+                      applied for, and where your time on Bola actually went.</>
                   : <>Your own record, kept by hand — the skills you&apos;re learning, and
-                      where your time on Hugh actually went.</>}
+                      where your time on Bola actually went.</>}
               </p>
             </div>
             <span className="mt-auto hidden text-xs font-semibold text-cyan-400 transition-all group-hover:text-cyan-300 sm:block">

@@ -38,7 +38,7 @@ const PLATFORM_CARDS: PlatformCard[] = [
     icon:  GraduationCap,
     title: "Learn",
     blurb:
-      "Follow an AI-mapped track, ask Hugh anything on your topic, and practise " +
+      "Follow an AI-mapped track, ask Bola anything on your topic, and practise " +
       "out loud — everything you need to actually know your stuff.",
     cta:   "Start learning",
     accent: {

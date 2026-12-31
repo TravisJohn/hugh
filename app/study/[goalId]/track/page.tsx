@@ -1,3 +1,4 @@
+import Wordmark from "@/components/brand/Wordmark";
 import { boardSources } from "@/lib/packs/grounding";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -105,7 +106,7 @@ export default async function StudyTrackPage({ params, searchParams }: Props) {
             >
               <ArrowLeft size={16} />
             </Link>
-            <span className="font-serif text-base font-semibold text-white">Hugh.</span>
+            <Wordmark className="text-base" />
           </div>
 
           <div className="flex items-center gap-2 text-sm sm:gap-4">

@@ -15,7 +15,7 @@ describe("the curiosity carousel", () => {
     ]);
   });
 
-  it("hides a slide whose course can't be started, so it never offers a subject Hugh doesn't teach", () => {
+  it("hides a slide whose course can't be started, so it never offers a subject Bola doesn't teach", () => {
     expect(visibleSlides(["clustering"]).map(s => s.packId)).toEqual(["clustering"]);
     expect(visibleSlides([])).toEqual([]);
   });

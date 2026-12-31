@@ -151,7 +151,7 @@ export default async function AdminPage() {
             Dashboard
           </Link>
           <span className="text-slate-700">|</span>
-          <span className="font-serif text-lg font-semibold">Hugh Admin</span>
+          <span className="font-display text-lg font-semibold">Bola Admin</span>
         </div>
         <span className="text-xs text-slate-600">
           {new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" })}

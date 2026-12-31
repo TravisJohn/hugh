@@ -1,3 +1,4 @@
+import Wordmark from "@/components/brand/Wordmark";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -27,7 +28,7 @@ export default async function UpgradePage() {
         {/* Brand */}
         <div className="mb-8 text-center">
           <Link href="/home">
-            <span className="font-serif text-2xl font-semibold text-white">Hugh</span>
+            <Wordmark className="text-2xl" />
           </Link>
         </div>
 
@@ -72,7 +73,7 @@ export default async function UpgradePage() {
           <div className="rounded-xl border border-sky-500/20 bg-sky-500/5 p-5">
             <div className="mb-4 flex items-center gap-2">
               <Zap className="h-4 w-4 text-sky-400" />
-              <span className="text-sm font-semibold text-white">Hugh Pro</span>
+              <span className="text-sm font-semibold text-white">Bola Pro</span>
               <span className="ml-auto rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-medium text-sky-400">
                 Coming soon
               </span>
@@ -95,7 +96,7 @@ export default async function UpgradePage() {
           {/* CTAs */}
           <div className="mt-6 space-y-3">
             <a
-              href={`mailto:hello@hugh.app?subject=Hugh Pro — early access&body=Hi, I'd like to upgrade to Hugh Pro. My account email is ${user.email}.`}
+              href={`mailto:hello@hugh.app?subject=Bola Pro — early access&body=Hi, I'd like to upgrade to Bola Pro. My account email is ${user.email}.`}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-500/20 transition-all hover:bg-sky-400 hover:shadow-sky-400/30"
             >
               Get early access

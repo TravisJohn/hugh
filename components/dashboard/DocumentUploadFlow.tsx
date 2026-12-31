@@ -292,7 +292,7 @@ export default function DocumentUploadFlow({ endDate, initialFile, onGoalCreated
         {tips.length > 0 && (
           <div className="rounded-xl border border-slate-700/60 bg-slate-800/50 p-4">
             <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-slate-600">
-              What Hugh noticed
+              What Bola noticed
             </p>
             <ul className="space-y-1">
               {tips.map((t, i) => (
@@ -304,7 +304,7 @@ export default function DocumentUploadFlow({ endDate, initialFile, onGoalCreated
 
         {truncated && (
           <p className="text-xs text-amber-400/80">
-            Your document was long — Hugh used the first portion of it to scope this course.
+            Your document was long — Bola used the first portion of it to scope this course.
           </p>
         )}
 

@@ -19,7 +19,7 @@ import {
 // requests in the same instant could both pass at the limit. For a box that
 // spends nothing, one extra row is not worth a lock.
 
-const UNAVAILABLE = "Hugh couldn't save your request right now. Nothing was saved — try again.";
+const UNAVAILABLE = "Bola couldn't save your request right now. Nothing was saved — try again.";
 
 export async function POST(request: NextRequest) {
   const userId = await getAuthenticatedUserId(request);

@@ -415,13 +415,13 @@ export default function KanbanBoard({
                 <Crown size={18} className="text-amber-400" />
               </div>
               <div>
-                <p className="font-semibold text-white">Hugh Pro feature</p>
+                <p className="font-semibold text-white">Bola Pro feature</p>
                 <p className="text-xs text-amber-600/80">Mastery Sessions</p>
               </div>
             </div>
 
             <p className="text-sm text-slate-400 leading-relaxed">
-              Moving a card to <span className="text-amber-300 font-medium">Mastered</span> unlocks a voice-led proficiency session with Hugh — 3 exchanges scored by AI. You need a Pro subscription to access Mastery Sessions.
+              Moving a card to <span className="text-amber-300 font-medium">Mastered</span> unlocks a voice-led proficiency session with Bola — 3 exchanges scored by AI. You need a Pro subscription to access Mastery Sessions.
             </p>
 
             <Link
@@ -429,7 +429,7 @@ export default function KanbanBoard({
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-500 py-3 text-sm font-bold text-black hover:bg-amber-400 transition-colors"
             >
               <Crown size={14} />
-              See Hugh Pro
+              See Bola Pro
             </Link>
 
             <button

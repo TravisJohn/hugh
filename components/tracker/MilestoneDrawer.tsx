@@ -963,7 +963,7 @@ export default function MilestoneDrawer({ milestone, goalId, onClose, onCoverage
                                 genSummary ? (
                                   <div className="flex items-center gap-2 py-2 text-xs text-slate-500">
                                     <Loader2 size={12} className="animate-spin" />
-                                    Hugh is writing your summary…
+                                    Bola is writing your summary…
                                   </div>
                                 ) : summaryDoc ? (
                                   <>
@@ -1098,7 +1098,7 @@ export default function MilestoneDrawer({ milestone, goalId, onClose, onCoverage
                             <MessageCircle size={15} />
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-violet-300">Ask Hugh about this</p>
+                            <p className="text-sm font-semibold text-violet-300">Ask Bola about this</p>
                             <p className="text-xs text-slate-500">Full chat — summarise, deep-dive, examples</p>
                           </div>
                         </div>
@@ -1269,7 +1269,7 @@ export default function MilestoneDrawer({ milestone, goalId, onClose, onCoverage
                                   {isVerifying && !isEditing && (
                                     <div className="flex items-center gap-2 rounded-lg border border-sky-500/25 bg-sky-500/8 px-3 py-2 animate-fadeIn">
                                       <Sparkles size={13} className="shrink-0 text-sky-400 animate-pulse" />
-                                      <span className="text-xs font-medium text-sky-200">Hugh is fact-checking this entry</span>
+                                      <span className="text-xs font-medium text-sky-200">Bola is fact-checking this entry</span>
                                       <span className="ml-0.5 flex items-center gap-0.5">
                                         <span className="h-1 w-1 rounded-full bg-sky-400 animate-bounce" style={{ animationDelay: "-0.3s" }} />
                                         <span className="h-1 w-1 rounded-full bg-sky-400 animate-bounce" style={{ animationDelay: "-0.15s" }} />
@@ -1283,7 +1283,7 @@ export default function MilestoneDrawer({ milestone, goalId, onClose, onCoverage
                                     <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 space-y-2.5 animate-fadeIn">
                                       <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-400">
                                         <AlertTriangle size={13} />
-                                        Hugh thinks this needs a fix
+                                        Bola thinks this needs a fix
                                       </div>
                                       {entry.correction && (
                                         <div>
@@ -1451,7 +1451,7 @@ export default function MilestoneDrawer({ milestone, goalId, onClose, onCoverage
                       </div>
                     )}
                     <div className="mt-2 flex items-center justify-between">
-                      <span className="text-xs text-slate-600">Hugh fact-checks each entry · ⌘ Enter to save</span>
+                      <span className="text-xs text-slate-600">Bola fact-checks each entry · ⌘ Enter to save</span>
                       <button
                         onClick={submitEntry}
                         disabled={!draft.trim() || saving}

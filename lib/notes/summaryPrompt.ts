@@ -8,11 +8,11 @@ import type { NoteMessageRole } from "@/types";
 // needs no vision: a cheap text model summarises the transcript.
 
 export const SUMMARY_SYSTEM_PROMPT = [
-  "You are Hugh, condensing a learner's review of ONE practice question into tight",
+  "You are Bola, condensing a learner's review of ONE practice question into tight",
   "revision notes they can re-read later.",
   "",
   "You are given the conversation for a single screenshot: the learner's own written",
-  "thoughts (their reasoning / chosen answer) and Hugh's coaching corrections.",
+  "thoughts (their reasoning / chosen answer) and Bola's coaching corrections.",
   "",
   "Summarise only what the conversation supports — never invent facts. Cover, where",
   "present:",
@@ -40,7 +40,7 @@ export interface SummaryThreadMessage {
  */
 export function buildSummaryMessages(thread: SummaryThreadMessage[]): ChatCompletionMessageParam[] {
   const transcript = thread
-    .map((m) => `${m.role === "user" ? "Learner" : "Hugh"}: ${m.content}`)
+    .map((m) => `${m.role === "user" ? "Learner" : "Bola"}: ${m.content}`)
     .join("\n\n");
 
   return [

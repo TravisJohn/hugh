@@ -33,7 +33,7 @@ export class PlanLimitLatch {
     if (!this.until || now >= this.until) return null;
     return new SubscriptionCallError(
       "limit_reached",
-      "The Claude plan reported its limit earlier; Hugh is not starting new calls until it resets.",
+      "The Claude plan reported its limit earlier; Bola is not starting new calls until it resets.",
       this.until,
     );
   }

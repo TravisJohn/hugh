@@ -403,7 +403,7 @@ export default function LearningCuriosityCarousel({ courseIds, onChooseCourse }:
       className="mx-auto flex h-full w-full max-w-[42rem] flex-col px-1 pt-1"
       role="region"
       aria-roledescription="carousel"
-      aria-label="Ideas to explore with Hugh"
+      aria-label="Ideas to explore with Bola"
     >
       <div className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">
         <span className="h-px w-7 bg-amber-400/70" />
@@ -504,7 +504,7 @@ export default function LearningCuriosityCarousel({ courseIds, onChooseCourse }:
       </div>
 
       <p className="mt-4 text-xs leading-relaxed text-slate-500">
-        {slides.length} of Hugh&apos;s courses, one idea each. Every course is in the list.
+        {slides.length} of Bola&apos;s courses, one idea each. Every course is in the list.
       </p>
     </div>
   );

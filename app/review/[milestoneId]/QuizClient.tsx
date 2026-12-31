@@ -284,7 +284,7 @@ export default function QuizClient({ milestoneId, milestoneTitle, entryCount, re
                 <p className="text-sm text-slate-400 leading-relaxed">
                   No learning diary entries found for this milestone.
                   <br />
-                  Add entries via Ask Hugh or the learning diary before starting the quiz.
+                  Add entries via Ask Bola or the learning diary before starting the quiz.
                 </p>
               </div>
             ) : (

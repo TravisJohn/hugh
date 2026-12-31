@@ -1,3 +1,4 @@
+import Wordmark from "@/components/brand/Wordmark";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Milestone as MilestoneIcon, X } from "lucide-react";
@@ -84,7 +85,7 @@ export default async function StudyAskPage({ params, searchParams }: Props) {
             >
               <ArrowLeft size={16} />
             </Link>
-            <span className="font-serif text-base font-semibold text-white">Hugh.</span>
+            <Wordmark className="text-base" />
           </div>
 
           <div className="flex items-center gap-2 text-sm sm:gap-4">

@@ -44,7 +44,7 @@ export function mayRequestAnother(sentInWindow: number): boolean {
 }
 
 export const REQUEST_REJECTION_MESSAGE: Record<RequestRejection, string> = {
-  empty:       "Type the subject you'd like Hugh to teach.",
+  empty:       "Type the subject you'd like Bola to teach.",
   too_long:    `Keep it to ${MAX_REQUEST_CHARS} characters: the name of a subject is enough.`,
-  daily_limit: `You've sent ${DAILY_REQUEST_LIMIT} requests today. Hugh reads every one, and you can send more tomorrow.`,
+  daily_limit: `You've sent ${DAILY_REQUEST_LIMIT} requests today. Bola reads every one, and you can send more tomorrow.`,
 };

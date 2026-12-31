@@ -52,7 +52,7 @@ export default function UsageView({ state }: { state: MonitorUsageState }) {
           days={state.combined}
           unit="surface"
           cellSize={7}
-          activeVerb="Used Hugh"
+          activeVerb="Used Bola"
           emptyLabel="Nothing recorded yet — open any surface and it appears here tomorrow."
         />
 
@@ -114,7 +114,7 @@ export default function UsageView({ state }: { state: MonitorUsageState }) {
           </p>
           <p className="text-[10px] leading-relaxed text-slate-600">
             From today, opening a surface records a visit. Earlier days were
-            rebuilt from what Hugh had already saved — models you ran, drills you
+            rebuilt from what Bola had already saved — models you ran, drills you
             attempted, cases you finished — so they count work rather than
             visits. The two are not directly comparable.
           </p>
@@ -122,7 +122,7 @@ export default function UsageView({ state }: { state: MonitorUsageState }) {
 
         <p className="mt-2 text-[10px] leading-relaxed text-slate-700">
           Nothing here is filled in by you, and nothing is shared. It is a record
-          of where your time on Hugh actually went.
+          of where your time on Bola actually went.
         </p>
       </section>
     </div>

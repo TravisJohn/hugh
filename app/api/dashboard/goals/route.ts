@@ -117,7 +117,7 @@ export async function POST(request: NextRequest) {
       void recordOperation({ userId: userId, operation: "track.build", outcome: "refused", detail: { reason: "text-admission" } });
       return refusal;
     }
-    return NextResponse.json({ error: "Hugh couldn't check this topic right now. Please try again." }, { status: 503 });
+    return NextResponse.json({ error: "Bola couldn't check this topic right now. Please try again." }, { status: 503 });
   }
   if (!mayProceed(verdict)) {
     return NextResponse.json(verdict, { status: 422 });
@@ -232,7 +232,7 @@ async function startCourse(userId: string, body: PackGoalBody): Promise<NextResp
     .single();
   if (profileError) {
     logSafeError("dashboard/goals course access", profileError);
-    return NextResponse.json({ error: "Hugh couldn't check course access right now. Please try again." }, { status: 503 });
+    return NextResponse.json({ error: "Bola couldn't check course access right now. Please try again." }, { status: 503 });
   }
   if (!canUsePackLearn(profile)) {
     return NextResponse.json({ error: PACK_ACCESS_REFUSED }, { status: 403 });

@@ -72,7 +72,7 @@ export default function CodePlayground() {
             Back
           </Link>
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-slate-100">Hugh Code</span>
+            <span className="font-semibold text-slate-100">Bola Code</span>
             <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-sky-300">
               Python
             </span>
@@ -110,7 +110,7 @@ export default function CodePlayground() {
         <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900/40">
           <div className="flex shrink-0 items-center justify-between border-b border-slate-800 px-3 py-1.5">
             <span className="flex items-center gap-1.5 text-xs font-medium text-violet-300">
-              <Zap size={12} /> Hugh
+              <Zap size={12} /> Bola
             </span>
             <span className="text-[10px] uppercase tracking-wider text-slate-500">
               {state === "GAME_OVER" ? "solution" : "pacer"}

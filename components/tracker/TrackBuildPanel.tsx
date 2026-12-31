@@ -69,7 +69,7 @@ export default function TrackBuildPanel({ goalId, initialState, emptyBoard }: Pr
             Building your track
           </p>
           <p className="max-w-xs text-sm leading-relaxed text-slate-500">
-            Hugh is drawing up your milestones. This usually takes under a
+            Bola is drawing up your milestones. This usually takes under a
             minute — the board opens on its own when it is ready.
           </p>
         </>
@@ -85,7 +85,7 @@ export default function TrackBuildPanel({ goalId, initialState, emptyBoard }: Pr
               ? "The track was created but its milestones were never saved. Rebuilding will draw up a fresh set."
               : state === "stalled"
               ? "The build stopped partway through and never finished. Your goal is safe — rebuilding starts it again."
-              : "Hugh could not draw up your milestones. Your goal is safe — rebuilding starts it again."}
+              : "Bola could not draw up your milestones. Your goal is safe — rebuilding starts it again."}
           </p>
 
           {error && (

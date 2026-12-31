@@ -3,7 +3,7 @@
 /**
  * assistant.js
  * -----------------------------------------------------------------------------
- * Server-side brain for the floating "Hugh Admin Assistant". Calls OpenAI with
+ * Server-side brain for the floating "Bola Admin Assistant". Calls OpenAI with
  * function-calling and a small toolbox grounded in the real project:
  *
  *   - read_file / list_files     → app/ (and the rest of the repo) source
@@ -186,7 +186,7 @@ const TOOLS_IMPL = {
 };
 
 const TOOLS_SCHEMA = [
-  { type: 'function', function: { name: 'read_file', description: 'Read a source file from the Hugh repo by repo-relative path (e.g. app/admin/page.tsx).', parameters: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] } } },
+  { type: 'function', function: { name: 'read_file', description: 'Read a source file from the Bola repo by repo-relative path (e.g. app/admin/page.tsx).', parameters: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] } } },
   { type: 'function', function: { name: 'list_files', description: 'List repo source files, optionally filtered by a path prefix (e.g. app/api/).', parameters: { type: 'object', properties: { prefix: { type: 'string' } } } } },
   { type: 'function', function: { name: 'git_log', description: 'Recent git commits with changed files. limit defaults to 15.', parameters: { type: 'object', properties: { limit: { type: 'number' } } } } },
   { type: 'function', function: { name: 'architecture_summary', description: 'Latest architecture scan: file/edge counts and top hotspots (churn × complexity).', parameters: { type: 'object', properties: {} } } },
@@ -206,10 +206,10 @@ function installedDeps() {
 
 function systemPrompt() {
   return [
-    "You are the Hugh Admin Assistant — an expert pair-administrator for the Hugh codebase.",
-    "Hugh is a Next.js 14 (App Router) app on Vercel; Supabase (Postgres + Auth); Anthropic Claude for LLM; ElevenLabs TTS; Tailwind. Source roots: app/, components/, hooks/, lib/, types/, utils/, supabase/.",
+    "You are the Bola Admin Assistant — an expert pair-administrator for the Bola codebase.",
+    "Bola is a Next.js 14 (App Router) app on Vercel; Supabase (Postgres + Auth); Anthropic Claude for LLM; ElevenLabs TTS; Tailwind. Source roots: app/, components/, hooks/, lib/, types/, utils/, supabase/.",
     "",
-    "Your job: help administer and understand Hugh — architecture questions, where code lives, what changed recently, operational/admin tasks, and whether the libraries and tools it depends on have meaningful updates.",
+    "Your job: help administer and understand Bola — architecture questions, where code lives, what changed recently, operational/admin tasks, and whether the libraries and tools it depends on have meaningful updates.",
     "",
     "Use your tools to ground every answer in the ACTUAL repo — do not guess at file contents or versions. Cite the files you read (path). For 'recent developments' in a library, compare the installed version against npm_latest and read the project's release notes/changelog via web_fetch before answering.",
     "",

@@ -1,3 +1,4 @@
+import Wordmark from "@/components/brand/Wordmark";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -33,7 +34,7 @@ export default async function CaseLabPage() {
             <ArrowLeft size={14} />
             Home
           </Link>
-          <span className="font-serif text-lg font-semibold text-white">Hugh.</span>
+          <Wordmark className="text-lg" />
         </header>
 
         <CaseModeTabs active="lab" />
@@ -42,7 +43,7 @@ export default async function CaseLabPage() {
           <div className="mb-2 text-xs font-semibold uppercase tracking-widest text-emerald-400">
             Show · The Case Lab
           </div>
-          <h1 className="font-serif text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
             The Case Lab
           </h1>
           <p className="mt-3 max-w-2xl text-slate-400">

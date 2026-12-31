@@ -9,7 +9,7 @@ import type { TextCall } from "../textInput";
 const call: TextCall = {
   model: "claude-haiku-4-5",
   max_tokens: 1024,
-  system: "You are Hugh.",
+  system: "You are Bola.",
   messages: [{ role: "user", content: "What is a p-value?" }],
 };
 
@@ -30,7 +30,7 @@ describe("buildInvocation", () => {
     expect(env.CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING).toBe("1");
   });
 
-  it("keeps the owner's own CLAUDE.md and memory out of Hugh's prompts", () => {
+  it("keeps the owner's own CLAUDE.md and memory out of Bola's prompts", () => {
     const { env } = buildInvocation(call, "s.txt");
     expect(env.CLAUDE_CODE_DISABLE_CLAUDE_MDS).toBe("1");
     expect(env.CLAUDE_CODE_DISABLE_AUTO_MEMORY).toBe("1");
@@ -44,7 +44,7 @@ describe("buildInvocation", () => {
   it("uses a neutral one-line system prompt when the call has none, not Claude Code's coding-agent prompt", () => {
     expect(buildInvocation({ ...call, system: undefined }, "s.txt").systemPrompt).toBe(NEUTRAL_SYSTEM_PROMPT);
     expect(buildInvocation({ ...call, system: "  " }, "s.txt").systemPrompt).toBe(NEUTRAL_SYSTEM_PROMPT);
-    expect(buildInvocation(call, "s.txt").systemPrompt).toBe("You are Hugh.");
+    expect(buildInvocation(call, "s.txt").systemPrompt).toBe("You are Bola.");
   });
 
   it("reports a cache hint it could not apply instead of dropping it silently", () => {
@@ -102,7 +102,7 @@ describe("childEnv", () => {
     HUGH_CLAUDE_SUBSCRIPTION: "1",
   };
 
-  it("passes no key or token from Hugh's server to the child, so the plan is the only thing that can pay", () => {
+  it("passes no key or token from Bola's server to the child, so the plan is the only thing that can pay", () => {
     const env = childEnv(parent, "C:\\cfg", {});
     for (const secret of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN",
       "SUPABASE_SERVICE_ROLE_KEY", "OPENAI_API_KEY", "ELEVENLABS_API_KEY", "NEXT_PUBLIC_SUPABASE_URL",
@@ -117,7 +117,7 @@ describe("childEnv", () => {
     expect(env.SYSTEMROOT).toBe("C:\\WINDOWS");
   });
 
-  it("points the child at Hugh's own login, never the owner's everyday one", () => {
+  it("points the child at Bola's own login, never the owner's everyday one", () => {
     expect(childEnv(parent, "C:\\cfg", {}).CLAUDE_CONFIG_DIR).toBe("C:\\cfg");
   });
 

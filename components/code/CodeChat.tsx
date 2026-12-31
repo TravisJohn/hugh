@@ -36,7 +36,7 @@ interface Props {
 
 const WELCOME: Msg = {
   role: "assistant",
-  content: "Hey, I'm Hugh 👋 Ask about any step — or hit the code button to write a snippet inside your question.",
+  content: "Hey, I'm Bola 👋 Ask about any step — or hit the code button to write a snippet inside your question.",
 };
 
 function codeFence(code: string, lang: DrillLang): string {
@@ -142,7 +142,7 @@ export default function CodeChat({
           <div className="flex shrink-0 items-center justify-between border-b border-slate-800 px-4 py-2.5">
             <div className="flex items-center gap-2">
               <Mascot size={26} framing="icon" mood={loading ? "thinking" : "idle"} />
-              <span className="text-sm font-semibold text-slate-100">Hugh</span>
+              <span className="text-sm font-semibold text-slate-100">Bola</span>
               <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-500">coding helper</span>
             </div>
             <button onClick={() => setOpen(false)} className="text-slate-500 hover:text-slate-200">
@@ -181,7 +181,7 @@ export default function CodeChat({
             {error && <p role="alert" className="text-sm text-amber-300">{error}</p>}
             {loading && (
               <div className="flex items-center gap-2 text-xs text-slate-500">
-                <Loader2 size={13} className="animate-spin" /> Hugh is thinking…
+                <Loader2 size={13} className="animate-spin" /> Bola is thinking…
               </div>
             )}
             <div ref={endRef} />
@@ -250,7 +250,7 @@ export default function CodeChat({
       {/* Floating Hugh bubble */}
       <button
         onClick={() => setOpen(!isOpen)}
-        aria-label="Open Hugh coding helper"
+        aria-label="Open Bola coding helper"
         className="fixed bottom-5 right-5 z-[60] flex h-14 w-14 items-center justify-center rounded-full border border-slate-700 bg-[#0d1424] shadow-xl transition-transform hover:scale-105"
       >
         {isOpen ? (

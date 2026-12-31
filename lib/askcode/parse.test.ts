@@ -12,7 +12,7 @@ describe("parseChatResponse — strict path", () => {
     expect(parseChatResponse(raw)).toEqual({ reply: "Hi", isOffTopic: true, codeExample: null, covered: false });
   });
 
-  it("reads the covered flag when Hugh sets it", () => {
+  it("reads the covered flag when Bola sets it", () => {
     const raw = JSON.stringify({ reply: "Nice work", isOffTopic: false, codeExample: null, covered: true });
     expect(parseChatResponse(raw).covered).toBe(true);
   });

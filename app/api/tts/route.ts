@@ -18,7 +18,7 @@ function ttsClient(): ElevenLabsClient | null {
 }
 
 export async function POST(request: NextRequest) {
-  const off = paidServiceOffResponse("Hugh's spoken voice");
+  const off = paidServiceOffResponse("Bola's spoken voice");
   if (off) return off;
 
   const userId = await getAuthenticatedUserId(request);

@@ -61,7 +61,7 @@ describe("answerChars - the 'did more context help' axis", () => {
     expect(answerChars([qa("abc"), qa("de")])).toBe(5);
   });
 
-  it("counts answers only, never the questions Hugh generated", () => {
+  it("counts answers only, never the questions Bola generated", () => {
     const long = qa("hi", "an extremely long generated question ".repeat(10));
     expect(answerChars([long])).toBe(2);
   });

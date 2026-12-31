@@ -58,7 +58,7 @@ export default function KanbanColumn({
             <div className="flex items-center rounded-lg border border-slate-700 bg-slate-800/60 p-0.5 text-[10px] font-semibold">
               <button
                 onClick={() => onToggleMode("auto")}
-                title="Auto: Hugh orders the backlog by suggested priority"
+                title="Auto: Bola orders the backlog by suggested priority"
                 className={`rounded-md px-1.5 py-0.5 capitalize transition-colors ${
                   priorityMode === "auto" ? "bg-sky-500/20 text-sky-300" : "text-slate-500 hover:text-slate-300"
                 }`}

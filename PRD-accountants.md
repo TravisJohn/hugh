@@ -7,6 +7,12 @@
 
 ---
 
+> **Update, 2026-12-31.** Travis chose to present the main product as **Bola for
+> Accountants**, for both users in section 2. The name, the landing page and its two
+> paths are done, on the main line and not on a `hugh-v1` variant. Everything else here
+> is still unbuilt and unapproved: the gate's two angles, user B's curriculum and the
+> accounting cases. Section 11's first question (the name) is answered.
+
 ## 1. Problem / Goal
 
 Hugh today is a data & analytics learning platform for a general audience. Its

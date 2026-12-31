@@ -25,7 +25,7 @@ describe("the groups", () => {
     expect(new Set(IDEA_GROUPS.map(g => g.color)).size).toBe(IDEA_GROUPS.length);
   });
 
-  it("offers concepts rather than tools, which is what Hugh Learn teaches", () => {
+  it("offers concepts rather than tools, which is what Bola Learn teaches", () => {
     // Not decoration: this is the first thing a learner reads, and a field of
     // product names would promise the hands-on track Hugh cannot build.
     const labels = IDEA_GROUPS.flatMap(g => g.labels).join(" | ").toLowerCase();

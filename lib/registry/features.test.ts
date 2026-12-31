@@ -327,7 +327,7 @@ describe("drift guard: a route that spends money records whether it worked", () 
     expect(
       silent,
       `These routes spend money and record no outcome: ${silent.join(", ")}. ` +
-      `Every dollar Hugh spends must leave evidence of whether it worked — ` +
+      `Every dollar Bola spends must leave evidence of whether it worked — ` +
       `add a recordOperation call, or the money is invisible on /admin/features.`,
     ).toEqual([]);
   });
@@ -359,7 +359,7 @@ describe("boundary guard: features stay independent", () => {
       .map(e => `${e.file} imports @/lib/${e.to}`);
     expect(
       [...new Set(violations)],
-      `Undeclared cross-feature import. Hugh has only a handful of these in lib/, each written down, ` +
+      `Undeclared cross-feature import. Bola has only a handful of these in lib/, each written down, ` +
       `and that independence is why it ships as one deployable rather than ` +
       `several. If this import is genuinely right, add it to ALLOWED_LIB_EDGES ` +
       `with a reason. If it is not, move the shared code into lib/ infrastructure.`,

@@ -151,7 +151,7 @@ async function systemPromptFor(
 
   if (error) {
     logSafeError("learn/chat card lookup", error);
-    return NextResponse.json({ error: "Hugh couldn't load this card. Please try again." }, { status: 500 });
+    return NextResponse.json({ error: "Bola couldn't load this card. Please try again." }, { status: 500 });
   }
   if (!card || card.tracks?.user_id !== userId) {
     return NextResponse.json({ error: "Milestone not found" }, { status: 404 });

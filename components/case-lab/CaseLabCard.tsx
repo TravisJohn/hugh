@@ -18,7 +18,7 @@ export default function CaseLabCard({ stub }: { stub: CaseLabStub }) {
         </span>
         <span className="ml-auto text-xs text-slate-600">{stub.releaseDate}</span>
       </div>
-      <h3 className="font-serif text-lg font-semibold text-white">{stub.title}</h3>
+      <h3 className="font-display text-lg font-semibold text-white">{stub.title}</h3>
       <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-400">{stub.blurb}</p>
       <div className="mt-4 flex items-center gap-4 text-xs text-slate-500">
         <span className="flex items-center gap-1">

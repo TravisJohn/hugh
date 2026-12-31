@@ -21,7 +21,7 @@ const LOGIN_COMMAND = "npm run subscription:login";
 
 /** Said when `claude` cannot be started at all. */
 export const MISSING_CLAUDE =
-  "Couldn't start `claude`. Hugh starts it without a shell, which on Windows finds the native claude.exe " +
+  "Couldn't start `claude`. Bola starts it without a shell, which on Windows finds the native claude.exe " +
   "but not an npm-installed claude.cmd. Install Claude Code's native build, then try again.";
 
 /**
@@ -94,11 +94,11 @@ export function loginProblem(status: LoginStatus | null, configDir: string): str
   if (!status) return `Couldn't read Claude Code's login status for ${configDir}.`;
   // The trap stage 1 fell into: a mistyped folder reads exactly like signed out.
   if (status.configDirectory && !samePath(status.configDirectory, configDir)) {
-    return `Claude Code checked ${status.configDirectory}, not Hugh's login folder ${configDir}.`;
+    return `Claude Code checked ${status.configDirectory}, not Bola's login folder ${configDir}.`;
   }
-  if (!status.loggedIn) return `Hugh's Claude login (${configDir}) is signed out. Run ${LOGIN_COMMAND}.`;
+  if (!status.loggedIn) return `Bola's Claude login (${configDir}) is signed out. Run ${LOGIN_COMMAND}.`;
   if (status.authMethod !== PLAN_AUTH_METHOD) {
-    return `Hugh's Claude login (${configDir}) uses "${status.authMethod}", which is billed per use rather than ` +
+    return `Bola's Claude login (${configDir}) uses "${status.authMethod}", which is billed per use rather than ` +
       `covered by your plan. Run ${LOGIN_COMMAND} to sign in with your Claude plan.`;
   }
   return null;

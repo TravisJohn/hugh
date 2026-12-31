@@ -121,7 +121,7 @@ export default function ChecklistRail({ milestoneId, milestoneTitle, mobileOpen,
                   <button
                     type="button"
                     onClick={() => onInsertToPrompt(p.text)}
-                    title="Ask Hugh about this — drops it into the chat box"
+                    title="Ask Bola about this — drops it into the chat box"
                     aria-label={`Ask about: ${p.text}`}
                     className="mt-0.5 shrink-0 text-slate-600 transition-colors hover:text-sky-400 focus:text-sky-400 focus:outline-none"
                   >

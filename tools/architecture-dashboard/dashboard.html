@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Hugh · Architecture Health</title>
+<title>Bola · Architecture Health</title>
 <style>
   :root {
     --bg: #0e1116;
@@ -229,7 +229,7 @@
 </head>
 <body>
 <header>
-  <h1>Hugh · Architecture Health</h1>
+  <h1>Bola · Architecture Health</h1>
   <span class="meta" id="summary">loading…</span>
   <span id="status"><span class="dot"></span><span id="status-text">connecting</span></span>
 </header>
@@ -315,11 +315,11 @@
         <span>Embedding <span class="url" id="adminUrlLabel">/admin</span></span>
         <a class="btn" id="adminOpen" href="#" target="_blank" rel="noopener">Open in new tab ↗</a>
         <button class="btn" id="adminReload">Reload</button>
-        <span>· needs the Hugh dev server running &amp; your admin login</span>
+        <span>· needs the Bola dev server running &amp; your admin login</span>
       </div>
       <div class="admin-frame-wrap">
         <div class="admin-fallback" id="adminFallback">If this stays blank, the app isn't running (or it blocks embedding) — use “Open in new tab”.</div>
-        <iframe id="adminFrame" title="Hugh Admin"></iframe>
+        <iframe id="adminFrame" title="Bola Admin"></iframe>
       </div>
     </div>
   </div>
@@ -353,17 +353,17 @@
 </div>
 
 <!-- FLOATING ADMIN ASSISTANT (Hugh ghost) -->
-<button id="asstFab" title="Ask Hugh"><img src="ghost.png" alt="Hugh" /></button>
+<button id="asstFab" title="Ask Bola"><img src="ghost.png" alt="Bola" /></button>
 <div id="asstPanel" class="hidden">
   <div class="a-head">
     <img class="a-avatar" src="ghost.png" alt="" />
-    <div class="a-title"><b>Hugh</b><span>admin assistant</span></div>
+    <div class="a-title"><b>Bola</b><span>admin assistant</span></div>
     <span class="a-model" id="asstModel"></span>
     <button class="a-close" id="asstClose" title="close">×</button>
   </div>
   <div id="asstMsgs"></div>
   <form id="asstForm">
-    <textarea id="asstInput" placeholder="Ask about Hugh's code, recent changes, library updates…"></textarea>
+    <textarea id="asstInput" placeholder="Ask about Bola's code, recent changes, library updates…"></textarea>
     <button id="asstSend" type="submit" title="send">↑</button>
   </form>
 </div>
@@ -907,7 +907,7 @@
     document.getElementById('flowStats').innerHTML = stats
       .map(([label, n]) => `<span class="chip"><b>${n}</b>${label}</span>`).join('');
     document.getElementById('flowIntro').innerHTML =
-      'Hugh is a Next.js app with a strict <b>client → server boundary</b>: the browser holds no API keys — every call to Claude, ElevenLabs or Supabase goes through an <b>/app/api</b> route. ' +
+      'Bola is a Next.js app with a strict <b>client → server boundary</b>: the browser holds no API keys — every call to Claude, ElevenLabs or Supabase goes through an <b>/app/api</b> route. ' +
       'Below is the canonical loop — what fires, layer by layer, when you start an interview. Click any step (or press <b>Play sequence</b>) to see the file involved and the transferable takeaway.';
   }
 
@@ -1043,8 +1043,8 @@
     }
     document.getElementById('view-note').textContent =
       next === 'graph' ? 'nodes = files, arrows = imports'
-      : next === 'flow' ? 'how a request flows through Hugh'
-      : next === 'admin' ? 'live Hugh /admin (embedded)'
+      : next === 'flow' ? 'how a request flows through Bola'
+      : next === 'admin' ? 'live Bola /admin (embedded)'
       : 'tiles = files';
 
     if (next === 'graph') {
@@ -1282,7 +1282,7 @@
     if (asst.open && !asst.greeted) {
       asst.greeted = true;
       if (asst.configured) {
-        asstAdd(null, "Hi — I'm Hugh. Ask me where code lives, what changed recently, whether a dependency has a meaningful update, or how a flow works. I read the real repo before answering.", 'a-sys');
+        asstAdd(null, "Hi — I'm Bola. Ask me where code lives, what changed recently, whether a dependency has a meaningful update, or how a flow works. I read the real repo before answering.", 'a-sys');
       } else {
         asstAdd(null, 'Assistant not configured. Add <code>OPENAI_API_KEY</code> (and optionally <code>OPENAI_MODEL</code>) to your project <code>.env.local</code>, then restart <code>npm run serve</code>.', 'a-sys');
       }

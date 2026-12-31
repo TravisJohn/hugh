@@ -130,7 +130,7 @@ export default async function AdminUsersPage() {
             Admin
           </Link>
           <span className="text-slate-700">|</span>
-          <span className="font-serif text-lg font-semibold">Users</span>
+          <span className="font-display text-lg font-semibold">Users</span>
         </div>
         <span className="flex items-center gap-1.5 text-xs text-slate-600">
           <Users size={12} />

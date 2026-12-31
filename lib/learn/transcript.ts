@@ -17,7 +17,7 @@ export interface TranscriptMeta {
 export function buildTranscriptMarkdown(turns: TranscriptTurn[], meta: TranscriptMeta): string {
   const at = meta.at ?? new Date();
   const lines: string[] = [
-    "# Ask Hugh — transcript",
+    "# Ask Bola — transcript",
     "",
     `**Topic:** ${meta.topic}`,
   ];
@@ -25,14 +25,14 @@ export function buildTranscriptMarkdown(turns: TranscriptTurn[], meta: Transcrip
   lines.push(`**Exported:** ${at.toISOString()}`, "", "---", "");
 
   for (const t of turns) {
-    lines.push(`### ${t.role === "user" ? "You" : "Hugh"}`, "", t.content.trim(), "");
+    lines.push(`### ${t.role === "user" ? "You" : "Bola"}`, "", t.content.trim(), "");
   }
   return lines.join("\n");
 }
 
-// A filesystem-safe, dated filename, e.g. hugh-ask-python-basics-2026-07-07.md
+// A filesystem-safe, dated filename, e.g. bola-ask-python-basics-2026-07-07.md
 export function transcriptFilename(topic: string, at: Date = new Date()): string {
   const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "session";
   const date = at.toISOString().slice(0, 10);
-  return `hugh-ask-${slug}-${date}.md`;
+  return `bola-ask-${slug}-${date}.md`;
 }

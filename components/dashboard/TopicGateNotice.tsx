@@ -49,8 +49,8 @@ export default function TopicGateNotice({ verdict, onPickSuggestion, onWriteOwn 
   const fallbackMessage = asking
     ? "That topic covers a lot of ground — which part are you after?"
     : unavailable
-    ? "Hugh couldn't check this topic right now. Please try again."
-    : "Hugh is built specifically for data & analytics skill prep — that topic sits outside this focus.";
+    ? "Bola couldn't check this topic right now. Please try again."
+    : "Bola is built specifically for data & analytics skill prep — that topic sits outside this focus.";
 
   // Chips belong to the question, not to the decline. A declined topic returns
   // no suggestions from the judge; this guard means a model that emits some

@@ -134,7 +134,7 @@ export default function ThoughtTrail({ topic, thoughts, phase }: Props) {
       <div className="flex flex-col items-center gap-1">
         <p className="text-xs text-slate-500">
           {building
-            ? "Building your track from what you told Hugh."
+            ? "Building your track from what you told Bola."
             : answered === 0
             ? "Every answer shapes a layer of your track."
             : `${answered} of ${HIDDEN_WIDTHS.length} layers lit.`}

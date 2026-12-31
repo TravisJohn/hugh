@@ -49,7 +49,7 @@ describe("the catalog CI guard (PRD row 11)", () => {
 });
 
 describe("loadEntry: a pack below the bar is refused, with a reason", () => {
-  it("refuses a pack that is only provisional, because Hugh teaches from machine-checked up", () => {
+  it("refuses a pack that is only provisional, because Bola teaches from machine-checked up", () => {
     const p = { ...lr(), status: "provisional" as const };
     delete p.machineCheck;
     expect(loadEntry({ id: p.id, group: "stats-modelling", raw: p })).toEqual({ ok: false, reason: "below-status" });
@@ -89,7 +89,7 @@ describe("refusals read differently from each other (Rule 5)", () => {
     expect(new Set(messages).size).toBe(messages.length);
   });
 
-  it("treats an unknown course as the caller's mistake and a broken pack as Hugh's", () => {
+  it("treats an unknown course as the caller's mistake and a broken pack as Bola's", () => {
     expect(refusalStatus("unknown")).toBe(404);
     expect(refusalStatus("below-status")).toBe(503);
     expect(refusalStatus("invalid")).toBe(503);

@@ -1,5 +1,6 @@
 "use client";
 
+import Wordmark from "@/components/brand/Wordmark";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, X, SlidersHorizontal, Search, ChevronDown } from "lucide-react";
@@ -115,7 +116,7 @@ export default function CaseLanding({
           <ArrowLeft size={14} />
           Home
         </Link>
-        <span className="font-serif text-lg font-semibold text-white">Hugh.</span>
+        <Wordmark className="text-lg" />
       </header>
 
       <CaseModeTabs active="room" />
@@ -125,7 +126,7 @@ export default function CaseLanding({
         <div className="mb-2 text-xs font-semibold uppercase tracking-widest text-sky-400">
           Show · The Case Room
         </div>
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-white sm:text-4xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
           The Case Room
         </h1>
         <p className="mt-3 max-w-2xl text-slate-400">

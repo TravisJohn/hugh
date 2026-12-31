@@ -36,7 +36,7 @@ export default function PlayfulMascot({ size, resting = "idle", className }: Pro
     <button
       type="button"
       onClick={poke}
-      aria-label="Hugh's mascot, a blue snake. Press to see a funny face."
+      aria-label="Bola, a blue snake in a bow tie. Press to see a funny face."
       className="block cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
     >
       <Mascot size={size} mood={mood} className={className} />

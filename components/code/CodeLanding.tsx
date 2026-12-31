@@ -1,5 +1,6 @@
 "use client";
 
+import Wordmark from "@/components/brand/Wordmark";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Lock, Play } from "lucide-react";
@@ -74,7 +75,7 @@ export default function CodeLanding({
         <Link href="/home" className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-300">
           <ArrowLeft size={14} /> Home
         </Link>
-        <span className="font-serif text-lg font-semibold text-white">Hugh.</span>
+        <Wordmark className="text-lg" />
       </header>
 
       <main className="relative z-10 mx-auto max-w-5xl px-6 py-5 [@media(max-height:830px)]:py-3">
@@ -89,7 +90,7 @@ export default function CodeLanding({
               outranks the intro copy. Height media queries shed the least
               load-bearing parts first: the eyebrow, then the standfirst. */}
           <div className="mb-2 text-xs font-semibold uppercase tracking-widest text-sky-400 [@media(max-height:830px)]:hidden">Practice · Code</div>
-          <h1 className="font-serif text-2xl font-bold tracking-tight text-white sm:text-3xl">Practise code until it&apos;s muscle memory</h1>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Practise code until it&apos;s muscle memory</h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-400 [@media(max-height:830px)]:hidden">
             Short, standard coding reps — the same constructs, typed from memory, until they&apos;re
             automatic. Pick a language, choose an area, and go.

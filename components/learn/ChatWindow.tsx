@@ -51,7 +51,7 @@ const OFFER_COOLDOWN = 4;   // user messages to stay quiet after a "keep chattin
 const MIRROR_OFFER_EXPIRY = 3;
 
 const WELCOME = (topic: string) =>
-  `Hi! I'm Hugh, and I'm here to help you learn about **${topic}**. Ask me anything — concepts, examples, how things work, or where to start.`;
+  `Hi! I'm Bola, and I'm here to help you learn about **${topic}**. Ask me anything — concepts, examples, how things work, or where to start.`;
 
 export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle, onTranscriptChange, onSummariseStart, insertRef }: Props) {
   // A refused question is not a turn in the conversation. It is kept out here,
@@ -121,7 +121,7 @@ export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle,
     if (!onTranscriptChange) return;
     const text = messages
       .filter((_, i) => !(i === 0 && messages[0].role === "assistant"))
-      .map(m => `${m.role === "user" ? "Learner" : "Hugh"}: ${m.content}`)
+      .map(m => `${m.role === "user" ? "Learner" : "Bola"}: ${m.content}`)
       .join("\n\n");
     onTranscriptChange(text);
   }, [messages, onTranscriptChange]);
@@ -327,13 +327,13 @@ export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle,
         setSummaryError(
           typeof data?.error === "string" && data.error.trim()
             ? data.error.trim()
-            : "Hugh couldn't write up this session. Nothing is lost — your conversation is still here.",
+            : "Bola couldn't write up this session. Nothing is lost — your conversation is still here.",
         );
         return;
       }
       setSummary(data);
     } catch {
-      setSummaryError("We couldn't reach Hugh to write this up. Your conversation is still here — try again.");
+      setSummaryError("We couldn't reach Bola to write this up. Your conversation is still here — try again.");
     } finally {
       setSummarizing(false);
     }
@@ -463,7 +463,7 @@ export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle,
               <Mascot size={32} framing="icon" mood="thinking" className="mr-2 shrink-0" />
               <div className="flex items-center gap-2 rounded-2xl rounded-tl-sm border border-slate-700 bg-slate-800 px-4 py-3">
                 <Loader2 size={14} className="animate-spin text-slate-500" />
-                <span className="text-xs text-slate-500">Hugh is thinking…</span>
+                <span className="text-xs text-slate-500">Bola is thinking…</span>
               </div>
             </div>
           )}
@@ -520,7 +520,7 @@ export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle,
             value={codeDraft}
             disabled={loading}
             placeholder={codeAuthoring
-              ? "Write your code here — Hugh will take a look…"
+              ? "Write your code here — Bola will take a look…"
               : undefined}
             onLanguageChange={codeAuthoring ? setCodeLang : undefined}
             onChange={setCodeDraft}

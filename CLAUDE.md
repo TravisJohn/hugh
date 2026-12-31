@@ -1,4 +1,21 @@
-# CLAUDE.md — Hugh
+# CLAUDE.md — Bola for Accountants (formerly Hugh)
+
+## The name
+The product is **Bola for Accountants** (Bola: Bunch of Learning Apps), renamed
+from Hugh on 2026-12-31. The tutor is "Bola", she/her. **Nothing a learner reads,
+and nothing sent to the model, may say "Hugh"** (`lib/brand/name.test.ts`); the
+name comes from `lib/brand/edition.ts`, and headers use `Wordmark`. This file, the
+code comments and every internal label still say Hugh. Do not rename the labels:
+storage keys (`hugh:pomodoro`), `HUGH_*` settings, the `.claude-hugh` login folder,
+the `"hugh"` message role and the heyhugh.vercel.app address hold saved data or
+live setups.
+
+It is presented to accountants, both those moving into data and those adding AI to
+the job they have (PRD-accountants.md). That is wording so far: the courses and
+cases are the general ones, and no page may claim accounting content until it
+exists.
+
+Headings use Fredoka (`font-display`), body text Inter.
 
 ## What is Hugh?
 Hugh is an AI-powered **learning platform** for data and analytics. A learner

@@ -1,6 +1,9 @@
+import Wordmark from "@/components/brand/Wordmark";
+import { EDITION } from "@/lib/brand/edition";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import AccountantPaths from "@/components/landing/AccountantPaths";
 import FeatureCards from "@/components/landing/FeatureCards";
 import PlayfulMascot from "@/components/brand/PlayfulMascot";
 import PointerGaze from "@/components/brand/PointerGaze";
@@ -25,19 +28,17 @@ export default async function LandingPage() {
       {/* ── Nav ─────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-50 border-b border-slate-800 bg-[#0A0F1E]/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <span className="font-serif text-xl font-semibold tracking-tight text-white">
-            Hugh.
-          </span>
-          <div className="flex items-center gap-3">
+          <Wordmark edition className="whitespace-nowrap text-base sm:text-xl" />
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               href="/login"
-              className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 transition-all hover:border-slate-500 hover:bg-slate-800/60 hover:text-white"
+              className="rounded-lg border border-slate-700 px-3 py-2 sm:px-4 text-sm text-slate-300 transition-all hover:border-slate-500 hover:bg-slate-800/60 hover:text-white"
             >
               Sign in
             </Link>
             <Link
               href="/signup"
-              className="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-sky-400"
+              className="rounded-lg bg-sky-500 px-3 py-2 sm:px-4 text-sm font-semibold text-white transition-all hover:bg-sky-400"
             >
               Sign up
             </Link>
@@ -58,21 +59,22 @@ export default async function LandingPage() {
 
           {/* Headline */}
           <div className="space-y-2">
-            <h1 className="font-serif text-5xl leading-tight tracking-tight text-slate-100 md:text-6xl">
-              Learn data and analytics
+            <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl tracking-tight text-slate-100 md:text-6xl">
+              Data and AI for accountants,
             </h1>
-            <h1 className="font-serif text-5xl leading-tight tracking-tight md:text-6xl">
+            <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl tracking-tight md:text-6xl">
               <span className="bg-gradient-to-r from-sky-400 to-violet-400 bg-clip-text text-transparent">
                 by talking it through.
               </span>
             </h1>
           </div>
 
-          {/* Subtext — Travis's approved sentence (PRD-narrow-learn.md, row 9) */}
+          {/* Travis's approved sentence (PRD-narrow-learn.md, row 9), addressed to accountants */}
           <p className="max-w-xl text-lg leading-relaxed text-slate-400">
-            Hugh teaches through conversation like a chatbot, keeps you to a
-            source-checked syllabus the way a course does, and counts something as
-            learned only once you&apos;ve proven it in your own words.
+            Changing careers, or adding AI skills to the job you have? Bola teaches
+            through conversation like a chatbot, keeps you to a source-checked
+            syllabus the way a course does, and counts something as learned only
+            once you&apos;ve proven it in your own words.
           </p>
 
           {/* Buttons */}
@@ -93,6 +95,22 @@ export default async function LandingPage() {
         </div>
       </section>
 
+      {/* ── Who it is for ─────────────────────────────────────────────── */}
+      <section className="py-20">
+        <div className="mx-auto max-w-5xl px-6">
+          <div className="mb-10">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-slate-500">
+              Built For Accountants
+            </p>
+            <h2 className="font-display text-2xl font-medium text-slate-200">
+              Two ways to use it
+            </h2>
+          </div>
+
+          <AccountantPaths />
+        </div>
+      </section>
+
       {/* ── The Platform ──────────────────────────────────────────────── */}
       <section className="py-20">
         <div className="mx-auto max-w-5xl px-6">
@@ -100,7 +118,7 @@ export default async function LandingPage() {
             <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-slate-500">
               The Platform
             </p>
-            <h2 className="font-serif text-2xl text-slate-200">
+            <h2 className="font-display text-2xl font-medium text-slate-200">
               Everything you need to grow
             </h2>
           </div>
@@ -116,7 +134,7 @@ export default async function LandingPage() {
             <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-slate-500">
               How It Works
             </p>
-            <h2 className="font-serif text-2xl text-slate-200">
+            <h2 className="font-display text-2xl font-medium text-slate-200">
               Four steps to knowing your stuff
             </h2>
           </div>
@@ -131,7 +149,7 @@ export default async function LandingPage() {
                 Choose a course
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                Pick from Hugh&apos;s source-checked courses in statistics and machine
+                Pick from Bola&apos;s source-checked courses in statistics and machine
                 learning. Each one is laid out as a track of cards.
               </p>
             </div>
@@ -170,7 +188,7 @@ export default async function LandingPage() {
                 Ask your dedicated assistant
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                Stuck on a concept? Hugh stays on topic and explains it in depth,
+                Stuck on a concept? Bola stays on topic and explains it in depth,
                 just for you.
               </p>
             </div>
@@ -182,7 +200,7 @@ export default async function LandingPage() {
       {/* ── Footer ────────────────────────────────────────────────────── */}
       <footer className="border-t border-white/5 py-10">
         <div className="mx-auto max-w-5xl px-6 flex items-center justify-between">
-          <span className="font-serif text-sm text-slate-600">Hugh</span>
+          <span className="font-display text-sm text-slate-600">{EDITION.name}</span>
           <div className="flex items-center gap-4">
             <Link href="/privacy" className="text-xs text-slate-600 transition-colors hover:text-slate-400">
               Privacy

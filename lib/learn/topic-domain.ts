@@ -80,7 +80,7 @@ export function awaitsChoice(v: TopicDomainVerdict): boolean {
 
 /** A retryable outcome when the judge could not make a reliable call. */
 export function unavailableVerdict(reason = "classifier-unavailable"): TopicDomainVerdict {
-  return { verdict: "unavailable", reason, message: "Hugh couldn't check this topic right now. Please try again.", suggestions: [] };
+  return { verdict: "unavailable", reason, message: "Bola couldn't check this topic right now. Please try again.", suggestions: [] };
 }
 
 function asString(v: unknown): string {

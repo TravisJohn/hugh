@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { EDITION } from "@/lib/brand/edition";
 
 // Learn teaches only from its catalog (narrow Learn, phase 2), so the app must
 // stop promising open topics (PRD-narrow-learn.md, row 9). These are the
@@ -32,8 +33,9 @@ describe("the app no longer promises open topics", () => {
     expect(hits).toEqual([]);
   });
 
-  it("names the page by what Hugh now does", () => {
+  it("names the page by what Bola now does", () => {
     const layout = readFileSync(join(ROOT, "app", "layout.tsx"), "utf8");
-    expect(layout).toContain('title: "Hugh: learn data and analytics by conversation"');
+    expect(layout).toContain("title: `${EDITION.name}: learn data and AI by conversation`");
+    expect(EDITION.name).toBe("Bola for Accountants");
   });
 });

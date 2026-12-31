@@ -64,7 +64,7 @@ export default function NotesWorkspace() {
             <ArrowLeft size={15} /> Home
           </Link>
           <span className="text-slate-700">/</span>
-          <span className="font-serif text-sm font-semibold text-white">Notes</span>
+          <span className="font-display text-sm font-semibold text-white">Notes</span>
           {n.selectedNote && (
             <span className="truncate text-sm text-slate-500">· {n.selectedNote.title}</span>
           )}

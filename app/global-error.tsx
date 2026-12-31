@@ -52,7 +52,7 @@ export default function GlobalError({
       <body style={PAGE}>
         <div style={{ maxWidth: "28rem" }}>
           <h1 style={{ fontSize: "1.5rem", fontWeight: 700, margin: 0 }}>
-            Hugh could not start
+            Bola could not start
           </h1>
           <p style={{ marginTop: "0.75rem", fontSize: "0.875rem", lineHeight: 1.6, color: "#94A3B8" }}>
             Something failed before the page could be built. Nothing you have

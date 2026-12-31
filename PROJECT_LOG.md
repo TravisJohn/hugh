@@ -9656,3 +9656,25 @@ Hugh.
 No AI calls and no database change. Checked: the real landing page, board, chat and
 build panels in a browser, at desktop and phone sizes, with made-up cards. Not
 checked: the signed-in pages with a real account, and the nap inside a running timer.
+
+## 2026-12-31 - Hugh becomes Bola for Accountants
+
+Travis chose the name, and to present the product to accountants: those changing
+careers, and those adding AI skills to the job they have.
+
+- **The name.** 272 pieces of readable text now say Bola: pages, messages, the
+  transcript download and the tutor's own instructions. A script edited string and
+  page text by syntax, so comments and internal labels were left alone. Renaming
+  storage keys, `HUGH_*` settings or the web address would lose saved data or break
+  setups. `lib/brand/name.test.ts` fails if the old name returns. The privacy page
+  names it once, for people who joined under it.
+- **The font.** Headings move from Lora to Fredoka, which is round and heavy like the
+  mascot's outline. Body text stays in Inter because it is clearest for small text and
+  numbers. The class is now `font-display`, since it is no longer a serif.
+- **The front page** says "Data and AI for accountants" and shows the two paths from
+  PRD-accountants.md, listing only what is live.
+- **Course-building prompts are @3** in `promptIdentity.ts`. Only the name changed.
+
+**The gap this opens:** no course or case is about accounting yet. The page does not
+claim one, but the second path (using AI in work that gets reviewed) is served only by
+the general courses. That curriculum and its cases are the next product decision.

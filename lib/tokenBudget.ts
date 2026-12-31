@@ -261,7 +261,7 @@ export function messageForDenial(reason: QuotaDenial | undefined): string {
     case "rate_limited":
       return "Too many requests in a short time. Please wait a moment and try again.";
     case "owner_only":
-      return "This copy of Hugh is running on its owner's Claude plan, which can only be used by their account.";
+      return "This copy of Bola is running on its owner's Claude plan, which can only be used by their account.";
     default:
       return "Your access has been restricted. Please contact support.";
   }

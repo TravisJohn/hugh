@@ -76,7 +76,7 @@ export async function requireProvisionedApi(
   if (await hasSurface(userId, surface)) return null;
 
   return NextResponse.json(
-    { error: "This part of Hugh is not available on your account yet." },
+    { error: "This part of Bola is not available on your account yet." },
     { status: 403 },
   );
 }

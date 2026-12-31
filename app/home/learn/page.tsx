@@ -1,3 +1,4 @@
+import Wordmark from "@/components/brand/Wordmark";
 import Link from "next/link";
 import { ArrowLeft, AlertTriangle } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -64,9 +65,7 @@ export default async function LearnDashboardPage({ searchParams }: {
           </PointerGaze>
         </div>
         {/* The drawing doesn't carry the name, so say it. */}
-        <span className="mt-4 font-serif text-4xl font-semibold tracking-tight text-white">
-          Hugh.
-        </span>
+        <Wordmark className="mt-4 text-4xl" />
       </aside>
 
       {/* ── Right: Dashboard ─────────────────────────────────────────── */}

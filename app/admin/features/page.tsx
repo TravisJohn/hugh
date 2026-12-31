@@ -122,7 +122,7 @@ export default async function FeaturesPage({ searchParams }: Props) {
             Admin
           </Link>
           <span className="text-slate-700">|</span>
-          <span className="font-serif text-lg font-semibold">Features</span>
+          <span className="font-display text-lg font-semibold">Features</span>
           <span className="text-slate-700">|</span>
           <Link
             href="/admin/observability"
