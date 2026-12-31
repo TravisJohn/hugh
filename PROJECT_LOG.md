@@ -9732,3 +9732,17 @@ and the shelf stay on `feat/meter-shelf`; its migration 065 was never applied.
 
 Checked at four screen sizes with no sideways scroll. Not decided: where someone lands after they
 sign up. Today it is still the old six cards.
+
+### A more serious tone (2026-12-31)
+
+Travis liked the journey and pointed out that most of the market is mid-career, so the page has
+to look trustworthy. Same journey, new tone:
+
+- Navy and faint ledger lines replace the yellow. Smaller, lighter headings.
+- Boa is a composed guide: one greeting, then one plain answer per choice. The constantly talking
+  bubble, the jokes and the poke faces are gone from this page (they remain in PR 51's history).
+- "How I get there" is laid out like a statement, in rows.
+- New "Before you sign up": cost, what happens to what you type, keep client work out, not
+  accounting advice. Checked against the privacy page; a test blocks invented endorsements.
+
+Still missing, and the strongest thing it could have: who is behind it, in Travis's own words.

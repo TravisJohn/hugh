@@ -59,7 +59,10 @@ The public landing page (`/`) speaks to an accountant who is staying in
 accounting, as a journey: where I am, where I want to be, how I get there
 (`lib/brand/journey.ts`). What is picked there is not saved or sent. Its ways to
 learn are examples of what is being built, and the page says so; the six existing
-apps are parked, not deleted, until Travis decides how they fit.
+apps are parked, not deleted, until Travis decides how they fit. Its readers are
+in mid-career and deciding whether to trust it, so the tone is composed: no jokes,
+no exclamation marks, no funny faces. The "Before you sign up" answers must match
+`/privacy`.
 It must not suggest a course or case about accounting exists,
 or promise that anyone's job is safe. Everything is free for now: there is no
 paid plan to buy and no upgrade page, only the monthly AI limit

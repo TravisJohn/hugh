@@ -9,7 +9,7 @@ import { EDITION, PRODUCT } from "@/lib/brand/edition";
  */
 export default function Wordmark({ className = "text-lg", edition = false, onLight = false }: { className?: string; edition?: boolean; onLight?: boolean }) {
   return (
-    <span className={`font-display font-bold tracking-tight ${onLight ? "text-[#16264D]" : "text-white"} ${className}`}>
+    <span className={`font-display font-bold tracking-tight ${onLight ? "text-[#14233F]" : "text-white"} ${className}`}>
       {edition ? <>{PRODUCT} <span className={onLight ? "text-[#2563C9]" : "text-sky-400"}>for {EDITION.audience}</span></> : `${PRODUCT}.`}
     </span>
   );
