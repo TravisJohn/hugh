@@ -9678,3 +9678,7 @@ careers, and those adding AI skills to the job they have.
 **The gap this opens:** no course or case is about accounting yet. The page does not
 claim one, but the second path (using AI in work that gets reviewed) is served only by
 the general courses. That curriculum and its cases are the next product decision.
+
+**Name confirmed the same day.** Bola is a boa with an L for learning, and the front page
+introduces her that way. The address bolaforaccountants.app is registered and not yet
+connected; the live app stays at heyhugh.vercel.app until launch.

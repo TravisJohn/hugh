@@ -57,6 +57,10 @@ export default async function LandingPage() {
             </PointerGaze>
           </div>
 
+          <p className="relative -mt-4 font-display text-base font-medium text-sky-200 sm:text-lg">
+            Meet Bola, the boa who helps you learn.
+          </p>
+
           {/* Headline */}
           <div className="space-y-2">
             <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl tracking-tight text-slate-100 md:text-6xl">
