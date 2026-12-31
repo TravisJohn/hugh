@@ -421,7 +421,7 @@ export default function KanbanBoard({
             </div>
 
             <p className="text-sm text-slate-400 leading-relaxed">
-              Moving a card to <span className="text-amber-300 font-medium">Mastered</span> unlocks a voice-led proficiency session with Bola — 3 exchanges scored by AI. You need a Pro subscription to access Mastery Sessions.
+              Moving a card to <span className="text-amber-300 font-medium">Mastered</span> unlocks a voice-led proficiency session with Boa — 3 exchanges scored by AI. You need a Pro subscription to access Mastery Sessions.
             </p>
 
             <Link

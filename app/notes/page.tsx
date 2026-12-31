@@ -26,7 +26,7 @@ export default async function NotesPage() {
     return (
       <ErrorScreen
         title="Not available yet"
-        message="Notes is not switched on for your account. It is where you upload a screenshot and have Bola read it back to you, and we are opening it up gradually."
+        message="Notes is not switched on for your account. It is where you upload a screenshot and have Boa read it back to you, and we are opening it up gradually."
         homeHref="/home"
         homeLabel="Back to your activities"
       />

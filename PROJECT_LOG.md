@@ -9691,3 +9691,6 @@ introduction. The front page now opens with that badge, then Bola in a speech bu
 each changes the bubble's size, shape, font and her face. Poking her interrupts her. The words
 are fixed (`lib/brand/chatter.ts`), so it spends nothing, and a test holds her course count to
 the catalog. She has a pause button and starts quiet for people who ask for less motion.
+
+**The tutor is Boa, the app is Bola.** Travis settled it: she is Boa wherever she speaks, is
+asked or coaches, in the instructions sent to the model too. "Bola" stays for the app itself.

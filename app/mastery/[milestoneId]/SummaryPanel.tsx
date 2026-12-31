@@ -131,7 +131,7 @@ export default function SummaryPanel({
         {busy === "generating" ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
             <Sparkles size={22} className="animate-pulse text-violet-400" />
-            <p className="text-sm text-slate-400">Bola is pulling your notes together…</p>
+            <p className="text-sm text-slate-400">Boa is pulling your notes together…</p>
           </div>
         ) : mode === "edit" ? (
           <div className="flex h-full flex-col gap-2">

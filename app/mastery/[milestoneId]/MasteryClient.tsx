@@ -339,7 +339,7 @@ export default function MasteryClient({ milestoneId, milestoneTitle, personaId, 
                   {alreadyMastered ? "Practice Your Mastery" : "Profess Your Mastery"}
                 </h1>
                 <p className="mt-3 text-sm text-slate-400 leading-relaxed max-w-sm mx-auto">
-                  {cfg.tagline} Bola leads a 3-exchange voice conversation.{" "}
+                  {cfg.tagline} Boa leads a 3-exchange voice conversation.{" "}
                   {alreadyMastered
                     ? "This is a practice run — your mastery is already locked in, so explore freely."
                     : <>Score <span className="text-slate-200 font-semibold">7 or higher</span> to confirm mastery.</>}
@@ -347,7 +347,7 @@ export default function MasteryClient({ milestoneId, milestoneTitle, personaId, 
               </div>
               <div className={`rounded-2xl border px-5 py-4 text-sm text-slate-400 leading-relaxed text-left ${colors.bg} ${colors.border}`}>
                 <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">How it works</p>
-                Bola opens the conversation in character. You respond by voice 3 times — keep it clear, accurate, and confident. Bola evaluates and scores your explanation after the final exchange.
+                Boa opens the conversation in character. You respond by voice 3 times — keep it clear, accurate, and confident. Boa evaluates and scores your explanation after the final exchange.
               </div>
               {apiError && (
                 <p className="text-sm text-red-400">{apiError}</p>
@@ -427,9 +427,9 @@ export default function MasteryClient({ milestoneId, milestoneTitle, personaId, 
               {isBusy && (
                 <div className="flex items-center gap-2 text-xs text-slate-500 px-1 py-2">
                   <Loader2 size={12} className="animate-spin" />
-                  {phase === "generating" && "Bola is setting the scene…"}
-                  {phase === "thinking"   && "Bola is responding…"}
-                  {phase === "evaluating" && "Bola is evaluating your responses…"}
+                  {phase === "generating" && "Boa is setting the scene…"}
+                  {phase === "thinking"   && "Boa is responding…"}
+                  {phase === "evaluating" && "Boa is evaluating your responses…"}
                 </div>
               )}
 
@@ -478,7 +478,7 @@ export default function MasteryClient({ milestoneId, milestoneTitle, personaId, 
                         />
                       ))}
                     </div>
-                    Bola is speaking…
+                    Boa is speaking…
                   </div>
                 )}
               </div>
@@ -527,7 +527,7 @@ export default function MasteryClient({ milestoneId, milestoneTitle, personaId, 
             {/* Feedback */}
             {evaluation?.feedback && (
               <div className="rounded-2xl border border-slate-700/60 bg-slate-800/40 px-5 py-4">
-                <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">Bola&apos;s Feedback</p>
+                <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">Boa&apos;s Feedback</p>
                 <p className="text-sm text-slate-300 leading-relaxed">{evaluation.feedback}</p>
               </div>
             )}
@@ -556,7 +556,7 @@ export default function MasteryClient({ milestoneId, milestoneTitle, personaId, 
                 <div className="flex items-start gap-2.5">
                   <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-400" />
                   <p className="text-sm text-red-300">
-                    Bola scored this session but couldn&apos;t save the result. Your score above is real; run the session again to record it.
+                    Boa scored this session but couldn&apos;t save the result. Your score above is real; run the session again to record it.
                   </p>
                 </div>
                 <button

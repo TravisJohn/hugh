@@ -368,7 +368,7 @@ function ChatSpotlight({ stats, health }: {
       <div className="flex items-start justify-between gap-6">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold text-slate-200">Ask Bola</h2>
+            <h2 className="text-sm font-semibold text-slate-200">Ask Boa</h2>
             <span className="font-mono text-xs text-slate-600">ask.chat</span>
             {anomaly
               ? badge("anomaly", "bg-red-500/20 text-red-300")

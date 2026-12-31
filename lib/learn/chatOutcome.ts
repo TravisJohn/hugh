@@ -71,7 +71,7 @@ const HUMAN_REFUSAL_STATUSES: readonly number[] = [403, 413, 429, 503];
 
 const FALLBACK: Record<ChatFailureReason, { message: string; canRetry: boolean }> = {
   "signed-out": {
-    message:  "You've been signed out, so Bola didn't get that. Sign in again and your question will send.",
+    message:  "You've been signed out, so Boa didn't get that. Sign in again and your question will send.",
     canRetry: false,
   },
   restricted: {
@@ -79,23 +79,23 @@ const FALLBACK: Record<ChatFailureReason, { message: string; canRetry: boolean }
     canRetry: false,
   },
   "rate-limited": {
-    message:  "You've reached your usage limit, so Bola couldn't answer that one.",
+    message:  "You've reached your usage limit, so Boa couldn't answer that one.",
     canRetry: false,
   },
   rejected: {
-    message:  "Bola couldn't take that question.",
+    message:  "Boa couldn't take that question.",
     canRetry: false,
   },
   server: {
-    message:  "Something went wrong on Bola's side, so that question didn't get answered. Try sending it again.",
+    message:  "Something went wrong on Boa's side, so that question didn't get answered. Try sending it again.",
     canRetry: true,
   },
   unreachable: {
-    message:  "We couldn't reach Bola, so that question didn't send. Check your connection and try again.",
+    message:  "We couldn't reach Boa, so that question didn't send. Check your connection and try again.",
     canRetry: true,
   },
   empty: {
-    message:  "Bola didn't answer that one. Try sending it again.",
+    message:  "Boa didn't answer that one. Try sending it again.",
     canRetry: true,
   },
 };

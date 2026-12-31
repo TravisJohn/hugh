@@ -30,7 +30,7 @@ describe("chatOutcome - the server's own words, where it wrote them for a learne
 
   it("keeps our wording when a human-copy status arrives with no body", () => {
     const out = chatOutcome(429, {});
-    if (!out.ok) expect(out.message).toBe("You've reached your usage limit, so Bola couldn't answer that one.");
+    if (!out.ok) expect(out.message).toBe("You've reached your usage limit, so Boa couldn't answer that one.");
   });
 
   it("does not show an empty server message", () => {
@@ -74,7 +74,7 @@ describe("chatOutcome - whether sending again could help", () => {
     if (!limited.ok)   expect(limited.canRetry).toBe(false);
   });
 
-  it("offers a retry when Bola's own side failed", () => {
+  it("offers a retry when Boa's own side failed", () => {
     const out = chatOutcome(502, { error: "Failed to generate response" });
     if (!out.ok) {
       expect(out.reason).toBe("server");
@@ -113,7 +113,7 @@ describe("chatOutcomeOfThrown", () => {
     }
   });
 
-  it("reads anything else as Bola's fault, since the reply had already arrived", () => {
+  it("reads anything else as Boa's fault, since the reply had already arrived", () => {
     const out = chatOutcomeOfThrown(new SyntaxError("Unexpected token <"));
     if (!out.ok) expect(out.reason).toBe("server");
   });

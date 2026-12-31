@@ -149,7 +149,7 @@ export default function MasteryRealtimeClient({
                 <p className="text-sm text-slate-400 leading-relaxed">
                   This is a relaxed, spoken reflection on <span className="text-slate-200 font-semibold">{milestoneTitle}</span> —
                   no test, no score. Your summary is on the right to guide you. When you start,
-                  Bola will simply ask what stuck with you, then follow your train of thought.
+                  Boa will simply ask what stuck with you, then follow your train of thought.
                   A reflection doesn&apos;t confirm the card; the short mastery check afterwards does.
                 </p>
                 <button

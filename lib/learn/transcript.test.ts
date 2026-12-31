@@ -5,7 +5,7 @@ const at = new Date("2026-07-07T09:30:00.000Z");
 
 describe("buildTranscriptMarkdown", () => {
   const turns = [
-    { role: "assistant" as const, content: "Hi! I'm Bola." },
+    { role: "assistant" as const, content: "Hi! I'm Boa." },
     { role: "user" as const, content: "What is a closure?" },
     { role: "assistant" as const, content: "A closure is...\n```py\nx = 1\n```" },
   ];
@@ -16,7 +16,7 @@ describe("buildTranscriptMarkdown", () => {
     expect(md).toContain("**Focus:** Closures");
     expect(md).toContain("**Exported:** 2026-07-07T09:30:00.000Z");
     expect(md).toContain("### You");
-    expect(md).toContain("### Bola");
+    expect(md).toContain("### Boa");
     expect(md).toContain("What is a closure?");
     expect(md).toContain("```py"); // code fences survive intact
   });

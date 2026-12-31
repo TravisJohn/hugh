@@ -185,7 +185,7 @@ export default async function LandingPage() {
                 Ask your dedicated assistant
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                Stuck on a concept? Bola stays on topic and explains it in depth,
+                Stuck on a concept? Boa stays on topic and explains it in depth,
                 just for you.
               </p>
             </div>

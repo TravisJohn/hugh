@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
 import { describe, it, expect } from "vitest";
-import { EDITION, PRODUCT } from "./edition";
+import { EDITION, MASCOT_NAME, PRODUCT } from "./edition";
 
 // Until 2026-12-31 the product was called Hugh. Comments, saved-data keys and
 // setting names still say so on purpose; nothing a person reads, and nothing
@@ -50,5 +50,17 @@ describe("the product has one name", () => {
 
   it("builds the edition's name from the product and its audience", () => {
     expect(EDITION.name).toBe(`${PRODUCT} for ${EDITION.audience}`);
+  });
+});
+
+describe("the tutor has her own name", () => {
+  it("is Boa wherever she speaks or is asked, so she never introduces herself as the app", () => {
+    // "Ask Bola to add a subject" is a request to the app, not a question for her.
+    const asTutor = new RegExp(`(?:\\bI'm|\\bI am|[Yy]ou are|\\b[Aa]sk) ${PRODUCT}\\b(?! to)`);
+    const wrong = ["app", "components", "lib", "hooks"]
+      .flatMap(dir => sourceFiles(dir))
+      .filter(file => asTutor.test(readFileSync(file, "utf8")));
+    expect(wrong).toEqual([]);
+    expect(MASCOT_NAME).toBe("Boa");
   });
 });

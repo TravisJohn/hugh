@@ -171,7 +171,7 @@ export const OPERATIONS: readonly OperationDefinition[] = [
   {
     id:               "ask.chat",
     domain:           "ask",
-    label:            "Ask Bola",
+    label:            "Ask Boa",
     clientReportable: false,
     failureIsSilent:  false,
     description:

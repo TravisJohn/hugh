@@ -922,7 +922,7 @@ export default function DrillMock({ content, packId }: { content: DrillContent; 
                       <button
                         onClick={() => openChatForCard(cell.id)}
                         className="flex items-center gap-1 text-xs text-slate-500 hover:text-sky-300"
-                        title="Ask Bola about this step"
+                        title="Ask Boa about this step"
                       >
                         <MessageCircle size={12} /> Ask
                       </button>

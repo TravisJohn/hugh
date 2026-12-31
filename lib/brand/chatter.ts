@@ -3,8 +3,9 @@
 // She talks non-stop about what the app does. Wording and timing only: no AI
 // call, nothing recorded. components/landing/MascotChatter.tsx plays it.
 //
-// Every line must be true today. Do not let her promise accounting courses, or
-// anything else that has not shipped, and keep COURSE_COUNT equal to the catalog
+// Every line must be true today, for someone who has just signed up: Notes is off
+// for new accounts, so she does not offer it. Do not let her promise accounting
+// courses, or anything else that has not shipped, and keep COURSE_COUNT equal to the catalog
 // (a test holds it).
 
 import { MASCOT_NAME, PRODUCT } from "./edition";
@@ -43,7 +44,7 @@ export const CHATTER: readonly Line[] = [
   { tone: "whisper", mood: "puppyEyes",   text: "now explain it back to me? in your own words? pretty please?" },
   { tone: "say",     mood: "smug",        text: "That's how you prove you've got it. Nodding along doesn't count!" },
   { tone: "say",     mood: "celebrating", text: "Master a card and my little plant grows. Finish the course and it flowers!" },
-  { tone: "think",   mood: "puzzled",     text: "Stuck on a chart? Drop the screenshot in Notes and we'll work it out." },
+  { tone: "think",   mood: "puzzled",     text: "What on earth is Redshift? Oh, I've got a cloud guide for that." },
   { tone: "say",     mood: "awkward",     text: "Debits and credits? You've got those. I'm here for the data bit." },
   { tone: "whisper", mood: "asleep",      text: "there's a focus timer too... on your break, I nap... zzz" },
   { tone: "shout",   mood: "tongueOut",   text: "Go on, poke me!" },

@@ -380,7 +380,7 @@ export default function RefinementFlow({ topic, endDate, lensNote, onGoalCreated
         {fetching || !question ? (
           <div className="flex items-center gap-2 text-slate-600">
             <Loader2 size={13} className="animate-spin" />
-            <span className="text-sm">Bola is thinking…</span>
+            <span className="text-sm">Boa is thinking…</span>
           </div>
         ) : (
           <p className="text-sm text-slate-200 leading-relaxed">{question}</p>

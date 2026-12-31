@@ -17,7 +17,7 @@ export interface TranscriptMeta {
 export function buildTranscriptMarkdown(turns: TranscriptTurn[], meta: TranscriptMeta): string {
   const at = meta.at ?? new Date();
   const lines: string[] = [
-    "# Ask Bola — transcript",
+    "# Ask Boa — transcript",
     "",
     `**Topic:** ${meta.topic}`,
   ];
@@ -25,7 +25,7 @@ export function buildTranscriptMarkdown(turns: TranscriptTurn[], meta: Transcrip
   lines.push(`**Exported:** ${at.toISOString()}`, "", "---", "");
 
   for (const t of turns) {
-    lines.push(`### ${t.role === "user" ? "You" : "Bola"}`, "", t.content.trim(), "");
+    lines.push(`### ${t.role === "user" ? "You" : "Boa"}`, "", t.content.trim(), "");
   }
   return lines.join("\n");
 }

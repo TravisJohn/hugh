@@ -101,7 +101,7 @@ export default function ChatBubble({ role, content }: Props) {
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       {!isUser && (
-        <Mascot size={32} framing="icon" still label="Bola" className="mr-2 shrink-0" />
+        <Mascot size={32} framing="icon" still label="Boa" className="mr-2 shrink-0" />
       )}
       <div
         className={`min-w-0 break-words rounded-2xl px-4 py-3 text-sm leading-relaxed

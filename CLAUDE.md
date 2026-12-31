@@ -2,9 +2,10 @@
 
 ## The name
 The product is **Bola for Accountants** (Bola: Bunch of Learning Apps), renamed
-from Hugh on 2026-12-31. The tutor is "Bola", she/her. **Nothing a learner reads,
-and nothing sent to the model, may say "Hugh"** (`lib/brand/name.test.ts`); the
-name comes from `lib/brand/edition.ts`, and headers use `Wordmark`. This file, the
+from Hugh on 2026-12-31. The snake is the tutor, and her name is
+**Boa**, she/her: "Boa" wherever she speaks, is asked or coaches, "Bola" wherever
+the app is meant. **Nothing a learner reads, and nothing sent to the model, may say
+"Hugh"** (`lib/brand/name.test.ts` holds both rules); the name comes from `lib/brand/edition.ts`, and headers use `Wordmark`. This file, the
 code comments and every internal label still say Hugh. Do not rename the labels:
 storage keys (`hugh:pomodoro`), `HUGH_*` settings, the `.claude-hugh` login folder,
 the `"hugh"` message role and the heyhugh.vercel.app address hold saved data or

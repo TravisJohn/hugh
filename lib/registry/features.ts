@@ -161,7 +161,7 @@ export const FEATURES: readonly FeatureDefinition[] = [
   },
   {
     id:    "ask",
-    label: "Ask Bola",
+    label: "Ask Boa",
     kind:  "learner",
     blurb: "Tutor chat against a milestone, with the learning diary and focus timer.",
     routes: ["/study/[goalId]/ask"],
@@ -549,11 +549,11 @@ export const ALLOWED_COMPONENT_EDGES: readonly ImportEdge[] = [
   { from: "cloud", to: "margin",
     reason: "Cloud Skills is the first surface to carry a margin pad." },
   { from: "learn", to: "askcode",
-    reason: "Code mode is a composer mode inside the Ask Bola chat." },
+    reason: "Code mode is a composer mode inside the Ask Boa chat." },
   { from: "notes", to: "learn",
     reason: "Notes reuses the focus timer and music player from the Ask page." },
   { from: "tracker", to: "learn",
-    reason: "The milestone drawer embeds the Ask Bola chat surface." },
+    reason: "The milestone drawer embeds the Ask Boa chat surface." },
 ] as const;
 
 // ── Lookups ─────────────────────────────────────────────────────────────────

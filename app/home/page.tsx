@@ -92,7 +92,7 @@ export default async function HomePage() {
           <Mascot
             size={88}
             framing="head"
-            label="Bola"
+            label="Boa"
             className="relative h-[clamp(36px,9vh,88px)] w-[clamp(36px,9vh,88px)] drop-shadow-2xl"
           />
         </div>
@@ -127,7 +127,7 @@ export default async function HomePage() {
                 </span>
               </div>
               <p className="hidden text-xs leading-snug text-slate-500 sm:block">
-                Pick a topic and build real knowledge — follow your track, ask Bola
+                Pick a topic and build real knowledge — follow your track, ask Boa
                 anything, and practise out loud.
               </p>
             </div>
@@ -225,7 +225,7 @@ export default async function HomePage() {
             <div>
               <p className="font-semibold text-slate-100 text-base mb-1">Notes</p>
               <p className="hidden text-xs leading-snug text-slate-500 sm:block">
-                Drop a screenshot of a question you got wrong, jot your thinking, and let Bola correct it.
+                Drop a screenshot of a question you got wrong, jot your thinking, and let Boa correct it.
               </p>
             </div>
             <span className="mt-auto hidden text-xs font-semibold text-rose-400 transition-all group-hover:text-rose-300 sm:block">
