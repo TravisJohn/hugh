@@ -65,6 +65,26 @@
   animation: toast-in 280ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
+/* Bola's speech bubble on the landing page: it pops out from her side. */
+@keyframes hello-in {
+  from { opacity: 0; transform: scale(0.8); }
+  70%  { opacity: 1; transform: scale(1.03); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.animate-hello-in {
+  animation: hello-in 420ms ease-out 350ms both;
+  transform-origin: bottom center;
+}
+
+@media (min-width: 640px) {
+  .animate-hello-in { transform-origin: top left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hello-in { animation: none; }
+}
+
 @keyframes breathe {
   0%, 100% { opacity: 0.35; transform: scale(1); }
   50%       { opacity: 0.65; transform: scale(1.1); }

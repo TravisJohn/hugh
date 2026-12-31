@@ -9682,3 +9682,7 @@ the general courses. That curriculum and its cases are the next product decision
 **Name confirmed the same day.** Bola is a boa with an L for learning, and the front page
 introduces her that way. The address bolaforaccountants.app is registered and not yet
 connected; the live app stays at heyhugh.vercel.app until launch.
+
+**Bola says hello herself.** Travis asked for "Built for Accountants" up front and a proper
+introduction. The front page now opens with that badge, then Bola in a speech bubble:
+"Hey, my name is Bola!" The headline is "Learn data and AI by talking it through."

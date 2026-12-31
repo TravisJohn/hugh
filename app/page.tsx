@@ -5,8 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import AccountantPaths from "@/components/landing/AccountantPaths";
 import FeatureCards from "@/components/landing/FeatureCards";
-import PlayfulMascot from "@/components/brand/PlayfulMascot";
-import PointerGaze from "@/components/brand/PointerGaze";
+import MascotHello from "@/components/landing/MascotHello";
 
 export default async function LandingPage() {
   const supabase = await createClient();
@@ -47,24 +46,18 @@ export default async function LandingPage() {
       </header>
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <section className="relative py-24">
+      <section className="relative pb-24 pt-10 sm:pt-12">
         <div className="relative mx-auto flex max-w-5xl flex-col items-center gap-8 px-6 text-center">
-          {/* Logo */}
-          <div className="relative">
-            <div className="absolute inset-0 rounded-full bg-sky-400/10 blur-2xl scale-150" />
-            <PointerGaze className="relative">
-              <PlayfulMascot size={240} resting="hello" className="drop-shadow-2xl" />
-            </PointerGaze>
-          </div>
-
-          <p className="relative -mt-4 font-display text-base font-medium text-sky-200 sm:text-lg">
-            Meet Bola, the boa who helps you learn.
+          <p className="rounded-full border border-sky-400/40 bg-sky-400/10 px-5 py-2 font-display text-base font-medium text-sky-300">
+            Built for {EDITION.audience}
           </p>
+
+          <MascotHello />
 
           {/* Headline */}
           <div className="space-y-2">
             <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl tracking-tight text-slate-100 md:text-6xl">
-              Data and AI for accountants,
+              Learn data and AI
             </h1>
             <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl tracking-tight md:text-6xl">
               <span className="bg-gradient-to-r from-sky-400 to-violet-400 bg-clip-text text-transparent">
@@ -104,7 +97,7 @@ export default async function LandingPage() {
         <div className="mx-auto max-w-5xl px-6">
           <div className="mb-10">
             <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-slate-500">
-              Built For Accountants
+              Who It&apos;s For
             </p>
             <h2 className="font-display text-2xl font-medium text-slate-200">
               Two ways to use it
