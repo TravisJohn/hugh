@@ -39,7 +39,7 @@ describe("the app no longer promises what it does not do", () => {
 
   it("names the page by what Bola now does", () => {
     const layout = readFileSync(join(ROOT, "app", "layout.tsx"), "utf8");
-    expect(layout).toContain("title: `${EDITION.name}: learn data and AI by conversation`");
+    expect(layout).toContain("title: `${EDITION.name}: from traditional accounting to modern AI engineer`");
     expect(EDITION.name).toBe("Bola for Accountants");
   });
 });

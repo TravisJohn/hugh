@@ -10,19 +10,19 @@ const inter = Inter({
 });
 
 const DESCRIPTION =
-  "Bola helps accountants add data and AI skills to the judgement they already have. Say where you are and where you want to be, and choose how to get there.";
+  "Bola helps accountants learn to build with AI, starting from the work they already know. Free while we build it.";
 
 export const metadata: Metadata = {
-  title: `${EDITION.name}: learn data and AI by conversation`,
+  title: `${EDITION.name}: from traditional accounting to modern AI engineer`,
   description: DESCRIPTION,
   openGraph: {
-    title:       `${EDITION.name}: learn data and AI by conversation`,
+    title:       `${EDITION.name}: from traditional accounting to modern AI engineer`,
     description: DESCRIPTION,
     siteName:    EDITION.name,
   },
   twitter: {
     card:        "summary",
-    title:       `${EDITION.name}: learn data and AI by conversation`,
+    title:       `${EDITION.name}: from traditional accounting to modern AI engineer`,
     description: DESCRIPTION,
   },
 };

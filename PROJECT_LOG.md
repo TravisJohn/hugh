@@ -9759,3 +9759,15 @@ the mascot for now".
   true facts sit there instead: free for now, no adverts, four ways to learn, leave when you like.
 - The mascot is off the front page and out of the tab icon. A new logo, a climbing route, replaces
   her there. Her files and the parked apps that use her are untouched.
+
+### One message, then a split into two apps (2026-12-31)
+
+Travis: "its not simple enough. The message is from traditional accounting to modern Ai Engineer".
+The page became one headline, three "what I do now, what I'll build" rows and one button.
+
+Then the decision that matters more: **this is a separate app.** Bola continues as the Bunch of
+Learning Apps and drops "for Accountants". Nothing new is built until its plan is agreed.
+
+- `parked/bola-2026-12-31`: Bola with Boa and the full app, before the accounting journey page.
+- `parked/accounting-to-ai-page`: this page, for the new app to start from.
+- Still to do for Bola: take the accountant wording out of PR 51 before it is merged.
