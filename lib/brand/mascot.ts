@@ -2,8 +2,7 @@
 //
 // A blue boa in a coral bow tie, traced from a picture Travis chose. Everything
 // that decides how she looks in a mood is plain data here;
-// components/brand/MascotFigure.tsx only draws what `resolveMascot` returns, and
-// the tab icon is rendered from that same drawing (scripts/render-mascot-icon.tsx).
+// components/brand/MascotFigure.tsx only draws what `resolveMascot` returns.
 //
 // The files say "mascot" and not her name, because the product's name is still
 // being decided.
@@ -39,8 +38,7 @@ export type FunnyFace = (typeof FUNNY_FACES)[number];
 
 /**
  * "full" is all of her. "head" is a round badge of head and bow tie. "icon" is a
- * tighter badge with bigger eyes and a heavier line, for 32px and under; the tab
- * icon uses it too.
+ * tighter badge with bigger eyes and a heavier line, for 32px and under.
  */
 export type MascotFraming = "full" | "head" | "icon";
 

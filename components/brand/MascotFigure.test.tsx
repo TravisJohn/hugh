@@ -1,11 +1,8 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it, expect } from "vitest";
 import { MASCOT_FRAMES, MASCOT_MOODS, type MascotFraming } from "@/lib/brand/mascot";
 import CoursePlant from "./CoursePlant";
 import MascotFigure, { CONFETTI, DOTS } from "./MascotFigure";
-import { mascotIconSvg } from "./mascotIcon";
 
 const FRAMINGS: MascotFraming[] = ["full", "head", "icon"];
 
@@ -50,13 +47,5 @@ describe("CoursePlant", () => {
   it("says the count in words, so progress does not rest on the picture", () => {
     const text = renderToStaticMarkup(<CoursePlant mastered={5} total={12} />).replace(/<[^>]+>/g, "");
     expect(text).toBe("5 of 12 mastered");
-  });
-});
-
-describe("the tab icon", () => {
-  it("app/icon1.svg matches the drawing (run `npm run brand:icon` after changing it)", () => {
-    const path = fileURLToPath(new URL("../../app/icon1.svg", import.meta.url));
-    // Normalise line endings: a Windows checkout may hand the file back with CRLF.
-    expect(readFileSync(path, "utf8").replace(/\r\n/g, "\n")).toBe(mascotIconSvg());
   });
 });

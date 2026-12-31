@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { BEFORE_YOU_SIGN_UP, GREETING, HERE, MAX_SPEECH, THERE, WAYS } from "./journey";
+import { MASCOT_NAME } from "./edition";
+import { BEFORE_YOU_SIGN_UP, HERE, MAX_NOTE, THERE, WAYS } from "./journey";
 
-const EVERY_WORD = JSON.stringify([GREETING, HERE, THERE, WAYS, BEFORE_YOU_SIGN_UP]);
+const EVERY_WORD = JSON.stringify([HERE, THERE, WAYS, BEFORE_YOU_SIGN_UP]);
 
 describe("the front page's journey", () => {
   it("offers several ways for every place someone wants to get to, each with its own example", () => {
@@ -11,12 +12,16 @@ describe("the front page's journey", () => {
     }
   });
 
-  it("keeps what Boa says short enough for its space, so the page never jumps", () => {
-    for (const text of [GREETING, ...[...HERE, ...THERE].map(p => p.reply)]) expect(text.length).toBeLessThanOrEqual(MAX_SPEECH);
+  it("keeps every note short enough for its space, so the page never jumps", () => {
+    for (const text of [...HERE, ...THERE].map(p => p.note)) expect(text.length).toBeLessThanOrEqual(MAX_NOTE);
   });
 
   it("never makes how someone works today sound bad", () => {
-    for (const { title, blurb, reply } of HERE) expect(`${title} ${blurb} ${reply}`).not.toMatch(/behind the|outdated|old-fashioned|wrong|only/i);
+    for (const { title, blurb, note } of HERE) expect(`${title} ${blurb} ${note}`).not.toMatch(/behind the|outdated|old-fashioned|wrong|only/i);
+  });
+
+  it("leaves the mascot out while she is parked", () => {
+    expect(EVERY_WORD).not.toContain(MASCOT_NAME);
   });
 
   it("keeps a composed tone, for readers deciding whether to trust it", () => {

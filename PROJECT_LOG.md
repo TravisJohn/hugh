@@ -9746,3 +9746,16 @@ to look trustworthy. Same journey, new tone:
   accounting advice. Checked against the privacy page; a test blocks invented endorsements.
 
 Still missing, and the strongest thing it could have: who is behind it, in Travis's own words.
+
+### Dark theme, mascot parked (2026-12-31)
+
+Travis sent a picture of a dark navy software page and said "I like this theme, we might park
+the mascot for now".
+
+- Dark navy, a faint grid, one blue accent, Inter throughout (Schibsted Grotesk is gone).
+- The journey is now a live route map: where I am, how I get there, where I want to be, joined
+  by lines that follow the choice. It opens on an example.
+- The picture's badges, rating and customer logos were not copied, because Bola has none. Four
+  true facts sit there instead: free for now, no adverts, four ways to learn, leave when you like.
+- The mascot is off the front page and out of the tab icon. A new logo, a climbing route, replaces
+  her there. Her files and the parked apps that use her are untouched.

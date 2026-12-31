@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Schibsted_Grotesk } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { EDITION } from "@/lib/brand/edition";
 import PomodoroProvider from "@/components/learn/PomodoroProvider";
@@ -9,15 +9,8 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-// Headings, and all of the front page: a sturdy newspaper face. Body text inside
-// the app stays in Inter, which keeps small text and numbers easy to read.
-const schibsted = Schibsted_Grotesk({
-  variable: "--font-schibsted",
-  subsets: ["latin"],
-});
-
 const DESCRIPTION =
-  "Bola helps accountants make the move to data and AI. Tell Boa where you are and where you want to be, and find the way of learning that suits you.";
+  "Bola helps accountants add data and AI skills to the judgement they already have. Say where you are and where you want to be, and choose how to get there.";
 
 export const metadata: Metadata = {
   title: `${EDITION.name}: learn data and AI by conversation`,
@@ -40,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${schibsted.variable} h-full`}>
+    <html lang="en" className={`${inter.variable} h-full`}>
       <body className="h-full bg-[#0F172A] font-sans text-slate-100 antialiased">
         <PomodoroProvider>
           {children}

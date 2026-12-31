@@ -16,8 +16,8 @@ the job they have (PRD-accountants.md). That is wording so far: the courses and
 cases are the general ones, and no page may claim accounting content until it
 exists.
 
-Headings, and the whole front page, use Schibsted Grotesk (`font-display`); body
-text inside the app is Inter.
+Everything is set in Inter. The logo is `components/brand/BrandMark.tsx`; the tab icon
+is rendered from it (`npm run brand:icon`).
 
 ## What is Hugh?
 Hugh is an AI-powered **learning platform** for data and analytics. A learner
@@ -61,7 +61,9 @@ accounting, as a journey: where I am, where I want to be, how I get there
 learn are examples of what is being built, and the page says so; the six existing
 apps are parked, not deleted, until Travis decides how they fit. Its readers are
 in mid-career and deciding whether to trust it, so the tone is composed: no jokes,
-no exclamation marks, no funny faces. The "Before you sign up" answers must match
+no exclamation marks. The mascot is parked: she is not on that page or named there,
+though the parked apps still use her. No badge, rating, customer logo or number may
+appear unless it is true. The "Before you sign up" answers must match
 `/privacy`.
 It must not suggest a course or case about accounting exists,
 or promise that anyone's job is safe. Everything is free for now: there is no

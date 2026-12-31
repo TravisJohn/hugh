@@ -1,51 +1,43 @@
 // ── The journey on the front page: where I am, where I want to be, how ──────
 //
 // The reader is an accountant in mid-career deciding whether to trust this, so
-// Boa is a composed guide here: no jokes at the reader's expense, no funny faces.
+// the tone is composed. The mascot is parked: she isn't on this page or named here.
 //
 // Wording only: nothing is saved or sent, and there is no AI call. The ways and
 // their examples show what is being made, and the page says so. Don't word one
 // as if it can be opened until it can.
 
-import { MASCOT_NAME } from "./edition";
-import type { MascotMood } from "./mascot";
-
-export type ComposedMood = Extract<MascotMood, "idle" | "hello" | "thinking">;
-
 export interface Place {
   id:    string;
   title: string;
   blurb: string;
-  /** What Boa says when it's picked. It never makes a way of working sound bad. */
-  reply: string;
-  mood:  ComposedMood;
+  /** Shown when it's picked. It never makes a way of working sound bad. */
+  note:  string;
 }
 
-export const GREETING = `Hello, I'm ${MASCOT_NAME}, your guide here. Tell me where you are today and where you'd like to be.`;
-
-/** Longest thing she can say without outgrowing the space kept for it. */
-export const MAX_SPEECH = 100;
+/** Longest note that keeps to its space, so the page never jumps. */
+export const MAX_NOTE = 100;
 
 export const HERE = [
   { id: "hand",   title: "Mostly by hand",        blurb: "Paper files, tick marks and my own spreadsheets.",
-    reply: "Then you know what sits behind every number. That's a strong place to start.", mood: "hello" },
+    note:  "Then you know what sits behind every number. That's a strong place to start." },
   { id: "sheets", title: "Deep in spreadsheets",  blurb: "Formulas throughout, and one key file everything depends on.",
-    reply: "You already think in data. The next step is smaller than it looks.", mood: "idle" },
+    note:  "You already think in data. The next step is smaller than it looks." },
   { id: "system", title: "In a finance system",   blurb: "It does a lot, but I still export things to check.",
-    reply: "Keep that habit. Checking matters more as systems do more.", mood: "thinking" },
+    note:  "Keep that habit. Checking matters more as systems do more." },
   { id: "ai",     title: "Already using some AI", blurb: "Now and then, and I'm not sure when to trust it.",
-    reply: "That doubt is useful. Knowing when to check is much of the skill.", mood: "idle" },
+    note:  "That doubt is useful. Knowing when to check is much of the skill." },
 ] as const satisfies readonly Place[];
 
 export const THERE = [
   { id: "time",  title: "Less repeat work",       blurb: "Let software handle the matching and copying.",
-    reply: "The judgement stays with you. The repetition doesn't have to.", mood: "hello" },
+    note:  "The judgement stays with you. The repetition doesn't have to." },
   { id: "spot",  title: "Catching things sooner", blurb: "See the exceptions before they become problems.",
-    reply: "You know what normal looks like. That's how you spot what isn't.", mood: "idle" },
+    note:  "You know what normal looks like. That's how you spot what isn't." },
   { id: "ahead", title: "Seeing what's coming",   blurb: "A forecast with a range, not last year plus a percentage.",
-    reply: "A range is more honest than a single number, and easier to defend.", mood: "thinking" },
+    note:  "A range is more honest than a single number, and easier to defend." },
   { id: "ai",    title: "Using AI well",          blurb: "Know when it's right, and when it only sounds right.",
-    reply: "AI can be confident and wrong. You'll want a way to test it.", mood: "thinking" },
+    note:  "AI can be confident and wrong. You'll want a way to test it." },
 ] as const satisfies readonly Place[];
 
 export type HereId  = (typeof HERE)[number]["id"];
@@ -60,33 +52,33 @@ export interface Way {
 }
 
 export const WAYS: readonly Way[] = [
-  { id: "talk",   title: "Talk it through", blurb: "Ask Boa in plain words, as many times as you need.",
+  { id: "talk",   title: "Talk it through", blurb: "Ask in plain words, as many times as you need.",
     example: {
       time:  "What can I safely hand over to software?",
-      spot:  "Why would one claim look so different from the rest?",
+      spot:  "Why would one claim look so different?",
       ahead: "Is this a trend, or a seasonal month?",
       ai:    "Why can AI sound certain and still be wrong?",
     } },
-  { id: "decide", title: "Make the call",   blurb: "Work through a realistic situation, decide, and see what follows.",
+  { id: "decide", title: "Make the call",   blurb: "Decide on a realistic case and see what follows.",
     example: {
-      time:  "The automatic match says 100%. Do you sign it off?",
-      spot:  "One claim is ten times the others. Do you remove it, or investigate?",
+      time:  "The auto-match says 100%. Do you sign it off?",
+      spot:  "One claim is ten times the rest. What now?",
       ahead: "Sales fell 15% in a month. Do you escalate it?",
-      ai:    "AI drafted the memo in ten seconds. What do you check first?",
+      ai:    "AI drafted the memo. What do you check first?",
     } },
-  { id: "try",    title: "Try it yourself", blurb: "Short exercises on sample data, so there's nothing to break.",
+  { id: "try",    title: "Try it yourself", blurb: "Short exercises on sample data. Nothing to break.",
     example: {
       time:  "Match two lists without going line by line.",
       spot:  "Find the exceptions in a list of 500.",
       ahead: "Turn three years of sales into a forecast.",
-      ai:    "Ask the same question two ways and compare the answers.",
+      ai:    "Ask the same question two ways and compare.",
     } },
-  { id: "teach",  title: "Explain it back", blurb: "Put it in your own words. If you can explain it, you understand it.",
+  { id: "teach",  title: "Explain it back", blurb: "If you can explain it, you understand it.",
     example: {
       time:  "Tell a colleague what you still check, and why.",
-      spot:  "Explain why you investigated instead of deleting it.",
-      ahead: "Explain a range to a director who wants one number.",
-      ai:    "Explain when you'd rely on it, and when you wouldn't.",
+      spot:  "Explain why you didn't just remove it.",
+      ahead: "Give a range to a director who wants one number.",
+      ai:    "Explain when you'd rely on it, and when not.",
     } },
 ];
 
