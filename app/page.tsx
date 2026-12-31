@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import AccountantPaths from "@/components/landing/AccountantPaths";
 import FeatureCards from "@/components/landing/FeatureCards";
-import MascotHello from "@/components/landing/MascotHello";
+import MascotChatter from "@/components/landing/MascotChatter";
 
 export default async function LandingPage() {
   const supabase = await createClient();
@@ -52,7 +52,7 @@ export default async function LandingPage() {
             Built for {EDITION.audience}
           </p>
 
-          <MascotHello />
+          <MascotChatter />
 
           {/* Headline */}
           <div className="space-y-2">

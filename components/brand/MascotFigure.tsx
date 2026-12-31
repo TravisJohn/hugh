@@ -36,6 +36,8 @@ interface Props {
   framing?: MascotFraming;
   /** A course's growth, 0..1, as the plant on her coils. Leave it out for no plant. */
   growth?: number;
+  /** Open her mouth to speak, in the moods whose mouth can. */
+  talking?: boolean;
   classes?: Classes;
   svgProps?: SVGProps<SVGSVGElement>;
 }
@@ -45,6 +47,7 @@ interface Part {
   m: MascotRender;
   c: Classes;
   id: (name: string) => string;
+  talking?: boolean;
 }
 
 const url = (id: string) => `url(#${id})`;
@@ -260,19 +263,19 @@ const LIPS = {
   smirk:  { muzzle: P.MUZZLES.smirk,  line: P.SMIRK },
 } as const;
 
-function Mouth({ m, c }: Part) {
+function Mouth({ m, c, talking }: Part) {
   const thin = { ...LINE, strokeWidth: 12.5 };
   const smiles = m.mouth === "smile" || m.mouth === "grin" || m.mouth === "tongue";
   return (
     <>
-      {m.mouth === "grin" && (
-        <>
+      {(m.mouth === "grin" || (talking && m.mouth === "smile")) && (
+        <g className={talking ? c.talk : undefined}>
           <path d={P.GRIN} fill="#6B1D33" />
           <path d={P.GRIN_TONGUE} fill={CORAL} />
-        </>
+        </g>
       )}
       {/* Tucked away without motion: scaled to nothing except as it flicks. */}
-      {m.mouth === "smile" && c.flick && (
+      {m.mouth === "smile" && !talking && c.flick && (
         <path className={c.flick} d={P.FLICK} fill="none" stroke={CORAL} strokeWidth={9} strokeLinecap="round" />
       )}
       <path className={m.mouth === "wobble" ? c.quiver : undefined} d={LIPS[m.mouth].line} {...thin} />
@@ -415,10 +418,10 @@ export const PLANT = { x: 1296, y: 1062, scale: 8.5 } as const;
 
 const NO_CLASSES: Classes = {};
 
-export default function MascotFigure({ mood = "idle", framing = "full", growth, classes = NO_CLASSES, svgProps }: Props) {
+export default function MascotFigure({ mood = "idle", framing = "full", growth, talking, classes = NO_CLASSES, svgProps }: Props) {
   const prefix = useId().replace(/\W/g, "");
   const m = resolveMascot(mood, framing);
-  const part: Part = { m, c: classes, id: (name) => `m${prefix}-${name}` };
+  const part: Part = { m, c: classes, id: (name) => `m${prefix}-${name}`, talking };
   const style = { "--tail": `${m.tail}s`, ...svgProps?.style } as React.CSSProperties;
 
   return (

@@ -2,13 +2,12 @@
 
 // ── PlayfulMascot — poke her and she pulls a face ───────────────────────────
 //
-// For the two places she stands idle with room to play: the landing page and the
-// course picker. Decoration only: nothing is recorded or sent.
+// For the course picker, where she stands idle with room to play. On the front page
+// she talks instead (components/landing/MascotChatter.tsx). Nothing is recorded.
 
 import { useEffect, useRef, useState } from "react";
-import { MASCOT_NAME } from "@/lib/brand/edition";
 import { nextFace, type MascotMood } from "@/lib/brand/mascot";
-import Mascot from "./Mascot";
+import PokeableMascot from "./PokeableMascot";
 
 const FACE_MS = 2600;
 
@@ -33,14 +32,5 @@ export default function PlayfulMascot({ size, resting = "idle", className }: Pro
     timer.current = setTimeout(() => setMood(resting), FACE_MS);
   }
 
-  return (
-    <button
-      type="button"
-      onClick={poke}
-      aria-label={`${MASCOT_NAME}, a blue snake in a bow tie. Press to see a funny face.`}
-      className="block cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
-    >
-      <Mascot size={size} mood={mood} className={className} />
-    </button>
-  );
+  return <PokeableMascot size={size} mood={mood} onPoke={poke} className={className} />;
 }

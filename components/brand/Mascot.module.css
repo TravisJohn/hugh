@@ -25,6 +25,7 @@
 .beat   { transform-box: fill-box; transform-origin: center; animation: beat 0.7s ease-in-out infinite; }
 .spin   { transform-box: fill-box; transform-origin: center; animation: spin 1.1s linear infinite; }
 .flick  { transform-origin: 907px 634px; transform: scaleY(0); animation: flick 7s infinite; }
+.talk   { transform-box: fill-box; transform-origin: top center; animation: talk 0.26s ease-in-out infinite; }
 .blep   { transform-origin: 907px 640px; animation: blep 0.32s ease-in-out infinite; }
 .quiver { animation: quiver 0.5s ease-in-out infinite; }
 
@@ -55,6 +56,7 @@
 @keyframes beat   { 0%, 100% { transform: scale(0.88); } 50% { transform: scale(1.1); } }
 @keyframes spin   { to { transform: rotate(360deg); } }
 @keyframes flick  { 0%, 86%, 100% { transform: scaleY(0); } 88%, 91%, 95% { transform: scaleY(1); } 89.5%, 93% { transform: scaleY(0.55); } }
+@keyframes talk   { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.3); } }
 @keyframes blep   { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) scaleY(1.05); } }
 @keyframes quiver { 50% { transform: translateY(3px); } }
 @keyframes don    { from { opacity: 0; transform: translateY(-120px); } }
@@ -67,7 +69,7 @@
 
 /* The poses, and the glasses that say "watching", stay. They just stop moving. */
 @media (prefers-reduced-motion: reduce) {
-  .sway, .dance, .nod, .woozy, .shiver, .tail, .flap, .blink, .beat, .spin, .flick, .blep, .quiver,
+  .sway, .dance, .nod, .woozy, .shiver, .tail, .flap, .blink, .beat, .spin, .flick, .talk, .blep, .quiver,
   .glasses, .glint, .tear, .tearLate, .sweat, .dots circle, .confetti, .snore path, .plant { animation: none; }
   .moves, .follows { transition: none; }
 }
