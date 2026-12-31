@@ -40,4 +40,4 @@ export const DOCUMENT_EXPIRED_MESSAGE =
 
 /** The refusal both routes return, so they cannot drift into different words. */
 export const DOCUMENT_UPLOAD_LOCKED_MESSAGE =
-  "Building a course from a document is turned off for now. Type a topic instead — Hugh will ask a few questions and build the track from those.";
+  "Building a course from a document is turned off for now. Type a topic instead — Bola will ask a few questions and build the track from those.";

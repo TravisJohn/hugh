@@ -71,8 +71,8 @@ export type CardGrounding =
 
 export const GROUNDING_REFUSAL_MESSAGE: Record<GroundingRefusal, string> = {
   ...PACK_REFUSAL_MESSAGE,
-  "mixed-packs":     "This card names concepts from more than one course, so Hugh can't tell which syllabus to teach from.",
-  "unknown-concept": "This card names a concept its course no longer has, so Hugh can't teach it from the syllabus.",
+  "mixed-packs":     "This card names concepts from more than one course, so Bola can't tell which syllabus to teach from.",
+  "unknown-concept": "This card names a concept its course no longer has, so Bola can't teach it from the syllabus.",
 };
 
 function isPdfUrl(url: string): boolean {

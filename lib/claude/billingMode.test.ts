@@ -45,7 +45,7 @@ describe("resolveClaudeBilling", () => {
     expect(() => resolveClaudeBilling({ ...local, VERCEL_ENV: "preview" })).toThrow(/VERCEL_ENV/);
   });
 
-  it("ignores production markers when the flag is off, so deployed Hugh is untouched", () => {
+  it("ignores production markers when the flag is off, so deployed Bola is untouched", () => {
     expect(resolveClaudeBilling({ NODE_ENV: "production", VERCEL: "1" })).toEqual({ kind: "api" });
   });
 
@@ -87,7 +87,7 @@ describe("usageModelFor", () => {
     expect(usageModelFor(resolveClaudeBilling(local), "gpt-4o")).toBe("gpt-4o");
   });
 
-  it("has a $0 rate class for every Claude model Hugh prices, so a new model can't be logged at the fallback rate", () => {
+  it("has a $0 rate class for every Claude model Bola prices, so a new model can't be logged at the fallback rate", () => {
     for (const model of Object.keys(MODEL_RATES).filter(id => servableByPlan(id) && !id.endsWith(SUBSCRIPTION_RATE_SUFFIX))) {
       expect(MODEL_RATES[usageModelFor(resolveClaudeBilling(local), model)], model).toEqual({ input: 0, output: 0 });
     }

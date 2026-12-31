@@ -6,6 +6,9 @@
 // and the hero's main button went to /login. Someone who wanted an account
 // could not find where to make one.
 //
+// The front page's big buttons say "Start free" (PRD-bola.md, approved by Travis),
+// so its header must keep the words "Sign up".
+//
 // This scans the source rather than rendering pages, so a link that drifts to
 // another name fails the build when it is written.
 
@@ -62,17 +65,18 @@ function signUpLabels(source: string): string[] {
 const read = (file: string) => readFileSync(join(ROOT, file), "utf8");
 
 describe("sign-up links", () => {
-  it("are all called Sign up, so a visitor looking for one word finds it everywhere", () => {
+  it("are all called Sign up, or Start free on the front page's big buttons", () => {
     const misnamed = ["app", "components"]
       .flatMap(componentFilesUnder)
       .flatMap((file) => signUpLabels(read(file)).map((label) => ({ file, label })))
-      .filter(({ label }) => !label.startsWith("Sign up"));
+      .filter(({ file, label }) => !label.startsWith("Sign up") && !(file === "app/page.tsx" && label === "Start free"));
     expect(misnamed).toEqual([]);
   });
 
   it("are offered on the landing page and the login page, where a new visitor looks", () => {
-    expect(signUpLabels(read("app/page.tsx")).length).toBeGreaterThan(0);
-    expect(signUpLabels(read("app/(auth)/login/page.tsx")).length).toBeGreaterThan(0);
+    for (const page of ["app/page.tsx", "app/(auth)/login/page.tsx"]) {
+      expect(signUpLabels(read(page)).some((label) => label.startsWith("Sign up")), page).toBe(true);
+    }
   });
 
   it("are read past an onClick arrow and an icon to the label itself", () => {

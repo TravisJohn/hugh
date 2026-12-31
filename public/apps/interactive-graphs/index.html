@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="en"><head>
+<link rel="icon" href="/icon1.svg" type="image/svg+xml"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101627">
+<title>Loop Lab · Interactive graphs</title><style>
+*{box-sizing:border-box}body{margin:0;background:#101627;color:#f2f6ff;font:16px/1.45 system-ui,sans-serif}main{display:grid;max-width:940px;min-height:100dvh;margin:auto;grid-template-columns:minmax(350px,480px) 1fr;align-items:center;gap:5vw;padding:14px 20px}
+canvas{width:100%;display:block;touch-action:none;cursor:crosshair;max-height:95dvh;object-fit:contain}
+aside{padding:15px 0 26px}nav,.buttons,label{display:flex;gap:6px;align-items:center;justify-content:space-between}nav{background:#1a2339;padding:5px;border-radius:16px}
+button{cursor:pointer;font:600 15px system-ui;border:1px solid #37445d;border-radius:12px;padding:12px;color:inherit;background:none;flex:1;min-height:45px;touch-action:manipulation}
+button[aria-pressed=true]{background:#5ef0cb;color:#0b1630;border-color:transparent}nav button{border-color:transparent}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #e0f778;outline-offset:3px}
+input[type=range]{width:100%;margin:4px 0 12px;accent-color:#e0f778;height:38px;cursor:pointer}output{font-weight:700;font-variant-numeric:tabular-nums;color:#e0f778}
+h1{font-size:clamp(28px,3.2vw,44px);line-height:1.07;letter-spacing:-.04em;margin:32px 0 10px}p{color:#b0c0dc;margin:0 0 25px}
+#tools{margin-top:15px}#tools button:first-child{background:#e0f778;color:#121829}
+[hidden]{display:none!important}summary{cursor:pointer;color:#a9bad4;font-size:14px}details{margin-top:20px}details p{font-size:14px;margin:10px 0}
+@media(max-width:760px){main{padding:8px 14px 14px;display:flex;flex-direction:column;gap:0;max-width:480px}aside{display:contents}nav{order:-1;width:100%}canvas{width:min(100%,max(255px,calc((100dvh - 254px)*.5625)));max-height:none}#inputs,#tools,details{width:100%}h1,#help{display:none}#tools{margin-top:7px}button{font-size:14px;padding:9px}details{margin-top:14px}input[type=range]{margin:0;height:33px}#inputs{font-size:14px}}
+</style></head>
+<body><main>
+<canvas width="864" height="1536" tabindex="0" aria-label="Interactive chart. Arrow keys change the selected value.">Choose a graph below.</canvas>
+<aside><nav><button id="clock">Sales clock</button><button id="orbit">Checkout orbit</button></nav>
+<h1 id="title"></h1><p id="help"></p>
+<div id="inputs"><div id="day" class="buttons"><button id="weekday">Weekday</button><button id="weekend">Weekend</button></div>
+<label for="value"><span id="name"></span><output id="current"></output></label><input id="value" aria-label="Hour" type="range" min="0" max="23">
+<div id="order" hidden><label for="price">Order value<output id="amt"></output></label><input id="price" type="range" min="10" max="120" step="5" value="40"></div>
+</div><div class="buttons" id="tools"><button id="go">Pause</button><button id="jump"></button><button id="reset">Reset</button></div>
+<details><summary>How to read this graph</summary><p id="notes"></p></details>
+</aside></main>
+<script>
+// A scene is a list of drawing commands. The phone player and the video renderer share them.
+const SalesGraphs=(()=>{
+ const tau=Math.PI*2;
+ const dark='#101627',paper='#f2f6ff',faint='#a9bad4',grid='#2a3954',mint='#5ef0cb',peach='#ffae79',lilac='#af97ff',lime='#e0f778';
+ const profiles=[[90,60,40,30,35,70,160,350,650,580,490,620,850,730,590,560,650,880,1040,980,700,520,320,180],
+ [160,110,70,55,40,50,90,180,410,650,860,1050,1100,1020,900,850,740,730,810,870,820,660,450,260]];
+ let out=[];
+ const dot=(x,y,r,c)=>out.push(['d',x,y,r,c]);
+ const ring=(x,y,r,w,c)=>out.push(['r',x,y,r,w,c]);
+ const line=(x,y,x2,y2,w,c)=>out.push(['l',x,y,x2,y2,w,c]);
+ const txt=(x,y,size,str,color=paper,align=0,bold=1)=>out.push(['t',x,y,size,String(str),color,align,bold]);
+ const cash=v=>'$'+Math.round(v).toLocaleString('en-US');
+ const hour=h=>String(h).padStart(2,'0')+':00';
+ const lerp=(a,b,p)=>a+(b-a)*p;
+ function blend(s,d,t){
+   let c='#';for(let i=1;i<=5;i+=2)c+=Math.round(lerp(parseInt(s.slice(i,i+2),16),parseInt(d.slice(i,i+2),16),t)).toString(16).padStart(2,'0');return c
+ }
+ function draw(mode,progress,mix,price,phase,travels){
+   out=[];
+   const day=+!!(mix>=.5);
+   for(let j=0;j<3;j++)line(26,31+j*5,36+5*j,31+j*5,3,mint);
+   txt(59,36,13,'LOOP LAB   /   GRAPHS',faint,-1);
+   txt(406,36,13,'0'+(mode+1)+'   /   02',faint,1);
+   txt(24,88,37,mode?'Checkout orbit':'Sales clock',paper,-1);
+   txt(25,126,17,mode?'Where do 100 visits end up?':'When does the day peak?',faint,-1,0);
+   line(26,151,406,151,1,grid);
+   if(!mode){
+     let h=((Math.round(progress)%24)+24)%24,values=profiles[day],peak=values.indexOf(Math.max(...values));
+     const pos=(k,r)=>[216+r*Math.sin(tau*k/24),364-r*Math.cos(tau*k/24)];
+     for(const r of [84,126,168])ring(216,364,r,1,grid);
+     for(let i=0;i<96;i++)line(...pos(i/4,171),...pos(i/4,i%4===0?177:173),i%4===0?2:1,grid);
+     for(let k=0;k<24;k++){
+       let length=lerp(profiles[0][k],profiles[1][k],mix)*.073;
+       let c=k===h?lime:blend('#4d67a6',day?peach:mint,length/80);
+       line(...pos(k,84),...pos(k,84+length),k===h?14:11,c);
+       if(k%3===0)txt(...pos(k,194),13,String(k).padStart(2,'0'),k===h?lime:faint);
+     }
+     const r=progress;
+     line(...pos(r,66),...pos(r,174),1.6,lime);
+     dot(...pos(r,175),6,lime);dot(...pos(r,175),2,dark);
+     ring(216,364,67,1,'#465a77');txt(216,333,16,hour(h),lime);
+     txt(216,365,31,cash(values[h]));txt(216,396,12,day?'WEEKEND':'WEEKDAY',faint);
+     txt(25,592,14,'PEAK HOUR',faint,-1);txt(406,592,14,'DAILY SALES',faint,1);
+     txt(25,626,25,hour(peak)+'  '+cash(values[peak]),day?peach:mint,-1);
+     txt(406,626,25,cash(values.reduce((a,b)=>a+b,0)),paper,1);
+     txt(216,674,16,'Longer spokes mean higher hourly sales.',faint,0,0);
+     txt(216,707,16,'Weekend peak is 6 hours earlier.',lime);
+   }else{
+     const rate=Math.round(progress);
+     txt(25,188,14,'CONVERSION',faint,-1);txt(406,188,14,'ORDER VALUE',faint,1);
+     txt(25,226,34,rate+'%',mint,-1);txt(406,226,34,cash(price),paper,1);
+     for(let s of [0,1])for(let i=0;i<4;i++)ring(114+204*s,368,35+19*i,1,grid);
+     for(let j=0;j<100;j++){
+       const f=travels?travels[j]:+(j<rate);
+       const xy=(rank,sign)=>{
+         let a=rank*2.39996323+sign*tau*phase;
+         let r=10+8.1*Math.sqrt(rank);
+         return [216+sign*102+Math.cos(a)*r,368+Math.sin(a)*r]
+       };
+       const l=xy(j,-1),r=xy(99-j,1),x=lerp(r[0],l[0],f),y=lerp(r[1],l[1],f)+Math.sin(Math.PI*f)*Math.sin(j*23)*64;
+       const c=blend(peach,mint,f);
+       dot(x,y,5.2,c);dot(x-1.3,y-1.7,1.4,paper);
+     }
+     txt(114,496,24,rate+' orders',mint);
+     txt(318,496,24,(100-rate)+' left',peach);
+     txt(216,537,15,'One dot per visit',faint,0,0);
+     line(26,567,406,567,1,grid);
+     txt(216,598,14,'REVENUE FROM 100 VISITS',faint);
+     txt(216,644,49,cash(rate*price));
+     txt(216,697,17,'One more order adds '+cash(price)+'.',lime);
+   }
+   txt(216,743,12,'ILLUSTRATIVE DATA',faint);
+   return out
+ }
+ function demo(mode,t){
+   const p=t/12;
+   if(!mode)return draw(0,(p*24+6)%24,0,40,p);
+   let rate=42-24*Math.cos(tau*p);
+   let travels=Array.from({length:100},(_,j)=>Math.max(0,Math.min(1,(rate-j+2)/5)));
+   return draw(1,rate,0,40,p,travels)
+ }
+ return {draw,demo,profiles,dark};
+})();
+if(typeof module!=='undefined')module.exports=SalesGraphs;
+
+const $=id=>document.getElementById(id);
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+ctx.scale(2,2);ctx.lineCap='round';ctx.textBaseline='middle';
+function renderScene(commands){
+ ctx.fillStyle=SalesGraphs.dark;ctx.fillRect(0,0,432,768);
+ for(const [type,x,y,b,c,d,e,f] of commands){
+   ctx.beginPath();
+   if(type==='t'){ctx.font=(f?700:400)+' '+b+'px "Segoe UI",Arial,sans-serif';ctx.textAlign=['left','center','right'][e+1];ctx.fillStyle=d;ctx.fillText(c,x,y)}
+   if(type==='d'){ctx.fillStyle=c;ctx.arc(x,y,b,0,Math.PI*2);ctx.fill()}
+   if(type==='r'){ctx.lineWidth=c;ctx.strokeStyle=d;ctx.arc(x,y,b,0,Math.PI*2);ctx.stroke()}
+   if(type==='l'){ctx.lineWidth=d;ctx.strokeStyle=e;ctx.moveTo(x,y);ctx.lineTo(b,c);ctx.stroke()}
+ }
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let mode=location.hash==='#orbit'?1:0,profile=0,price=40,value=0,phase=0,running=!reduce,time=0,last=0,drag=false,beads=[],mix=0;
+function reset(){
+ value=mode?18:6;price=40;profile=0;mix=0;phase=0;time=mode?Math.acos(.64)*12/(2*Math.PI):0;running=!reduce;
+ beads=Array.from({length:100},(_,i)=>+(i<value));
+ $('value').max=mode?100:23;$('price').value=price;
+ $('name').textContent=mode?'Conversion rate':'Select an hour';$('value').setAttribute('aria-label',$('name').textContent);
+ $('order').hidden=!mode;$('day').hidden=!!mode;
+ $('title').textContent=mode?'What is a visit worth?':'When does demand shift?';
+ $('help').textContent=mode?'Move the conversion slider to send visits between the two orbits. Try a different order value.':'Drag around the clock to inspect any hour. Switch the day type to see the peak move.';
+ $('notes').textContent=mode?'Each of the 100 dots is a visit. The left orbit shows purchases. The right orbit shows visits without a purchase. Drag horizontally across the dots or move the slider. Revenue assumes one fixed-value order per converting visit.':'The dial runs clockwise from midnight at the top. Each spoke represents one hour on the same dollar scale. Tap a spoke or drag around the ring. The two example days have different peaks. All amounts are illustrative.';
+ $('jump').textContent=mode?'+10 points':'Peak hour';sync();
+}
+function sync(){
+ for(const [id,on] of Object.entries({clock:!mode,orbit:!!mode,weekday:!profile,weekend:!!profile}))$(id).setAttribute('aria-pressed',String(on));
+ $('go').textContent=running?'Pause':'Play';
+ let k=mode?Math.round(value):(Math.round(value)+24)%24;
+ $('value').value=k;$('amt').textContent='$'+price;
+ $('current').textContent=mode?k+'% · $'+(k*price).toLocaleString('en-US'):String(k).padStart(2,'0')+':00 · $'+SalesGraphs.profiles[profile][k];
+ canvas.setAttribute('aria-label',$('title').textContent+' '+$('current').textContent+'. Use arrow keys to change the selection.');
+}
+function choose(v){running=false;value=mode?Math.max(0,Math.min(100,Math.round(v))):(Math.round(v)+24)%24;sync()}
+$('clock').onclick=()=>{mode=0;reset()};$('orbit').onclick=()=>{mode=1;reset()};
+$('weekday').onclick=()=>{profile=0;sync()};$('weekend').onclick=()=>{profile=1;sync()};
+$('reset').onclick=reset;$('go').onclick=()=>{running=!running;if(mode&&running)time=Math.acos(Math.max(-1,Math.min(1,(50-value)/50)))*12/(2*Math.PI);sync()};
+$('jump').onclick=()=>{let p=SalesGraphs.profiles[profile];choose(mode?value+10:p.indexOf(Math.max(...p)))};
+$('value').oninput=()=>choose(+$('value').value);$('price').oninput=()=>{price=+$('price').value;choose(value)};
+function locate(e){
+ const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/432,r.height/768);
+ let x=(e.clientX-r.x-r.width/2)/scale,y=(e.clientY-r.y-r.height/2)/scale+20;
+ if(mode)choose(50+x/3.7);else if(Math.hypot(x,y)>46)choose(Math.atan2(x,-y)*12/Math.PI)
+}
+canvas.onpointerdown=e=>{drag=true;canvas.setPointerCapture(e.pointerId);locate(e)};
+canvas.onpointermove=e=>{if(drag)locate(e)};canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>{drag=false};
+canvas.onkeydown=e=>{if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();choose(value+(['ArrowLeft','ArrowDown'].includes(e.key)?-1:1))}};
+function tick(now){
+ const dt=last?Math.min(.07,(now-last)/1000):0;last=now;
+ const prior=Math.round(value);
+ if(running){
+   phase=(phase+dt/12)%1;time+=dt;
+   value=mode?50-50*Math.cos(2*Math.PI*time/12):(value+dt*2)%24;
+   if(Math.round(value)!==prior)sync()
+ }
+ const amt=reduce?1:Math.min(1,dt*8);
+ mix+=(profile-mix)*amt;
+ for(let i=0;i<100;i++)beads[i]+=(+(i<Math.round(value))-beads[i])*amt;
+ renderScene(SalesGraphs.draw(mode,value,mix,price,phase,beads));requestAnimationFrame(tick);
+}
+reset();requestAnimationFrame(tick);
+</script></body></html>

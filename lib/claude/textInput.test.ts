@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseTextBody, recentTextMessages, textBytes, textReservation, TEXT_LIMITS, type TextCall } from "./textInput";
 
 const msg = (content = "Explain SQL window functions") => ({ role: "user", content });
-const call: TextCall = { model: "claude-haiku-4-5", max_tokens: 500, system: "You are Hugh.", messages: [{ role: "user", content: "hello" }] };
+const call: TextCall = { model: "claude-haiku-4-5", max_tokens: 500, system: "You are Bola.", messages: [{ role: "user", content: "hello" }] };
 
 describe("text request boundaries", () => {
   it.each([null, [], 42, "hello"])("rejects non-objects: %j", value => {

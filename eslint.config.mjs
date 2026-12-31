@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Built copies of other apps (scripts/import-apps.mjs), linted where they are written.
+    "public/apps/**",
     // Warm Start (Stage A) session-continuity hooks — kept local, not part of
     // the app (see .gitignore), so they aren't held to the app's lint rules.
     "scripts/warm-start/**",

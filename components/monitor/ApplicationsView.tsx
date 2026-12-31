@@ -129,7 +129,7 @@ export default function ApplicationsView({ state, docs, onOpenLibrary }: {
             <p className="max-w-xs text-sm leading-relaxed text-slate-600">
               A private record of where you applied and what you actually sent —
               the posting, the cover letter, the résumé, and how far each one got.
-              Nothing here is read by Hugh.
+              Nothing here is read by Bola.
             </p>
           </div>
         )}

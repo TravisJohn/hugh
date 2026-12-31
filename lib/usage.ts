@@ -323,7 +323,7 @@ export async function enforceTtsBudget(userId: string, chars: number): Promise<N
     if (row?.granted === true) return null;
     if (row?.granted === false) {
       return NextResponse.json(
-        { error: "Monthly voice allowance reached. Please contact Travis to reset or upgrade." },
+        { error: "Monthly voice allowance reached. Please contact Travis to reset it." },
         { status: 429 },
       );
     }

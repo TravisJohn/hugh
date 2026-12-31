@@ -136,7 +136,7 @@ export const OPERATIONS: readonly OperationDefinition[] = [
     clientReportable: false,
     failureIsSilent:  true,
     description:
-      "Judging whether a topic is inside Hugh's data and analytics domain. " +
+      "Judging whether a topic is inside Bola's data and analytics domain. " +
       "Off-domain is 'refused'. A classifier outage is 'failed' even though " +
       "the request succeeds, because the gate silently stopped gating.",
   },
@@ -171,7 +171,7 @@ export const OPERATIONS: readonly OperationDefinition[] = [
   {
     id:               "ask.chat",
     domain:           "ask",
-    label:            "Ask Hugh",
+    label:            "Ask Boa",
     clientReportable: false,
     failureIsSilent:  false,
     description:
@@ -336,7 +336,7 @@ export const OPERATIONS: readonly OperationDefinition[] = [
     failureIsSilent:  false,
     description:
       "Reading a learner's screenshot and correcting their reasoning. The " +
-      "only vision call in Hugh, and the most expensive per attempt.",
+      "only vision call in Bola, and the most expensive per attempt.",
   },
   {
     id:               "notes.summarize",

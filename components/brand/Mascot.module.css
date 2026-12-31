@@ -1,0 +1,75 @@
+/* Motion for Mascot. Poses, and every distance that decides whether a part stays
+   inside its frame, come from lib/brand/mascot.ts, which the tests check. Only
+   timings and small movements live here. Origins are in the drawing's own units. */
+
+/* A change of mood moves these rather than jumping them, where the browser can
+   animate an SVG transform attribute; elsewhere they simply change. */
+.moves { transition: transform 0.45s cubic-bezier(0.34, 1.5, 0.5, 1); }
+
+/* PointerGaze sets these on an ancestor, already limited to how far a pupil may
+   travel (lookAt). */
+.follows {
+  transform: translate(var(--mascot-look-x, 0px), var(--mascot-look-y, 0px));
+  transition: transform 0.16s ease-out;
+}
+
+.sway  { transform-origin: 905px 1215px; animation: sway 6s ease-in-out infinite; }
+.dance { transform-origin: 905px 1215px; animation: dance 0.84s ease-in-out infinite; }
+.nod   { transform-origin: 985px 690px; animation: sway 6s ease-in-out -1.6s infinite reverse; }
+.woozy { transform-origin: 985px 690px; animation: woozy 1.6s ease-in-out infinite; }
+.shiver { animation: shiver 0.13s linear infinite; }
+.tail  { transform-origin: 1222px 1520px; animation: wag var(--tail, 3.4s) ease-in-out infinite; }
+.flap  { transform-origin: 922px 845px; animation: flap 0.42s ease-in-out infinite; }
+
+.blink  { transform-box: fill-box; transform-origin: center; animation: blink 5.2s infinite; }
+.beat   { transform-box: fill-box; transform-origin: center; animation: beat 0.7s ease-in-out infinite; }
+.spin   { transform-box: fill-box; transform-origin: center; animation: spin 1.1s linear infinite; }
+.flick  { transform-origin: 907px 634px; transform: scaleY(0); animation: flick 7s infinite; }
+.talk   { transform-box: fill-box; transform-origin: top center; animation: talk 0.26s ease-in-out infinite; }
+.blep   { transform-origin: 907px 640px; animation: blep 0.32s ease-in-out infinite; }
+.quiver { animation: quiver 0.5s ease-in-out infinite; }
+
+.glasses { animation: don 0.5s cubic-bezier(0.34, 1.4, 0.5, 1); }
+.glint   { animation: glint 3.2s ease-in-out infinite; }
+
+.tear     { animation: fall 2.4s ease-in infinite; }
+.tearLate { animation: fall 2.4s ease-in -1.1s infinite; }
+.sweat    { animation: slide 2.2s ease-in-out infinite; }
+
+.dots circle { animation: glint 1.5s ease-in-out infinite; }
+.dots circle:nth-child(2) { animation-delay: 0.2s; }
+.dots circle:nth-child(3) { animation-delay: 0.4s; }
+.confetti { animation: drift 1.7s ease-in-out infinite alternate; }
+.snore path { animation: snore 3s ease-out infinite; }
+.snore path:nth-child(2) { animation-delay: -2s; }
+.snore path:nth-child(3) { animation-delay: -1s; }
+
+.plant { transform-origin: 0 0; animation: plant 4s ease-in-out infinite; }
+
+@keyframes sway   { 0%, 100% { transform: rotate(-1.3deg); } 50% { transform: rotate(1.3deg); } }
+@keyframes dance  { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes woozy  { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes shiver { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+@keyframes wag    { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(4deg); } }
+@keyframes flap   { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08, 0.95); } }
+@keyframes blink  { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(0.06); } }
+@keyframes beat   { 0%, 100% { transform: scale(0.88); } 50% { transform: scale(1.1); } }
+@keyframes spin   { to { transform: rotate(360deg); } }
+@keyframes flick  { 0%, 86%, 100% { transform: scaleY(0); } 88%, 91%, 95% { transform: scaleY(1); } 89.5%, 93% { transform: scaleY(0.55); } }
+@keyframes talk   { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.3); } }
+@keyframes blep   { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) scaleY(1.05); } }
+@keyframes quiver { 50% { transform: translateY(3px); } }
+@keyframes don    { from { opacity: 0; transform: translateY(-120px); } }
+@keyframes glint  { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+@keyframes fall   { 0% { opacity: 0; transform: translateY(-8px); } 15%, 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(130px); } }
+@keyframes slide  { 0% { opacity: 0; transform: translateY(-16px); } 25%, 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(70px); } }
+@keyframes drift  { from { transform: translateY(-26px); } to { transform: translateY(34px); } }
+@keyframes snore  { 0% { opacity: 0; transform: translate(-40px, 50px); } 35%, 60% { opacity: 1; } 100% { opacity: 0; transform: translate(35px, -30px); } }
+@keyframes plant  { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+/* The poses, and the glasses that say "watching", stay. They just stop moving. */
+@media (prefers-reduced-motion: reduce) {
+  .sway, .dance, .nod, .woozy, .shiver, .tail, .flap, .blink, .beat, .spin, .flick, .talk, .blep, .quiver,
+  .glasses, .glint, .tear, .tearLate, .sweat, .dots circle, .confetti, .snore path, .plant { animation: none; }
+  .moves, .follows { transition: none; }
+}

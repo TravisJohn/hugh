@@ -1,5 +1,6 @@
 "use client";
 
+import Wordmark from "@/components/brand/Wordmark";
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -47,7 +48,7 @@ function LoginForm() {
         {/* Brand */}
         <div className="mb-8 text-center">
           <Link href="/">
-            <span className="font-serif text-2xl font-semibold text-white">Hugh</span>
+            <Wordmark className="text-2xl" />
           </Link>
         </div>
 

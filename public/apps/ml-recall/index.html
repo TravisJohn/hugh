@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eeedfa">
+  <meta name="description" content="Flashcards for the AWS MLA-C02 exam.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/app-180.png">
+  <link rel="icon" type="image/png" href="icons/app-192.png">
+  <title>ML Recall · AWS MLA-C02 Flashcards</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="bank.js" defer></script>
+  <script src="app.js" defer></script>
+  <!-- production service worker -->
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="brand" type="button" data-action="practice" aria-label="ML Recall practice">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+        <span class="brand-name">ML Recall<span id="brand-subtitle">AWS flashcards</span></span>
+      </button>
+      <nav aria-label="Main navigation">
+        <button class="nav-button" type="button" data-action="practice" aria-current="page">Practice</button>
+        <button class="nav-button" type="button" data-action="progress">Progress</button>
+      </nav>
+      <div class="exam-tag">
+        <label class="deck-picker">
+          <span class="visually-hidden">Deck</span>
+          <select id="deck-picker" aria-label="Deck">
+            <option value="aws-mla-c02" selected>MLA-C02</option>
+          </select>
+        </label>
+        <span id="exam-note">Beta</span>
+      </div>
+    </div>
+  </header>
+  <main id="app" class="app"></main>
+  <footer class="site-footer">
+    <a id="guide-link" href="https://docs.aws.amazon.com/aws-certification/latest/machine-learning-engineer-associate-02/" target="_blank" rel="noopener noreferrer">AWS exam guide <span aria-hidden="true">↗</span></a>
+  </footer>
+  <noscript>Enable JavaScript to use ML Recall.</noscript>
+</body>
+</html>

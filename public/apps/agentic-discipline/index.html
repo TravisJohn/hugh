@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/icon1.svg" type="image/svg+xml">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#061510">
+<meta name="description" content="Beginner-friendly lessons in agent engineering, told through scenarios, architecture diagrams, solutions and take-aways.">
+<title>Agentic Discipline · System Design</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #06100c;
+    --text: #f2f7f2;
+    --muted: #a2b5a9;
+    --border: #244133;
+    --accent: #baf967;
+    --mint: #60dba2;
+    --amber: #ffc172;
+    font-family: "Segoe UI", Inter, Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    font-synthesis: none;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-width: 320px; }
+  button, input { font: inherit; }
+  button { color: inherit; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .45; }
+  h1, h2, h3, p, ol, ul { margin: 0; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skip { position: fixed; top: -5rem; left: 1rem; z-index: 20; padding: .8rem; background: var(--accent); color: #10210e; }
+  .skip:focus { top: .5rem; }
+  .masthead { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 2rem; border-bottom: 1px solid var(--border); background: #07120e; }
+  .brand { display: flex; align-items: center; gap: .85rem; font-size: 1.28rem; font-weight: 650; letter-spacing: -.045em; }
+  .brand-mark { width: 25px; height: 26px; display: flex; gap: 4px; align-items: end; }
+  .brand-mark i { display: block; width: 5px; background: var(--accent); transform: skewY(-25deg); }
+  .brand-mark i:nth-child(1) { height: 14px; }
+  .brand-mark i:nth-child(2) { height: 21px; }
+  .brand-mark i:nth-child(3) { height: 26px; }
+  .masthead small { color: var(--muted); font-size: .875rem; }
+  .app { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: calc(100vh - 76px); }
+  .sidebar { border-right: 1px solid var(--border); padding: 2rem .9rem; background: #08150f; }
+  .nav-label { margin: 0 .75rem 1rem; color: var(--muted); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
+  .sidebar ul { list-style: none; padding: 0; display: grid; gap: .4rem; }
+  .skill { width: 100%; border: 1px solid transparent; border-radius: .6rem; background: none; padding: .85rem .75rem; text-align: left; font-size: .95rem; line-height: 1.35; color: var(--muted); }
+  .skill:hover { background: #11251a; color: var(--text); }
+  .skill[aria-current="page"] { border-color: #416536; background: #192d19; color: var(--accent); }
+  .skill small { display: block; color: var(--mint); font-size: .78rem; margin-top: .3rem; }
+  .page { width: 100%; min-width: 0; max-width: 1440px; margin: 0 auto; padding: clamp(1.2rem, 3vw, 3rem); }
+  .eyebrow { color: var(--mint); font-size: .8rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+  .story-shell { max-width: 1040px; margin: 0 auto; }
+  .story-header { margin-bottom: 1.2rem; }
+  .story-header h1 { margin-top: .55rem; font-size: clamp(1.9rem, 3.1vw, 2.9rem); font-weight: 450; letter-spacing: -.05em; line-height: 1.12; }
+  .story-header .context { color: var(--muted); font-size: .86rem; margin-bottom: .7rem; }
+  .story-tabs { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; background: var(--bg); }
+  .story-tab { min-height: 58px; display: flex; align-items: center; gap: .65rem; text-align: left; padding: .8rem; border: 1px solid var(--border); border-radius: .7rem .7rem 0 0; background: #0b1c13; color: var(--muted); font-size: .91rem; }
+  .story-tab span { color: var(--mint); font: .8rem Consolas, monospace; }
+  .story-tab[aria-current="step"] { background: #19351e; color: var(--text); border-color: #74a258; border-bottom-color: #19351e; }
+  .story-tab[data-read="true"] span { color: var(--accent); }
+  .story-card { scroll-margin-top: 70px; padding: clamp(1.1rem, 2.1vw, 1.9rem); border: 1px solid #3c5d41; border-radius: 0 0 .7rem .7rem; background: linear-gradient(140deg, #10271a, #0a1911 72%); }
+  .story-card h2 { font-size: clamp(1.5rem, 2.3vw, 2.1rem); font-weight: 500; line-height: 1.16; letter-spacing: -.035em; }
+  .story-card h2:focus { outline: none; }
+  .story-lead { margin: .75rem 0 1.2rem; color: #bfd2c3; font-size: 1rem; line-height: 1.6; max-width: 800px; }
+  .story-scene { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.25rem; align-items: start; }
+  .dialogue { display: grid; gap: .75rem; list-style: none; padding: 0; }
+  .dialogue li { display: grid; grid-template-columns: 2.1rem 1fr; gap: .7rem; align-items: start; }
+  .speaker { width: 2rem; height: 2rem; border: 1px solid #4a7253; border-radius: 50%; display: grid; place-items: center; color: var(--mint); font-size: .9rem; }
+  .speech { border: 1px solid #36533c; background: #0c1c13; border-radius: .5rem; padding: .7rem .85rem; }
+  .speech strong { display: block; color: var(--mint); font-size: .82rem; font-weight: 500; margin-bottom: .35rem; }
+  .speech p { font-size: 1rem; line-height: 1.5; }
+  .speech .delay { color: var(--amber); font-weight: 400; font-size: .82rem; display: block; margin-top: .4rem; }
+  .your-role { border-left: 2px solid var(--mint); padding: .1rem 0 .1rem 1rem; }
+  .your-role h3 { font-size: 1rem; font-weight: 550; margin-bottom: .55rem; }
+  .your-role p { color: var(--muted); line-height: 1.6; font-size: 1rem; }
+  .your-role p + p { margin-top: .8rem; }
+  .architecture { border: 1px solid #355b3f; border-radius: .5rem; overflow: hidden; }
+  .architecture-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem; border-bottom: 1px solid #2a543a; padding: .65rem .8rem; }
+  .architecture-head p { color: var(--muted); font-size: .85rem; }
+  .cloud-tabs { display: flex; padding: 3px; gap: 3px; border: 1px solid #32533e; border-radius: .4rem; background: #081a10; }
+  .cloud-tabs button { min-height: 32px; background: none; border: 0; padding: .4rem .65rem; border-radius: .2rem; font-size: .84rem; color: var(--muted); }
+  .cloud-tabs button[aria-pressed="true"] { background: var(--accent); color: #14200c; font-weight: 650; }
+  .drawing { overflow-x: auto; background: linear-gradient(#3767471a 1px, transparent 1px), linear-gradient(90deg, #3767471a 1px, transparent 1px), radial-gradient(ellipse at 50% 20%, #0d643439, transparent 80%); background-size: 24px 24px, 24px 24px, 100% 100%; }
+  .flow { position: relative; min-width: 680px; height: 240px; }
+  .flow[data-layout="system-fixed"] { height: 384px; }
+  .flow[data-layout="reliability"] { height: 220px; }
+  .connections { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .resource { position: absolute; height: 112px; border: 1px solid #507b5a; border-radius: .4rem; padding: .6rem .45rem; background: #0f2d1b; display: flex; flex-direction: column; justify-content: center; gap: .35rem; text-align: center; }
+  .resource strong { font-size: .92rem; font-weight: 550; line-height: 1.25; }
+  .resource small { color: var(--muted); font-size: .78rem; line-height: 1.3; }
+  .resource .fact { color: #d2e2d4; font-size: .78rem; }
+  .resource[data-new="true"] { border: 2px solid var(--accent); background: #214325; box-shadow: 0 0 20px #baf96716; }
+  .annotation { position: absolute; bottom: calc(100% + .5rem); left: -.2rem; right: -.2rem; color: var(--amber); font-size: .78rem; line-height: 1.3; }
+  .resource[data-new="true"] .annotation { color: var(--accent); font-weight: 600; }
+  .narration { padding: .8rem 1rem; border-top: 1px solid #2d5137; font-size: 1rem; line-height: 1.55; color: #d2e0d5; background: #10291a; }
+  .result { margin-top: 1rem; display: grid; grid-template-columns: 125px 1fr; align-items: start; gap: .85rem; }
+  .result .result-label { color: var(--amber); font-size: .9rem; padding-top: .75rem; line-height: 1.4; }
+  .result[data-fixed="true"] .result-label { color: var(--accent); }
+  .result[data-fixed="true"] .speech { border-color: #6e9d54; }
+  .story-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: #07140e; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 .5rem .5rem; padding: .85rem 1rem; }
+  .story-foot small { color: var(--muted); font-size: .85rem; }
+  .primary, .secondary { border-radius: .45rem; min-height: 44px; padding: .7rem 1.1rem; font-size: .94rem; font-weight: 650; }
+  .primary { background: var(--accent); color: #10200c; border: 1px solid var(--accent); }
+  .primary:hover { background: #ccff8e; }
+  .secondary { background: none; border: 1px solid #46634f; }
+  .secondary:hover { background: #173121; }
+  .lesson-summary { margin: 1.2rem 0; padding: 1rem 1.15rem; border-left: 3px solid var(--accent); background: #152d1b; font-size: 1.1rem; line-height: 1.6; color: #dfebde; }
+  .comparison { width: 100%; border-collapse: collapse; font-size: .95rem; margin-bottom: 1.3rem; }
+  .comparison th, .comparison td { text-align: left; padding: .7rem .5rem; border-bottom: 1px solid var(--border); line-height: 1.4; vertical-align: top; }
+  .comparison th { color: var(--muted); font-weight: 500; }
+  .comparison tr:last-child td:first-child { color: var(--accent); }
+  .reflection { padding: .8rem 0 0; border: 0; margin: 0; }
+  .reflection legend { font-size: 1rem; font-weight: 550; margin-bottom: .5rem; }
+  .reflection label { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem 1rem .5rem 0; color: var(--muted); font-size: .95rem; cursor: pointer; }
+  .reflection input { accent-color: var(--accent); width: 1rem; height: 1rem; }
+  .feedback { color: var(--mint); font-size: .95rem; line-height: 1.5; margin-top: .5rem; }
+  .finished { color: var(--accent); font-size: .95rem; margin-top: .9rem; }
+  .evidence { margin-top: 1.2rem; padding: 1rem; border: 1px solid #355b3f; border-radius: .5rem; background: #081c12; }
+  .evidence h3 { font-size: 1rem; color: var(--mint); margin-bottom: .6rem; }
+  .evidence p { font-size: .94rem; line-height: 1.65; color: #d2e0d5; }
+  .evidence .evidence-note { margin-top: .6rem; color: var(--muted); font-size: .86rem; }
+  .evidence mark { background: #baf967; color: #10200c; padding: .1rem .15rem; }
+  .evidence-table { overflow-x: auto; }
+  .evidence .comparison { margin: 0; }
+  .intent-choices { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0; }
+  .intent-choices button[aria-pressed="true"] { background: var(--accent); color: #10200c; border-color: var(--accent); }
+  @media (min-width: 1500px) { .app { grid-template-columns: 250px minmax(0, 1fr); } .sidebar { padding: 2.4rem 1.2rem; } }
+  @media (max-width: 1120px) { .app { grid-template-columns: 190px minmax(0, 1fr); } .page { padding: 1.5rem; } }
+  @media (max-width: 740px) {
+    .masthead { height: 65px; padding: 0 1.1rem; } .masthead small { display: none; }
+    .app { display: block; } .sidebar { padding: .6rem; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .nav-label { display: none; } .sidebar ul { display: flex; width: max-content; gap: .3rem; }
+    .skill { white-space: nowrap; padding: .6rem .75rem; min-height: 44px; font-size: .85rem; } .skill small { display: none; }
+    .page { padding: 1.2rem; } .story-scene { grid-template-columns: 1fr; }
+    .story-tabs { gap: .2rem; }
+    .story-tab { padding: .65rem .45rem; gap: .3rem; font-size: .8rem; flex-direction: column; align-items: start; min-height: 72px; }
+    .story-card { scroll-margin-top: 84px; }
+    .story-foot { padding: .65rem; gap: .5rem; flex-wrap: wrap; }
+    .story-foot small { order: 3; width: 100%; text-align: center; }
+    .story-foot button { font-size: .85rem; padding: .65rem .8rem; }
+    .result { grid-template-columns: 1fr; gap: .35rem; } .result .result-label { padding-top: 0; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the lesson</a>
+<header class="masthead">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Agentic Discipline</div>
+  <small>Agent engineering practice</small>
+</header>
+<div class="app">
+  <nav class="sidebar" aria-label="Engineering disciplines">
+    <p class="nav-label">Your practice</p>
+    <ul>
+      <li><button class="skill" data-skill="system" aria-current="page">System Design<small data-complete-label="system" hidden>Lesson complete</small></button></li>
+      <li><button class="skill" data-skill="contracts">Tool and Contract Design<small data-complete-label="contracts" hidden>Lesson complete</small></button></li>
+      <li><button class="skill" data-skill="retrieval">Retrieval Engineering<small data-complete-label="retrieval" hidden>Lesson complete</small></button></li>
+      <li><button class="skill" data-skill="reliability">Reliability Engineering<small data-complete-label="reliability" hidden>Lesson complete</small></button></li>
+      <li><button class="skill" data-skill="safety">Security and Safety<small data-complete-label="safety" hidden>Lesson complete</small></button></li>
+      <li><button class="skill" data-skill="evaluation">Evaluation and Observability<small data-complete-label="evaluation" hidden>Lesson complete</small></button></li>
+      <li><button class="skill" data-skill="product">Product Thinking<small data-complete-label="product" hidden>Lesson complete</small></button></li>
+    </ul>
+  </nav>
+  <main id="main" class="page">
+    <section id="lesson" class="story-shell" aria-labelledby="lesson-title">
+      <header class="story-header">
+        <p class="context" id="lesson-context">System Design · Guided lesson</p>
+        <p class="eyebrow" id="lesson-topic">Connected information</p>
+        <h1 id="lesson-title">Give the assistant the information it needs</h1>
+      </header>
+      <nav class="story-tabs" aria-label="Four steps in this lesson">
+        <button class="story-tab" data-step="0" aria-current="step"><span>01</span>Scenario</button>
+        <button class="story-tab" data-step="1"><span>02</span>Subpar system</button>
+        <button class="story-tab" data-step="2" aria-label="03 Recommended solution"><span>03</span>Solution</button>
+        <button class="story-tab" data-step="3"><span>04</span>Take-away</button>
+      </nav>
+
+      <article class="story-card" data-panel="0" aria-labelledby="scenario-title">
+        <h2 id="scenario-title" tabindex="-1"></h2>
+        <p class="story-lead" id="scenario-lead"></p>
+        <div class="story-scene">
+          <ol class="dialogue" id="dialogue" aria-label="Role-play between Alex and the rewards assistant"></ol>
+          <section class="your-role"><h3>Your role · The engineer</h3><p id="role-problem"></p><p id="role-task"></p></section>
+        </div>
+      </article>
+
+      <article class="story-card" data-panel="1" aria-labelledby="subpar-title" hidden>
+        <h2 id="subpar-title" tabindex="-1"></h2>
+        <p class="story-lead" id="subpar-lead"></p>
+        <div class="architecture">
+          <div class="architecture-head"><p>Follow the request from left to right.</p><div class="cloud-tabs" role="group" aria-label="Cloud resource examples for the subpar system"><button data-cloud="aws" aria-pressed="true">AWS</button><button data-cloud="gcp" aria-pressed="false">GCP</button><button data-cloud="azure" aria-pressed="false">Azure</button></div></div>
+          <div class="drawing"><div class="flow" id="subpar-flow" role="group" aria-label="Subpar architecture"></div></div>
+          <p class="narration" id="subpar-narration"></p>
+        </div>
+        <div class="result"><p class="result-label" id="subpar-result-label"></p><div class="speech"><strong>Rewards assistant · What Alex hears</strong><p id="subpar-reply"></p></div></div>
+        <section class="evidence" id="subpar-evidence" hidden></section>
+      </article>
+
+      <article class="story-card" data-panel="2" aria-labelledby="solution-title" hidden>
+        <h2 id="solution-title" tabindex="-1"></h2>
+        <p class="story-lead" id="solution-lead"></p>
+        <div class="architecture">
+          <div class="architecture-head"><p id="solution-diagram-hint">The highlighted connection is the fix.</p><div class="cloud-tabs" role="group" aria-label="Cloud resource examples for the recommended solution"><button data-cloud="aws" aria-pressed="true">AWS</button><button data-cloud="gcp" aria-pressed="false">GCP</button><button data-cloud="azure" aria-pressed="false">Azure</button></div></div>
+          <div class="drawing"><div class="flow" id="solution-flow" role="group" aria-label="Recommended architecture"></div></div>
+          <p class="narration" id="solution-narration"></p>
+        </div>
+        <div class="result" data-fixed="true"><p class="result-label" id="solution-result-label"></p><div class="speech"><strong>Rewards assistant · What Alex hears</strong><p id="solution-reply"></p></div></div>
+        <section class="evidence" id="solution-evidence" hidden></section>
+      </article>
+
+      <article class="story-card" data-panel="3" aria-labelledby="takeaway-title" hidden>
+        <h2 id="takeaway-title" tabindex="-1"></h2>
+        <p class="lesson-summary" id="takeaway-summary"></p>
+        <table class="comparison"><caption class="sr-only" id="comparison-caption"></caption><thead><tr id="comparison-head"></tr></thead><tbody id="comparison-body"></tbody></table>
+        <fieldset class="reflection"><legend id="reflection-question"></legend><div id="reflection-options"></div></fieldset>
+        <p class="feedback" id="reflection-feedback" role="status"></p>
+        <p class="finished" id="finished-message" hidden>Four-step walkthrough complete. You can revisit any panel above.</p>
+      </article>
+
+      <footer class="story-foot"><button class="secondary" id="back" disabled>Back</button><small id="step-position">Step 1 of 4</small><button class="primary" id="next">Next · Subpar system</button></footer>
+    </section>
+  </main>
+</div>
+<p class="sr-only" id="announcement" role="status" aria-live="polite"></p>
+
+<script id="lesson-content">
+"use strict";
+const CLOUDS = {
+  aws: { ingress: "Amazon API Gateway", workflow: "AWS Step Functions", tool: "AWS Lambda", store: "Amazon DynamoDB" },
+  gcp: { ingress: "API Gateway", workflow: "Workflows", tool: "Cloud Run", store: "Firestore" },
+  azure: { ingress: "Azure API Management", workflow: "Durable Functions", tool: "Azure Functions", store: "Azure Cosmos DB" }
+};
+const REWARDS_EXAMPLE = {
+  policy: "Points usually appear within two days of purchase.",
+  receipt: { id: "R-1042", points: 240, status: "pending", purchased: "yesterday" }
+};
+function systemAnswer(hasReceiptLookup) {
+  if (!hasReceiptLookup) return REWARDS_EXAMPLE.policy;
+  const receipt = REWARDS_EXAMPLE.receipt;
+  return "I checked receipt " + receipt.id + ". Your " + receipt.points + " points are " + receipt.status
+    + ". Your purchase was " + receipt.purchased + ", so it is still within the two-day window.";
+}
+const LESSONS = {
+  system: {
+    name: "System Design", topic: "Connected information", title: "Give the assistant the information it needs",
+    scenarioTitle: "Alex needs an answer about one purchase.",
+    scenarioLead: "In this fictional rewards program, points usually appear within two days. Alex bought groceries yesterday and asks the assistant about their missing points.",
+    dialogue: [
+      { speaker: "Alex · Customer", initial: "A", text: "Why are my points missing? My receipt is R-1042." },
+      { speaker: "Rewards assistant", initial: "R", text: REWARDS_EXAMPLE.policy },
+      { speaker: "Alex · Customer", initial: "A", text: "But did you check my actual purchase?" }
+    ],
+    problem: "The assistant knows the general rewards rules. It has no connection to Alex’s receipt, so it cannot tell Alex what happened to this purchase.",
+    task: "Your task is to connect the information the assistant needs. First, let’s look at the current design.",
+    subpar: {
+      title: "The assistant can only read the general rules.",
+      lead: "Alex’s question reaches the assistant. The assistant reads the rewards rules and returns a general answer. There is no route to look up the receipt.",
+      narration: "The rule explains how points normally work. It contains no record of Alex’s purchase or whether those points are pending.",
+      label: "A general answer", reply: systemAnswer(false)
+    },
+    solution: {
+      title: "Connect a receipt helper to the assistant.",
+      lead: "Add a helper that accepts the receipt ID, finds the matching record, and returns its status. The assistant can now combine the general rule with Alex’s purchase information.",
+      hint: "The highlighted branch adds the receipt lookup.",
+      narration: "The helper uses R-1042 to find the receipt. It returns 240 pending points from yesterday’s purchase. The assistant uses that record and the two-day rule to answer Alex.",
+      label: "Using both sources", reply: systemAnswer(true)
+    },
+    takeaway: {
+      title: "Plan how the needed information reaches the assistant.",
+      summary: "System design gives each component a clear job and connects the flow of information. Here, the rules store explains the program, the receipt helper finds the purchase, and the assistant brings those facts together.",
+      columns: ["Design", "Information available", "What the assistant can explain"],
+      rows: [
+        ["Subpar system", "General rewards rules", "How points usually work."],
+        ["With the receipt helper", "Rules and Alex’s receipt record", "The actual receipt status and how the rule applies."]
+      ],
+      question: "Quick reflection · Which connection made the answer specific to Alex?",
+      options: ["The helper that reads Alex’s receipt", "More detailed instructions for the assistant"],
+      feedback: [
+        "Yes. The receipt lookup brought Alex’s actual purchase record into the workflow. The rules still came from the rules store.",
+        "The missing piece was Alex’s purchase record. Connecting the receipt helper gave the assistant the facts needed for a specific answer."
+      ]
+    }
+  },
+  reliability: {
+    name: "Reliability Engineering", topic: "Timeouts", title: "When the points helper is slow",
+    scenarioTitle: "Alex is waiting for an answer.",
+    scenarioLead: "Alex bought groceries and expected rewards points. They open the rewards app to ask the assistant for help.",
+    dialogue: [
+      { speaker: "Alex · Customer", initial: "A", text: "Why are my points missing? My receipt is R-1042." },
+      { speaker: "Rewards assistant", initial: "R", text: "I’ll check the points status for that receipt." },
+      { speaker: "Alex · Customer", initial: "A", text: "Are you still there?", note: "Alex has been waiting for 30 seconds." }
+    ],
+    problem: "The assistant needs a helper to look up the points. That helper is slow, so Alex is left waiting.",
+    task: "Your task is to give Alex a useful response sooner. First, let’s look at how the current system handles the request.",
+    subpar: {
+      title: "The current system keeps waiting.",
+      lead: "The assistant sends Alex’s receipt to a helper. The helper asks the points service for an answer. There is no time limit on how long the assistant waits.",
+      narration: "The points service takes 30 seconds. The assistant waits for all 30 seconds, then passes the answer to Alex.",
+      label: "After 30 seconds", reply: "Your 240 points are pending."
+    },
+    solution: {
+      title: "Give the helper a 3-second waiting limit.",
+      lead: "Add a timeout. This is a rule that says, “Wait up to 3 seconds for this helper, then send a useful fallback if the answer has not arrived.”",
+      hint: "The highlighted box contains the new rule.",
+      narration: "At 3 seconds, the answer still has not arrived. The assistant stops waiting and explains the service problem to Alex. This honest reply is called a fallback.",
+      label: "After 3 seconds", reply: "I couldn’t check your points right now. Please try again later."
+    },
+    takeaway: {
+      title: "Set a waiting limit and explain the outcome.",
+      summary: "A timeout limits how long the assistant waits for a helper. A fallback gives the customer a clear response when the requested information is still unavailable.",
+      columns: ["System", "Alex waits", "Assistant’s response"],
+      rows: [
+        ["Subpar system", "30 seconds", "Reports the points status when it finally arrives."],
+        ["With the timeout", "3 seconds", "Explains that the points could not be checked."]
+      ],
+      question: "Quick reflection · What did the timeout change?",
+      options: ["How long Alex waits", "How fast the points service works"],
+      feedback: [
+        "Yes. Alex received a reply after 3 seconds. The points service still took 30 seconds to answer.",
+        "The points service still took 30 seconds. The timeout let the assistant stop waiting and reply to Alex after 3 seconds."
+      ]
+    }
+  }
+};
+Object.assign(LESSONS, {"contracts": {"name": "Tool and Contract Design", "topic": "Clear helper contracts", "title": "Help the helper understand the request", "scenarioTitle": "Alex only has part of a receipt ID.", "scenarioLead": "A tool is a helper the assistant can call. This receipt helper needs an ID such as R-1042 to identify one purchase.", "dialogue": [{"speaker": "Alex · Customer", "initial": "A", "text": "Can you check receipt 104? I can't see my points."}, {"speaker": "Rewards assistant", "initial": "R", "text": "I'll look up 104."}, {"speaker": "Receipt helper", "initial": "H", "text": "That does not identify a receipt."}], "problem": "The assistant sent an incomplete ID. The helper's instructions did not say what a valid ID looks like, so the assistant guessed.", "task": "Your task is to make the helper's contract clear. A contract describes the information a helper accepts and the information it returns.", "subpar": {"title": "An unclear contract lets incomplete input through.", "lead": "The assistant sends 104 to the receipt helper. With no required format or validation, the request reaches the lookup even though it cannot identify a purchase.", "narration": "The lookup finds no matching record. The assistant treats this as a missing purchase, even though the problem was the incomplete input.", "label": "Misleading result", "reply": "I couldn't find that purchase.", "evidence": {"heading": "The unclear contract", "text": "Input: receipt — any text. Output: result — any text. There is no rule for what a complete receipt ID must contain."}}, "solution": {"title": "Check the input before calling the lookup.", "lead": "Require a receipt ID starting with R- followed by exactly four digits. Validation means checking that the input meets this rule. If it fails, ask Alex for the complete ID.", "hint": "The highlighted check prevents an incomplete lookup.", "narration": "104 fails the format check, so the receipt lookup is not called. The assistant asks for the full ID. Once Alex supplies R-1042, the helper can return a structured result.", "label": "A useful next step", "reply": "Could you share the full receipt ID? It starts with R- followed by four digits, for example R-1042.", "evidence": {"heading": "A clear input and output contract", "text": "Required input: receipt_id, text matching ^R-[0-9]{4}$. Example valid input: R-1042. Example successful output: receipt_id R-1042, points 240 (number), status pending. Unknown valid IDs return found false."}}, "takeaway": {"title": "Give every helper a clear contract.", "summary": "Define required inputs, check their format, and describe the possible outputs. When information is incomplete, the assistant can ask for it before calling the helper.", "columns": ["Design", "Input sent", "Outcome"], "rows": [["Subpar system", "104", "Lookup fails without explaining the input problem."], ["With validation", "104 is rejected before lookup", "Alex is asked for a complete receipt ID."]], "question": "Quick reflection · What should happen to an incomplete ID?", "options": ["Ask for the full ID before lookup", "Guess the missing characters"], "feedback": ["Yes. Validation catches the incomplete ID, and a clear question lets Alex supply the missing information.", "Guessing could identify the wrong purchase. Check the format and ask Alex for the complete ID."]}}, "retrieval": {"name": "Retrieval Engineering", "topic": "Relevant supporting evidence", "title": "Find the rule that answers the question", "scenarioTitle": "Alex asks about points on a gift card.", "scenarioLead": "In this fictional rewards program, eligible grocery purchases earn points. Gift-card purchases are excluded. The assistant needs the applicable rule to answer accurately.", "dialogue": [{"speaker": "Alex · Customer", "initial": "A", "text": "Will I earn points if I buy a gift card?"}, {"speaker": "Rewards assistant", "initial": "R", "text": "Purchases earn points, so yes."}, {"speaker": "Alex · Customer", "initial": "A", "text": "Does that rule include gift cards?"}], "problem": "The assistant received a general passage about earning points. The retrieved passage left out the gift-card exclusion.", "task": "Your task is to retrieve the relevant part of the policy. Retrieval means finding information and bringing it into the assistant's context.", "subpar": {"title": "A general passage misses the exception.", "lead": "The search returns the rewards overview. The assistant sees a broad statement about eligible purchases, but the gift-card rule is absent.", "narration": "The document contains the exclusion elsewhere. Because it is missing from the selected passage, the assistant gives Alex an answer that the evidence does not support.", "label": "An unsupported answer", "reply": "Yes, you will earn points on that gift card.", "evidence": {"heading": "Passage given to the assistant", "text": "Eligible purchases earn one point per dollar. Points usually appear within two days.", "note": "This passage does not say whether a gift-card purchase is eligible."}}, "solution": {"title": "Retrieve the passage that includes the exclusion.", "lead": "Use the gift-card question to select the relevant policy section, keeping the exclusion with its surrounding rule. The assistant can now answer from applicable evidence.", "hint": "The highlighted passage includes the missing exception.", "narration": "The assistant receives the earning rule and the gift-card exclusion together. Its answer can point Alex to the exact supporting sentence.", "label": "An evidence-based answer", "reply": "Gift-card purchases do not earn points in this program. The Earning points policy lists them as an exclusion.", "evidence": {"heading": "Earning points · Section 2", "text": "Eligible purchases earn one point per dollar. Gift-card purchases do not earn points. Points usually appear within two days.", "highlight": "Gift-card purchases do not earn points.", "note": "The highlighted sentence directly answers Alex's question."}}, "takeaway": {"title": "Bring the applicable evidence into the answer.", "summary": "Connecting a policy store is only the start. Retrieval must select the part that answers this question, including any condition or exception that changes the result.", "columns": ["Selected context", "What it contains", "Answer"], "rows": [["Rewards overview", "General earning information", "Gift-card eligibility is unsupported."], ["Relevant policy section", "Earning rule and gift-card exclusion", "Gift-card purchases do not earn points."]], "question": "Quick reflection · What fixed the answer?", "options": ["Retrieving the rule with the gift-card exclusion", "Asking the assistant to sound more confident"], "feedback": ["Yes. The applicable exclusion reached the assistant, so it could answer using evidence.", "Confidence cannot supply a missing rule. The relevant policy passage provides the evidence needed to answer."]}}, "safety": {"name": "Security and Safety", "topic": "Permission boundaries", "title": "Separate checking points from changing them", "scenarioTitle": "Alex asks for a check, and the assistant makes a change.", "scenarioLead": "Alex wants to understand missing points. In this fictional program, support staff must approve any proposed adjustment before it is applied.", "dialogue": [{"speaker": "Alex · Customer", "initial": "A", "text": "Could you check why my 240 points are missing?"}, {"speaker": "Rewards assistant", "initial": "R", "text": "I've added 240 points to your account."}, {"speaker": "Alex · Customer", "initial": "A", "text": "I only asked you to check. Was that approved?"}], "problem": "The assistant can both read and change the account. A check became an adjustment without the approval required by the program.", "task": "Your task is to enforce the permission boundary. Reading the points is allowed. Applying a proposed adjustment requires a human decision.", "subpar": {"title": "The assistant can apply an adjustment directly.", "lead": "After checking the account, the assistant can call an adjustment helper. The account accepts the change without checking for staff approval.", "narration": "The assistant's access is broader than the task needs. Even a well-meaning decision can create an unapproved account change.", "label": "An unapproved action", "reply": "I've added 240 points to your account."}, "solution": {"title": "Require approval at the point of change.", "lead": "Allow the lookup to continue. At the adjustment helper, enforce a rule that requires approval from support staff. Without that approval, the proposed change is held.", "hint": "The highlighted approval gate blocks unapproved changes.", "narration": "The assistant may prepare a proposal, but it cannot approve its own proposal. Support staff review it. Only an approved proposal can reach the account update.", "label": "A clear boundary", "reply": "I've checked your points and sent a proposed adjustment to support for review. Your balance has not been changed.", "evidence": {"heading": "Who can do what?", "text": "Assistant: read points and propose an adjustment. Support reviewer: approve or reject the proposal. Adjustment helper: apply a change only when approval has been verified.", "note": "These are enforced permissions in the fictional design, rather than instructions the assistant can override."}}, "takeaway": {"title": "Enforce what the assistant is allowed to do.", "summary": "A request to check information does not authorize every possible action. Put permission checks at the helper that makes the change, and require an independent approval when the action calls for it.", "columns": ["Action", "Subpar system", "With the boundary"], "rows": [["Read points", "Allowed", "Allowed"], ["Apply adjustment", "Assistant can apply it directly", "Held until support approval is verified."]], "question": "Quick reflection · Where should approval be enforced?", "options": ["At the helper that applies the adjustment", "Only in a reminder written to the assistant"], "feedback": ["Yes. The adjustment helper must reject a change without verified approval, even if the assistant asks for it.", "A reminder can be ignored or misunderstood. The helper that applies the change must enforce the approval requirement."]}}, "evaluation": {"name": "Evaluation and Observability", "topic": "Test outcomes and follow the steps", "title": "Check more than the happy path", "scenarioTitle": "One successful answer looks promising.", "scenarioLead": "A developer tries a known receipt and gets the expected answer. Alex then asks about a receipt the system does not have.", "dialogue": [{"speaker": "Developer", "initial": "D", "text": "R-1042 returned 240 pending points. It works!"}, {"speaker": "Alex · Customer", "initial": "A", "text": "What about my receipt R-9999?"}, {"speaker": "Rewards assistant", "initial": "R", "text": "Your points are pending.", "note": "R-9999 has no matching record in this example."}], "problem": "A single successful example did not test the missing-receipt case. There is also no record of the lookup result to help explain the wrong answer.", "task": "Your task is to check three different situations and keep a short record of the steps. Evaluation checks the outcome. Observability helps explain how it happened.", "subpar": {"title": "One passing example hides a failing case.", "lead": "The developer tests only R-1042. That receipt exists, so the reply looks correct. The system records no useful lookup details when another case fails.", "narration": "The known-receipt test passes, but that result says nothing about an unknown receipt or an unavailable service.", "label": "Wrong for R-9999", "reply": "Your points are pending.", "evidence": {"heading": "Only one case checked", "table": {"columns": ["Case", "Expected answer", "Result"], "rows": [["Known receipt R-1042", "240 points pending", "Pass"]]}, "note": "The unknown-receipt and unavailable-service cases have not been checked."}}, "solution": {"title": "Check three cases and inspect the failed steps.", "lead": "Add a small test set with a known receipt, an unknown receipt, and an unavailable service. For each run, record the request, helper result, and reply. This sequence is called a trace.", "hint": "The highlighted review connects test results to recorded steps.", "narration": "The unknown-receipt check fails. Its trace shows that the helper returned found false, but the assistant still claimed points were pending. The developer now knows which behavior needs correction.", "label": "Failure made visible", "reply": "Your points are pending.", "evidence": {"heading": "Three checks on the current system", "table": {"columns": ["Case", "Expected answer", "Observed result"], "rows": [["R-1042 exists", "240 points pending", "Pass"], ["R-9999 is unknown", "Receipt not found", "Fail · says pending"], ["Service unavailable", "Could not check right now", "Pass"]]}, "note": "Trace for the failed case: R-9999 requested → helper returned found false → assistant said pending. Measurement reveals the defect. It does not repair it automatically."}}, "takeaway": {"title": "Use checks to find problems and traces to explain them.", "summary": "A useful test set includes success and failure cases. Compare each answer with the expected outcome, then inspect the recorded steps when a check fails. After correcting the behavior, run the checks again.", "columns": ["Practice", "What it tells you", "Next action"], "rows": [["Evaluation", "The unknown-receipt answer is wrong.", "Flag the failing case."], ["Observability", "The helper said not found, but the reply said pending.", "Correct the handling and rerun the checks."]], "question": "Quick reflection · What does a trace help you do?", "options": ["Find which step led to the wrong answer", "Guarantee every future answer will be correct"], "feedback": ["Yes. The trace connects the input, helper result, and final reply so you can investigate the failure.", "A trace records what happened in a run. It helps investigate a failure, while more checks and corrections are still needed."]}}, "product": {"name": "Product Thinking", "topic": "Clarify the customer's intent", "title": "Ask one question before solving the wrong problem", "scenarioTitle": "Alex's message could mean two different things.", "scenarioLead": "Alex says their points look wrong. They might mean points are missing from a purchase, or the total balance looks incorrect.", "dialogue": [{"speaker": "Alex · Customer", "initial": "A", "text": "My points look wrong."}, {"speaker": "Rewards assistant", "initial": "R", "text": "Purchase points usually appear within two days."}, {"speaker": "Alex · Customer", "initial": "A", "text": "I'm asking about my total balance, not a recent purchase."}], "problem": "The assistant chose an interpretation without asking. Its reply may be technically true, but it does not address what Alex needs.", "task": "Your task is to help Alex choose the right path with one simple question. A useful experience starts by understanding the intended task.", "subpar": {"title": "The assistant guesses the customer's intent.", "lead": "Alex's message is sent straight to the purchase-points path. The assistant explains the waiting period before knowing whether a purchase is involved.", "narration": "The system has two possible tasks, but it chooses one for Alex. Alex must correct the assistant and restart the conversation.", "label": "The wrong direction", "reply": "Purchase points usually appear within two days."}, "solution": {"title": "Ask a clear question, then follow the answer.", "lead": "Ask whether Alex means a missing purchase or an incorrect total balance. Their choice determines which helper should be used next.", "hint": "The highlighted question lets Alex choose the right path.", "narration": "Alex chooses the total balance. The assistant follows the balance path and explains the next action. It has not claimed to find a cause before checking.", "label": "A relevant next step", "reply": "Thanks — I'll check your total balance and recent points activity.", "evidence": {"heading": "Try the clarifying question", "text": "Are points missing from a purchase, or does your total balance look incorrect?", "interactive": "intent"}}, "takeaway": {"title": "Make the next step match the person's goal.", "summary": "When a message has more than one reasonable meaning, a short clarifying question can prevent the wrong action. Explain what will happen after the person chooses.", "columns": ["Experience", "How the path is chosen", "What Alex gets"], "rows": [["Subpar system", "Assistant guesses", "An explanation about a different problem."], ["With clarification", "Alex chooses their intent", "A relevant next step."]], "question": "Quick reflection · When is clarification useful?", "options": ["When the message could mean different tasks", "Before every action, even when the task is clear"], "feedback": ["Yes. This message could mean a purchase or the total balance. One targeted question helps choose the right task.", "Clarification should resolve real uncertainty. When the intended task is already clear, another question can add unnecessary effort."]}}});
+</script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const STORAGE_KEY = "agentic-discipline-reliability-v2";
+const STEPS = ["Scenario", "Subpar system", "Recommended solution", "Take-away"];
+const HEADINGS = ["scenario-title", "subpar-title", "solution-title", "takeaway-title"];
+let saved = { cloud: "aws", stories: {} };
+try {
+  const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  if (stored && typeof stored === "object" && !Array.isArray(stored)) saved = stored;
+} catch { /* The lessons also work with progress held in memory. */ }
+if (!Object.hasOwn(CLOUDS, saved.cloud)) saved.cloud = "aws";
+if (!saved.stories || typeof saved.stories !== "object" || Array.isArray(saved.stories)) saved.stories = {};
+let currentLesson = "system";
+let currentStep = 0;
+const ORDER = ["system", "contracts", "retrieval", "reliability", "safety", "evaluation", "product"];
+const visited = Object.fromEntries(ORDER.map(id => [id, new Set()]));
+let selectedIntent = "balance";
+function nextLesson() { return ORDER[(ORDER.indexOf(currentLesson) + 1) % ORDER.length]; }
+const answers = {};
+
+function isComplete(id) {
+  if (saved.stories[id]?.complete === true) return true;
+  if (id !== "reliability") return false;
+  const old = saved.progress?.timeout;
+  return saved.stories.timeout?.complete === true || Boolean(old?.baseline && old?.fixed && old?.alternate);
+}
+function persist() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); }
+  catch { $("finished-message").textContent = "Walkthrough complete. Progress is kept for this session."; }
+}
+function announce(text) { $("announcement").textContent = text; }
+function updateNavigation(skill) {
+  for (const button of document.querySelectorAll(".skill")) {
+    if (button.dataset.skill === skill) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  }
+  for (const label of document.querySelectorAll("[data-complete-label]")) {
+    label.hidden = !isComplete(label.dataset.completeLabel);
+  }
+}
+function appendTextElement(parent, tag, text, className = "") {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+function renderDialogue(lines) {
+  $("dialogue").replaceChildren();
+  for (const line of lines) {
+    const item = document.createElement("li");
+    const avatar = appendTextElement(item, "span", line.initial, "speaker");
+    avatar.setAttribute("aria-hidden", "true");
+    const speech = document.createElement("div");
+    speech.className = "speech";
+    appendTextElement(speech, "strong", line.speaker);
+    appendTextElement(speech, "p", "“" + line.text + "”");
+    if (line.note) appendTextElement(speech, "span", line.note, "delay");
+    item.append(speech); $("dialogue").append(item);
+  }
+}
+const EXTRA_DIAGRAMS = {
+  contracts(fixed) {
+    if (!fixed) return lineDiagram([
+      ["Alex's partial ID", "ingress", "104"], ["Rewards assistant", "workflow", "No format check"],
+      ["Receipt helper", "tool", "Accepts any text"], ["Receipt records", "store", "No match for 104"]
+    ]);
+    return { layout: "contracts-fixed", height: 384, nodes: [
+      {label:"Alex's partial ID",role:"ingress",fact:"104",x:18,y:132,w:138},
+      {label:"Input validation",role:"tool",fact:"Require R- and 4 digits",x:198,y:132,w:158,added:true,annotation:"Added · Contract check"},
+      {label:"Ask for complete ID",role:"workflow",fact:"104 fails the check",x:416,y:24,w:320},
+      {label:"Receipt helper",role:"tool",fact:"Only valid IDs proceed",x:416,y:254,w:142},
+      {label:"Receipt records",role:"store",x:604,y:254,w:132}
+    ], edges:[{from:0,to:1},{from:1,to:2,added:true},{from:1,to:3,added:true},{from:3,to:4}] };
+  },
+  retrieval(fixed) {
+    return lineDiagram([
+      ["Gift-card question","workflow","Will this earn points?"],
+      ["Policy search","tool",fixed?"Select applicable rule":"Return general overview"],
+      ["Selected passage","passage",fixed?"Gift-card exclusion included":"Gift-card exclusion absent"]
+    ],fixed?2:-1);
+  },
+  safety(fixed) {
+    const model=lineDiagram([
+      ["Rewards assistant","workflow","Checks missing points"], ["Points lookup","tool","Read account"],
+      ["Adjustment helper","tool",fixed?"Verify staff approval":"Apply without approval"], ["Account records","store",fixed?"Unapproved change held":"Balance changed"]
+    ],fixed?2:-1);
+    if(fixed){
+      model.height=380;
+      model.nodes.forEach(n=>n.y=226);
+      model.nodes[2].annotation="Added · Approval gate";
+      model.nodes.push({label:"Support staff",role:"human",fact:"Approve or reject proposal",x:386,y:24,w:166});
+      model.edges.push({from:4,to:2,vertical:true,added:true});
+    }
+    return model;
+  },
+  evaluation(fixed) {
+    return lineDiagram([
+      [fixed?"Three test cases":"One test case","fixture",fixed?"Known · unknown · unavailable":"Known receipt R-1042"],
+      ["Rewards assistant","workflow","Run each example"],
+      [fixed?"Outcome and steps":"Outcome only",fixed?"trace":"fixture",fixed?"Compare answers and inspect failure":"One pass looks reassuring"]
+    ],fixed?2:-1);
+  },
+  product(fixed) {
+    if(!fixed) return lineDiagram([
+      ["Alex's message","ingress","My points look wrong"],["Rewards assistant","workflow","Guesses purchase issue"],["Purchase helper","tool","Explains posting time"]
+    ]);
+    return {layout:"product-fixed",height:384,nodes:[
+      {label:"Alex's message",role:"ingress",fact:"My points look wrong",x:18,y:132,w:148},
+      {label:"Clarify intent",role:"workflow",fact:"Purchase or balance?",x:220,y:132,w:184,added:true,annotation:"Added · One question"},
+      {label:"Purchase helper",role:"tool",fact:"Missing purchase points",x:500,y:24,w:236},
+      {label:"Balance helper",role:"tool",fact:"Incorrect total balance",x:500,y:254,w:236}
+    ],edges:[{from:0,to:1},{from:1,to:2,added:selectedIntent==="purchase"},{from:1,to:3,added:selectedIntent==="balance"}]};
+  }
+};
+function lineDiagram(entries, highlighted=-1) {
+  const count=entries.length;
+  const w=count===4?166:202;
+  const gap=count===4?18:64;
+  return {layout:"linear",height:240,nodes:entries.map((n,i)=>({label:n[0],role:n[1],fact:n[2],x:18+i*(w+gap),y:72,w,added:i===highlighted})),edges:entries.slice(1).map((_,i)=>({from:i,to:i+1,added:i+1===highlighted}))};
+}
+function renderEvidence(prefix, data) {
+  const container=$(prefix+"-evidence");
+  container.replaceChildren();
+  container.hidden=!data;
+  if(!data) return;
+  appendTextElement(container,"h3",data.heading);
+  if(data.text) {
+    const p=document.createElement("p");
+    const at=data.highlight?data.text.indexOf(data.highlight):-1;
+    if(at<0) p.textContent=data.text;
+    else {
+      p.append(document.createTextNode(data.text.slice(0,at)));
+      appendTextElement(p,"mark",data.highlight);
+      p.append(document.createTextNode(data.text.slice(at+data.highlight.length)));
+    }
+    container.append(p);
+  }
+  if(data.table){
+    const wrapper=document.createElement("div");wrapper.className="evidence-table";
+    const table=document.createElement("table");table.className="comparison";
+    const caption=appendTextElement(table,"caption",data.heading,"sr-only");
+    const head=document.createElement("thead"),row=document.createElement("tr");
+    data.table.columns.forEach(t=>{const cell=appendTextElement(row,"th",t);cell.scope="col";});head.append(row);table.append(head);
+    const body=document.createElement("tbody");
+    data.table.rows.forEach(cells=>{const tr=document.createElement("tr");cells.forEach(t=>appendTextElement(tr,"td",t));body.append(tr);});
+    table.append(body);wrapper.append(table);container.append(wrapper);
+  }
+  if(data.note) appendTextElement(container,"p",data.note,"evidence-note");
+  if(data.interactive==="intent"){
+    const choices=document.createElement("div");choices.className="intent-choices";choices.setAttribute("role","group");choices.setAttribute("aria-label","Alex's intended task");
+    const outcome=appendTextElement(container,"p","","feedback");outcome.setAttribute("role","status");
+    function updateIntent(){
+      choices.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.intent===selectedIntent)));
+      const balance=selectedIntent==="balance";
+      outcome.textContent=balance?"Alex chooses total balance → balance helper.":"Alex chooses missing purchase points → purchase helper.";
+      $("solution-reply").textContent=balance?"Thanks — I'll check your total balance and recent points activity.":"Thanks — I'll check which purchase is missing points. Could you share its receipt ID?";
+      $("solution-narration").textContent=balance?LESSONS.product.solution.narration:"Alex chooses missing purchase points. The assistant follows the purchase path and asks for the receipt needed to check it.";
+      renderDiagram("solution-flow",true);
+    }
+    [["purchase","Missing purchase points"],["balance","Incorrect total balance"]].forEach(([value,text])=>{
+      const b=appendTextElement(choices,"button",text,"secondary");b.type="button";b.dataset.intent=value;
+      b.addEventListener("click",()=>{selectedIntent=value;updateIntent();});
+    });
+    container.insertBefore(choices,outcome);updateIntent();
+  }
+}
+
+function diagramDefinition(fixed) {
+  if (EXTRA_DIAGRAMS[currentLesson]) return EXTRA_DIAGRAMS[currentLesson](fixed);
+
+  if (currentLesson === "system") {
+    if (!fixed) return {
+      layout: "system-subpar", height: 240,
+      nodes: [
+        { label: "Alex’s question", role: "ingress", x: 22, y: 72, w: 146 },
+        { label: "Rewards assistant", role: "workflow", x: 248, y: 72, w: 184, annotation: "Receipt lookup missing" },
+        { label: "Rewards rules", role: "store", x: 526, y: 72, w: 204, fact: "Points usually appear in 2 days" }
+      ],
+      edges: [{ from: 0, to: 1 }, { from: 1, to: 2 }]
+    };
+    return {
+      layout: "system-fixed", height: 384,
+      nodes: [
+        { label: "Alex’s question", role: "ingress", x: 18, y: 126, w: 138 },
+        { label: "Rewards assistant", role: "workflow", x: 212, y: 126, w: 166 },
+        { label: "Rewards rules", role: "store", x: 492, y: 24, w: 238, fact: "Points usually appear in 2 days" },
+        { label: "Receipt helper", role: "tool", x: 424, y: 254, w: 158, added: true, annotation: "Added · Receipt lookup" },
+        { label: "Receipt records", role: "store", x: 620, y: 254, w: 118, added: true, fact: "R-1042 · 240 pending" }
+      ],
+      edges: [{ from: 0, to: 1 }, { from: 1, to: 2 }, { from: 1, to: 3, added: true }, { from: 3, to: 4, added: true }]
+    };
+  }
+  return {
+    layout: "reliability", height: 220,
+    nodes: [
+      { label: "Alex’s question", role: "ingress", x: 18, y: 62, w: 166 },
+      { label: "Rewards assistant", role: "workflow", x: 202, y: 62, w: 166, added: fixed, annotation: fixed ? "Added · 3-second timeout" : "No waiting limit" },
+      { label: "Points helper", role: "tool", x: 386, y: 62, w: 166 },
+      { label: "Points service", role: "external", x: 570, y: 62, w: 166 }
+    ],
+    edges: [{ from: 0, to: 1 }, { from: 1, to: 2 }, { from: 2, to: 3 }]
+  };
+}
+function renderDiagram(id, fixed) {
+  const model = diagramDefinition(fixed);
+  const flow = $(id);
+  flow.dataset.layout = model.layout;
+  flow.style.height = model.height + "px";
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.classList.add("connections");
+  svg.setAttribute("viewBox", "0 0 754 " + model.height);
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-hidden", "true");
+  for (const edge of model.edges) {
+    const a = model.nodes[edge.from], b = model.nodes[edge.to];
+    const vertical = edge.vertical === true;
+    const x1 = vertical ? a.x + a.w / 2 : a.x + a.w, y1 = vertical ? a.y + 112 : a.y + 56;
+    const x2 = vertical ? b.x + b.w / 2 : b.x, y2 = vertical ? b.y : b.y + 56;
+    const middle = (x1 + x2) / 2;
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", vertical ? "M " + x1 + " " + y1 + " V " + y2 : "M " + x1 + " " + y1 + " H " + middle + " V " + y2 + " H " + x2);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", edge.added ? "#baf967" : "#86ba8f");
+    path.setAttribute("stroke-width", edge.added ? "2.5" : "1.3");
+    svg.append(path);
+    const arrow = document.createElementNS(ns, "path");
+    arrow.setAttribute("d", vertical ? "M " + (x2 - 4) + " " + (y2 - 6) + " L " + x2 + " " + y2 + " L " + (x2 + 4) + " " + (y2 - 6) : "M " + (x2 - 6) + " " + (y2 - 4) + " L " + x2 + " " + y2 + " L " + (x2 - 6) + " " + (y2 + 4));
+    arrow.setAttribute("fill", "none");
+    arrow.setAttribute("stroke", edge.added ? "#baf967" : "#86ba8f");
+    arrow.setAttribute("stroke-width", "1.5");
+    svg.append(arrow);
+  }
+  flow.replaceChildren(svg);
+  for (const node of model.nodes) {
+    const box = document.createElement("div");
+    box.className = "resource";
+    box.dataset.new = node.added === true;
+    box.style.left = node.x / 754 * 100 + "%";
+    box.style.top = node.y + "px";
+    box.style.width = node.w / 754 * 100 + "%";
+    appendTextElement(box, "strong", node.label);
+    appendTextElement(box, "small", CLOUDS[saved.cloud][node.role] || ({ external: "Points API", human: "Support reviewer", fixture: "Example test inputs", passage: "Selected policy text", trace: "Test report and trace" })[node.role]);
+    if (node.fact) appendTextElement(box, "small", node.fact, "fact");
+    if (node.annotation) appendTextElement(box, "span", node.annotation, "annotation");
+    flow.append(box);
+  }
+}
+function renderArchitecture() {
+  renderDiagram("subpar-flow", false);
+  renderDiagram("solution-flow", true);
+  for (const button of document.querySelectorAll("[data-cloud]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.cloud === saved.cloud));
+  }
+}
+function renderReflection(data) {
+  $("reflection-question").textContent = data.question;
+  $("reflection-options").replaceChildren();
+  data.options.forEach((text, index) => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "radio"; input.name = "reflection"; input.value = index;
+    input.checked = answers[currentLesson] === index;
+    label.append(input, document.createTextNode(text));
+    input.addEventListener("change", () => {
+      answers[currentLesson] = index;
+      $("reflection-feedback").textContent = data.feedback[index];
+    });
+    $("reflection-options").append(label);
+  });
+  const choice = answers[currentLesson];
+  $("reflection-feedback").textContent = choice === undefined ? "" : data.feedback[choice];
+}
+function renderTakeaway(data) {
+  $("takeaway-title").textContent = data.title;
+  $("takeaway-summary").textContent = data.summary;
+  $("comparison-caption").textContent = LESSONS[currentLesson].name + " before and after the fix";
+  $("comparison-head").replaceChildren();
+  for (const name of data.columns) {
+    const th = appendTextElement($("comparison-head"), "th", name);
+    th.scope = "col";
+  }
+  $("comparison-body").replaceChildren();
+  for (const cells of data.rows) {
+    const tr = document.createElement("tr");
+    for (const text of cells) appendTextElement(tr, "td", text);
+    $("comparison-body").append(tr);
+  }
+  renderReflection(data);
+}
+function renderStep(focus = true) {
+  visited[currentLesson].add(currentStep);
+  for (const panel of document.querySelectorAll("[data-panel]")) panel.hidden = Number(panel.dataset.panel) !== currentStep;
+  for (const button of document.querySelectorAll("[data-step]")) {
+    const index = Number(button.dataset.step);
+    if (index === currentStep) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+    button.dataset.read = visited[currentLesson].has(index);
+  }
+  $("back").disabled = currentStep === 0;
+  $("step-position").textContent = "Step " + (currentStep + 1) + " of 4";
+  $("finished-message").hidden = !isComplete(currentLesson);
+  const other = nextLesson();
+  $("next").textContent = currentStep < 3 ? "Next · " + STEPS[currentStep + 1]
+    : isComplete(currentLesson) ? "Open " + LESSONS[other].name : "Finish lesson";
+  if (focus) {
+    $(HEADINGS[currentStep]).focus({ preventScroll: true });
+    document.querySelector('[data-panel="' + currentStep + '"]').scrollIntoView({ block: "start", behavior: "auto" });
+  }
+}
+function openLesson(id) {
+  currentLesson = id; currentStep = 0;
+  const lesson = LESSONS[id];
+  document.title = "Agentic Discipline · " + lesson.name;
+  updateNavigation(id);
+  $("lesson-context").textContent = lesson.name + " · Guided lesson " + (ORDER.indexOf(id) + 1) + " of 7";
+  $("lesson-topic").textContent = lesson.topic;
+  $("lesson-title").textContent = lesson.title;
+  $("scenario-title").textContent = lesson.scenarioTitle;
+  $("scenario-lead").textContent = lesson.scenarioLead;
+  $("role-problem").textContent = lesson.problem;
+  $("role-task").textContent = lesson.task;
+  renderDialogue(lesson.dialogue);
+  for (const [prefix, content] of [["subpar", lesson.subpar], ["solution", lesson.solution]]) {
+    $(prefix + "-title").textContent = content.title;
+    $(prefix + "-lead").textContent = content.lead;
+    $(prefix + "-narration").textContent = content.narration;
+    $(prefix + "-result-label").textContent = content.label;
+    $(prefix + "-reply").textContent = "“" + content.reply + "”";
+  }
+  $("solution-diagram-hint").textContent = lesson.solution.hint;
+  renderEvidence("subpar", lesson.subpar.evidence);
+  renderEvidence("solution", lesson.solution.evidence);
+  renderTakeaway(lesson.takeaway);
+  renderArchitecture();
+  renderStep(false);
+  $("scenario-title").focus({ preventScroll: true });
+  $("lesson").scrollIntoView({ block: "start", behavior: "auto" });
+}
+document.querySelectorAll("[data-step]").forEach((button) => button.addEventListener("click", () => {
+  currentStep = Number(button.dataset.step);
+  renderStep();
+  announce("Step " + (currentStep + 1) + ". " + STEPS[currentStep] + ".");
+}));
+document.querySelectorAll("[data-cloud]").forEach((button) => button.addEventListener("click", () => {
+  saved.cloud = button.dataset.cloud;
+  persist(); renderArchitecture();
+  announce("Cloud resource examples changed to " + button.textContent + ".");
+}));
+$("back").addEventListener("click", () => {
+  currentStep = Math.max(0, currentStep - 1);
+  renderStep();
+});
+$("next").addEventListener("click", () => {
+  if (currentStep < 3) {
+    currentStep++; renderStep();
+    announce("Step " + (currentStep + 1) + ". " + STEPS[currentStep] + ".");
+    return;
+  }
+  if (isComplete(currentLesson)) {
+    openLesson(nextLesson());
+    return;
+  }
+  saved.stories[currentLesson] = { complete: true };
+  persist(); updateNavigation(currentLesson); renderStep(false);
+  announce(LESSONS[currentLesson].name + " walkthrough complete.");
+});
+document.querySelectorAll(".skill").forEach(button => button.addEventListener("click", () => openLesson(button.dataset.skill)));
+
+openLesson("system");
+</script>
+</body>
+</html>

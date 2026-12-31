@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/icon1.svg" type="image/svg+xml">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MathLab · Five maths experiments</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b151f;color:#f1f7f7;font:16px/1.4 Inter,"Segoe UI",sans-serif}
+main{width:min(740px,92%);margin:auto;padding:clamp(18px,5vh,54px) 0}
+header{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:-1px}
+header span{color:#8be2ce}
+header svg{width:32px;background:#86e3ca;border-radius:9px;padding:5px}
+h1{margin:24px 0 18px;font-size:clamp(24px,4vw,38px);line-height:1.15;letter-spacing:-.04em}
+nav{display:grid;gap:10px}
+a{display:flex;align-items:center;gap:18px;padding:14px 20px 14px 12px;text-decoration:none;color:inherit;border-radius:16px;background:#122431;border:1px solid #28404d}
+a:hover,a:focus-visible{border-color:#8be2ce;background:#16313a}
+a svg{width:68px;height:52px;flex:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;fill:none;background:#0e1b26;border-radius:10px}
+a:after{content:"→";margin-left:auto;font-size:24px;color:#8be2ce}
+strong,small{display:block}
+strong{font-size:18px;letter-spacing:-.3px}
+small{color:#b4c7d1;font-size:15px;margin-top:2px}
+@media(max-width:520px){a{gap:12px;padding:12px 10px}a svg{width:46px;height:46px}small{font-size:14px}strong{font-size:16px}h1{margin:18px 0 14px}}
+</style>
+</head>
+<body>
+<main>
+<header><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l4 12L17 6h5" fill="none" stroke="#10282e" stroke-width="2.5" stroke-linejoin="round"/></svg><div>math<span>lab</span></div></header>
+<h1>Pick a maths experiment</h1>
+<nav aria-label="Maths experiments">
+<a href="foundations/index.html">
+  <svg viewBox="0 0 68 52" aria-hidden="true" color="#95e4ce"><path d="M12 18l13 16m-13 0l13-16m6 5h10m-10 6h10M48 15q12-3 6 5l-7 9h10"/></svg>
+  <span><strong>Algebra</strong><small>Use a delivery time to work out how far a parcel travelled.</small></span>
+</a>
+<a href="vectors/index.html">
+  <svg viewBox="0 0 68 52" aria-hidden="true" color="#bfa7ff"><path d="M12 40h42l-6-5m6 5-6 5" stroke="#ffbc89"/><path d="M54 39V11l-5 5m5-5 5 5"/><path d="M12 40L53 11" stroke="#95e4ce" stroke-dasharray="3 5"/></svg>
+  <span><strong>Vectors</strong><small>Drag two arrows and see where their combined moves take you.</small></span>
+</a>
+<a href="regression/index.html">
+  <svg viewBox="0 0 68 52" aria-hidden="true" color="#ffa97f"><path d="M10 41L58 10"/><path stroke="#95e4ce" stroke-width="5" d="M16 32h.1M28 36h.1M34 22h.1M44 25h.1M53 11h.1"/></svg>
+  <span><strong>Linear regression</strong><small>Fit a line to six deliveries and test it on two more.</small></span>
+</a>
+<a href="gradient/index.html">
+  <svg viewBox="0 0 68 52" aria-hidden="true" color="#91d4ff"><path d="M10 9 Q34 71 58 9"/><path stroke="#ffba8a" stroke-width="6" d="M14 18h.1M21 31h.1M29 39h.1"/></svg>
+  <span><strong>Gradient descent</strong><small>Change the step size and try to land at the bottom of a curve.</small></span>
+</a>
+<a href="backprop-stories/index.html">
+  <svg viewBox="0 0 68 52" aria-hidden="true" color="#e8b0d4"><path d="M18 14l29 11-29 12m6-8-6 8 9 2"/><g fill="#0e1b26"><circle cx="15" cy="13" r="5"/><circle cx="51" cy="26" r="5"/><circle cx="15" cy="39" r="5"/></g></svg>
+  <span><strong>Backpropagation</strong><small>Trace a prediction error back through the model.</small></span>
+</a>
+</nav>
+</main>
+</body>
+</html>

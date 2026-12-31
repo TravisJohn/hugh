@@ -1,3 +1,4 @@
+import Wordmark from "@/components/brand/Wordmark";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -48,13 +49,13 @@ export default async function ServicePage({ params }: Props) {
           <ArrowLeft size={14} />
           Cloud Skills
         </Link>
-        <span className="font-serif text-lg font-semibold text-white">Hugh.</span>
+        <Wordmark className="text-lg" />
       </header>
       <main className="mx-auto flex max-w-3xl flex-col items-center px-6 py-24 text-center">
         <div className="mb-2 text-xs font-semibold uppercase tracking-widest text-slate-500">
           {PROVIDER_LABELS[stub.provider as CloudProvider]}
         </div>
-        <h1 className="font-serif text-3xl font-bold text-white">{stub.name}</h1>
+        <h1 className="font-display text-3xl font-bold text-white">{stub.name}</h1>
         <p className="mt-3 max-w-md text-slate-400">{stub.oneLiner}</p>
         <p className="mt-6 rounded-xl border border-slate-800 bg-slate-900/40 px-5 py-3 text-sm text-slate-500">
           The full write-up for this service is being authored — check back soon.

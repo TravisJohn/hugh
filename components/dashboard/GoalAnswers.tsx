@@ -105,7 +105,7 @@ export default function GoalAnswers({ goalId, topic }: Props) {
       <button
         onClick={toggle}
         aria-expanded={open}
-        title={`What you told Hugh about "${topic}"`}
+        title={`What you told Bola about "${topic}"`}
         className={`flex items-center gap-0.5 rounded-lg p-1.5 transition-colors ${
           open
             ? "bg-sky-500/10 text-sky-300"
@@ -123,7 +123,7 @@ export default function GoalAnswers({ goalId, topic }: Props) {
       {open && (
         <div className="order-last mt-3 w-full rounded-xl border border-slate-700/60 bg-slate-900/50 p-4">
           <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">
-            What you told Hugh
+            What you told Bola
           </p>
 
           {/* ── Reading ───────────────────────────────────────────────── */}
@@ -187,7 +187,7 @@ export default function GoalAnswers({ goalId, topic }: Props) {
           {answers.length > 0 && (
             <>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                Hugh kept these to shape this track, and to check whether
+                Bola kept these to shape this track, and to check whether
                 knowing your reasons produces a better one. Only you can see
                 them.
               </p>

@@ -1,5 +1,6 @@
 "use client";
 
+import Wordmark from "@/components/brand/Wordmark";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -79,7 +80,7 @@ export default function SignupPage() {
         <div className="w-full max-w-md">
           <div className="mb-8 text-center">
             <Link href="/">
-              <span className="font-serif text-2xl font-semibold text-white">Hugh.</span>
+              <Wordmark className="text-2xl" />
             </Link>
           </div>
           <div className="rounded-2xl border border-white/5 bg-slate-900/80 p-10 text-center shadow-2xl backdrop-blur-sm">
@@ -115,7 +116,7 @@ export default function SignupPage() {
         {/* Brand */}
         <div className="mb-8 text-center">
           <Link href="/">
-            <span className="font-serif text-2xl font-semibold text-white">Hugh.</span>
+            <Wordmark className="text-2xl" />
           </Link>
         </div>
 
@@ -236,10 +237,10 @@ export default function SignupPage() {
             {/* Shown before the account exists, not after. A privacy notice a
                 learner can only reach once they have signed up is not a notice. */}
             <p className="text-center text-xs leading-relaxed text-slate-600">
-              Hugh sends what you write to AI providers to answer you, and stores it
+              Bola sends what you write to AI providers to answer you, and stores it
               until you delete your account.{" "}
               <Link href="/privacy" className="text-slate-400 underline-offset-2 hover:underline">
-                What Hugh stores
+                What Bola stores
               </Link>
             </p>
           </form>

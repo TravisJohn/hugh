@@ -58,13 +58,13 @@ describe("outcomeOfStatus — did the save actually happen", () => {
     expect(failureOf(outcomeOfStatus(503)).reason).toBe("busy");
   });
 
-  it("classifies a broken server as Hugh's fault", () => {
+  it("classifies a broken server as Bola's fault", () => {
     for (const status of [500, 502, 504]) {
       expect(failureOf(outcomeOfStatus(status)).reason).toBe("server");
     }
   });
 
-  it("treats a reply nobody expected as Hugh's fault, never as saved", () => {
+  it("treats a reply nobody expected as Bola's fault, never as saved", () => {
     for (const status of [0, 100, 301, 302, 599, 999]) {
       const outcome = outcomeOfStatus(status);
       expect(outcome.ok).toBe(false);
@@ -97,7 +97,7 @@ describe("outcomeOfThrown — the request never arrived", () => {
     expect(outcome.canRetry).toBe(true);
   });
 
-  it("blames Hugh, not the connection, when our own code threw after the reply", () => {
+  it("blames Bola, not the connection, when our own code threw after the reply", () => {
     const outcome = failureOf(outcomeOfThrown(new SyntaxError("Unexpected token < in JSON")));
     expect(outcome.reason).toBe("server");
   });

@@ -13,7 +13,7 @@ export default function NotFound() {
   return (
     <ErrorScreen
       title="Nothing here"
-      message="This page does not exist, or it is not yours to open. If you followed a link from inside Hugh, the thing it pointed at may since have been deleted."
+      message="This page does not exist, or it is not yours to open. If you followed a link from inside Bola, the thing it pointed at may since have been deleted."
       homeHref="/home"
       homeLabel="Back to your activities"
     />

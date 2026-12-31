@@ -185,7 +185,7 @@ export default function RefinementFlow({ topic, endDate, lensNote, onGoalCreated
         setApiError(
           (res.status === 422 ? data.message : null)
           || data.error
-          || "Hugh could not save this goal. Nothing has been lost — try again.",
+          || "Bola could not save this goal. Nothing has been lost — try again.",
         );
         setPhase("asking");
         return;
@@ -196,7 +196,7 @@ export default function RefinementFlow({ topic, endDate, lensNote, onGoalCreated
       // for the background track build to flip it to 'ready' or 'failed'.
       setPendingGoal(data.goal);
     } catch {
-      setApiError("Hugh could not be reached. Your answers are still here — try again.");
+      setApiError("Bola could not be reached. Your answers are still here — try again.");
       setPhase("asking");
     }
   }, [topic, endDate]);
@@ -380,7 +380,7 @@ export default function RefinementFlow({ topic, endDate, lensNote, onGoalCreated
         {fetching || !question ? (
           <div className="flex items-center gap-2 text-slate-600">
             <Loader2 size={13} className="animate-spin" />
-            <span className="text-sm">Hugh is thinking…</span>
+            <span className="text-sm">Boa is thinking…</span>
           </div>
         ) : (
           <p className="text-sm text-slate-200 leading-relaxed">{question}</p>
@@ -396,7 +396,7 @@ export default function RefinementFlow({ topic, endDate, lensNote, onGoalCreated
           exists to capture. It earns its place because the control it points
           at is real - see components/dashboard/GoalAnswers.tsx. */}
       <p className="text-xs leading-relaxed text-slate-600">
-        Hugh keeps your answers to shape this track. You can read them back or
+        Bola keeps your answers to shape this track. You can read them back or
         delete them any time from your goal.
       </p>
 
@@ -418,7 +418,7 @@ export default function RefinementFlow({ topic, endDate, lensNote, onGoalCreated
       )}
       {fetchError && (
         <p className="text-xs text-amber-400/80">
-          Hugh had trouble reaching the coach — here&apos;s a question to keep going.
+          Bola had trouble reaching the coach — here&apos;s a question to keep going.
         </p>
       )}
 

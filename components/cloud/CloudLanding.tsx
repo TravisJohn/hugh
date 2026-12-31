@@ -1,5 +1,6 @@
 "use client";
 
+import Wordmark from "@/components/brand/Wordmark";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, X, Search, LayoutGrid, Network, PencilLine } from "lucide-react";
@@ -127,7 +128,7 @@ export default function CloudLanding({ manifest }: { manifest: CloudManifest }) 
           <ArrowLeft size={14} />
           Home
         </Link>
-        <span className="font-serif text-lg font-semibold text-white">Hugh.</span>
+        <Wordmark className="text-lg" />
       </header>
 
       <main className="mx-auto max-w-6xl px-6 pb-16 pt-8">
@@ -135,7 +136,7 @@ export default function CloudLanding({ manifest }: { manifest: CloudManifest }) 
         <div className={`mb-2 text-xs font-semibold uppercase tracking-widest ${accent.text}`}>
           Cloud Skills
         </div>
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-white sm:text-4xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
           Cloud Skills
         </h1>
         <p className="mt-3 max-w-2xl text-slate-400">

@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en"><head>
+<link rel="icon" href="/icon1.svg" type="image/svg+xml"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toolkit · AWS architecture designer</title>
+<style>
+*{box-sizing:border-box} :root{font:16px "Segoe UI",Arial,sans-serif;color:#19233a;--muted:#636f86;--line:#dce2ed;--v:#5c4ce5;--pale:#efeeff;--side:268px;--h:68px;--shadow:0 2px 4px #24305608,0 5px 16px #24305608}
+body{margin:0;overflow:hidden;user-select:none}
+button,input{font:inherit;color:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;border-radius:8px;cursor:pointer;font-size:.875rem;font-weight:550;padding:0 12px;height:38px;white-space:nowrap}button:hover{background:#f2f4fa}button:disabled{opacity:.4;cursor:default}button:focus-visible,summary:focus-visible,.node:focus-visible{outline:3px solid #938cf8;outline-offset:2px}
+svg{display:block;flex-shrink:0} .i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.soft,.float,.box{background:white;border:1px solid var(--line);box-shadow:0 1px 2px #1a264009}
+.float,.box{border-radius:12px;box-shadow:var(--shadow)}.float{position:absolute;z-index:4}
+.primary{background:var(--v);color:white;box-shadow:0 2px 4px #3927b423;padding:0 17px}.primary:hover{background:#4938cf}.square{padding:0;width:36px;height:36px;color:#475571}.active{background:var(--pale)!important;color:var(--v)!important}
+header,.row,.brand,.actions,.search,.bar,.status,.provider,.dialoghead{display:flex;align-items:center}
+header{height:var(--h);padding:0 22px;gap:18px;border-bottom:1px solid var(--line);position:relative;z-index:10;background:white}
+.brand{font-size:1.34rem;font-weight:720;letter-spacing:-.9px;gap:9px}.brand svg{width:33px;height:36px}
+.div{width:1px;height:25px;background:var(--line)}#project{font-size:1rem;letter-spacing:-.25px;padding:0 6px;gap:10px;min-width:0}#project span{overflow:hidden;text-overflow:ellipsis}#project .i{width:16px;color:var(--muted)}
+.actions{margin-left:auto;gap:10px}.status{color:var(--muted);font-size:.8125rem;gap:7px;margin-right:12px}.status svg{color:#428370}
+aside{position:absolute;left:0;bottom:0;top:var(--h);width:var(--side);background:white;border-right:1px solid var(--line);z-index:6;display:flex;flex-direction:column}
+.libtop{padding:20px 17px 15px}.row,.dialoghead{justify-content:space-between;gap:8px}h2,h3,p{margin:0}h2{font-weight:650;font-size:1.08rem;letter-spacing:-.35px}.libtop .square{height:25px;width:26px}
+.provider,.search{height:41px;border-radius:9px;width:100%;gap:10px;padding:0 12px}.provider{margin:17px 0 10px;justify-content:flex-start;gap:11px}.provider .i{margin-left:auto;width:16px}.provider{padding:0 9px;gap:8px;font-size:14px;letter-spacing:-.2px}.search{border:1px solid var(--line);color:#738097;background:#f9fafc}.search:focus-within{border-color:var(--v)}input{border:1px solid var(--line);border-radius:7px;padding:10px;width:100%;font-size:.9rem;outline-color:var(--v);user-select:auto}.search input{border:0;min-width:0;background:transparent;outline:0;padding:0;color:#33415a}.search input::placeholder{color:#78849b}.kbd{border:1px solid var(--line);background:white;padding:1px 6px;font-size:12px;border-radius:4px}
+#library{overflow:auto;scrollbar-width:thin;scrollbar-color:#d8dfeb transparent;padding:0 16px 20px;flex:1}
+details{padding:3px 0 13px}summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;font-size:.875rem;font-weight:610;letter-spacing:-.12px;padding:5px 1px 11px}summary::-webkit-details-marker{display:none}summary .i{margin-left:auto;width:16px;color:#66728a}details:not([open]) summary .i{transform:rotate(-90deg)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{border:1px solid #e0e5ef;border-radius:10px;height:83px;padding:7px 0;gap:6px;flex-direction:column;cursor:grab;touch-action:none;letter-spacing:-.12px;color:#303e55;font-weight:500;background:white}@media(pointer:coarse){.tile{touch-action:pan-y}}.tile:hover{color:var(--v);background:#f9f9ff;border-color:#a39afa;box-shadow:0 2px 6px #4739de12}
+.service{width:36px;height:36px;border-radius:8px;color:white;overflow:hidden;box-shadow:inset 0 0 0 1px #00000005;flex:none;display:grid;place-items:center}.service svg{width:100%;height:100%;pointer-events:none}
+.foot{border-top:1px solid #e7eaf1;padding:14px 6px;text-align:center;font-size:13px;color:var(--muted)}
+main{position:absolute;inset:var(--h) 0 0 var(--side);background:#f8f9fd;overflow:hidden;isolation:isolate}
+#board{position:absolute;inset:0;touch-action:none;overflow:hidden;background:radial-gradient(circle,#cfd6e5 1px,transparent 1.2px) 0 0/22px 22px}
+#world{width:0;height:0;position:absolute;transform-origin:0 0}#wires{width:1px;height:1px;overflow:visible;position:absolute;inset:0;pointer-events:none}
+.node{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;width:178px;height:142px;background:white;border:1.3px solid #d0d8e7;border-radius:16px;box-shadow:0 2px 3px #2a3e6410,0 7px 16px #2135570c;cursor:grab;touch-action:none}
+.node:hover,.node.sel,.node.lit{border-color:#8275f3;box-shadow:0 0 0 3px #6857ed1f,0 6px 20px #39589811}.node.sel,.node.lit{outline:1px solid var(--v)}
+.node .service{width:53px;height:53px;border-radius:12px;margin-bottom:11px}
+.node b{font-size:1rem;white-space:nowrap;font-weight:650;letter-spacing:-.34px}.node small{font-size:.875rem;color:var(--muted);margin-top:4px;max-width:162px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.port{position:absolute;width:26px;height:30px;padding:0;top:calc(50% - 15px);border-radius:50%;cursor:crosshair}.port.in{left:-13px}.port.out{right:-13px}.port:after{content:'';width:8px;height:8px;border-radius:50%;background:white;border:2px solid #969fbc}.port.used:after{border-color:#796ce5}.port:hover{background:#6d5af32a}.port:hover:after,.linking .in:after{background:var(--v);border-color:white;box-shadow:0 0 0 2px var(--v)}
+.connect .node,.linking .node{cursor:crosshair}.hand,.hand .node{cursor:grab}body.dragging *{cursor:grabbing!important}
+.wire{fill:none;stroke:#8076dc;stroke-width:2.25}.hit{fill:none;stroke:transparent;stroke-width:20;pointer-events:stroke;cursor:pointer}.edge text{fill:#55617b;font-size:13px;font-weight:550}.edge rect{fill:#fff;stroke:#dae0ec}.edge:hover .wire,.edge.sel .wire,.edge.lit .wire{stroke:#5139ed;stroke-width:3.4}.edge:hover rect,.edge.sel rect{stroke:#675aea}.edge .label{pointer-events:all;cursor:pointer}.lit .wire{stroke-dasharray:8 5;animation:dash .5s linear infinite}@keyframes dash{to{stroke-dashoffset:-26}}
+#brief{top:22px;left:23px;display:flex;align-items:flex-start;gap:12px;max-width:min(424px,55%);text-align:left;height:auto;white-space:normal;padding:15px 16px;line-height:1.45}
+#brief >.i{width:16px;color:#68748d;margin:2px 0 0 4px}.badge{flex:none;display:grid;place-items:center;color:var(--v);background:var(--pale);width:34px;height:34px;border-radius:9px}.badge .i{width:20px;height:20px}#brief b{font-size:.94rem;letter-spacing:-.2px;font-weight:650}#brief p{font-weight:400;color:#556179;margin-top:3px}
+#utilities{right:22px;top:22px;position:absolute;display:flex;gap:9px}#utilities button{height:39px;border-radius:9px;color:#414f68;box-shadow:var(--shadow)}#utilities .square{width:39px}
+.bar{padding:5px;gap:3px;bottom:22px;border-radius:12px}#toolbar{left:50%;transform:translateX(-50%)}.bar .div{margin:0 4px;height:22px}.bar .i{width:19px;height:19px}#zoom{left:22px;gap:0}#percent{min-width:53px;padding:0 5px;font-size:.84rem}
+#map{right:22px;bottom:22px;width:155px;height:98px;padding:6px;cursor:crosshair;touch-action:none}
+#reopen{display:none;position:absolute;left:12px;top:22px;z-index:5}body.closed aside{display:none}body.closed main{left:0}body.closed #reopen{display:flex}body.closed #brief{left:58px}
+#menu{z-index:15;min-width:205px;padding:6px;position:fixed}#menu button{width:100%;justify-content:flex-start}#menu button:disabled{opacity:.6}hr{border:0;border-top:1px solid var(--line);margin:5px}
+#popover{position:absolute;z-index:5;display:flex;gap:3px;padding:4px}.danger{color:#bd3648}
+#toast,#run{z-index:7;position:absolute;bottom:90px;left:50%;transform:translateX(-50%);padding:12px 16px;border-radius:12px;font-size:.9rem;max-width:90%;box-shadow:var(--shadow)}#toast{background:#212b42;color:white}#run{display:flex;align-items:center;gap:14px;width:max-content;max-width:85%}#run{overflow-wrap:anywhere;max-height:35%;overflow:auto}#run small{display:block;color:var(--muted);margin-top:3px;font-size:14px}
+dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(440px,94vw);box-shadow:0 20px 60px #11244924;color:inherit}dialog::backdrop{background:#1b23444a}dialog p,dialog li{color:#54617a;line-height:1.55;margin:12px 0;font-size:.95rem;user-select:text}dialog ul{padding-left:20px}dialog h2{font-size:1.2rem}dialog label{font-size:.9rem;display:block;margin:20px 0 8px}dialog footer{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}.dialoghead .square{margin-right:-6px}.dialoghead h2{flex:1}.empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#526078}.empty p{margin:12px auto 18px}.ghost{position:fixed;pointer-events:none;z-index:40;transform:translate(-50%,-50%) scale(.8);opacity:.9} [hidden]{display:none!important}
+@media(max-width:1090px){:root{--side:232px}#map{display:none}#toolbar{left:auto;right:16px;transform:none}#zoom{left:16px}.status{display:none}#brief{max-width:54%;left:16px;top:16px}#utilities{right:16px;top:16px}.libtop{padding:16px 12px 10px}#library{padding:0 12px}.provider{font-size:13px;padding:0 6px;gap:5px}.provider svg:first-child{width:28px}}
+@media(max-width:800px){:root{--h:58px}header{padding:0 12px;gap:8px}.brand span,.actions button span,#utilities span,.brand + .div{display:none}.actions button{padding:0 10px}.actions{gap:6px}#project{font-size:.9rem}main{left:0}aside{box-shadow:8px 0 24px #2a35591a}#brief{max-width:calc(100% - 180px);padding:9px 10px;gap:6px}#brief p,#brief .badge{display:none}#reopen{top:16px}#utilities button{padding:0;width:36px}#zoom{bottom:82px;left:50%;transform:translateX(-50%)}#toolbar{right:auto;left:50%;transform:translateX(-50%)}#toast,#run{bottom:140px}#utilities{gap:6px}#run{font-size:13px}.brand svg{width:28px}.foot{display:none}}
+@media(max-width:960px){#utilities #layout span{display:none}#utilities #layout{padding:0;width:38px}}
+@media(max-width:800px){#brief{max-width:calc(100% - 206px)}}
+@media(max-width:450px){dialog footer{flex-wrap:wrap}dialog footer button{flex:1 1 auto}}
+#openLab{color:#5140ce;background:#f1efff;margin-left:4px;flex:none}#openLab:hover{background:#e4e0ff}
+#dataLab{--ink:#19233a;--tone:#6a7489;--rule:#e1e5ef;--soft:#f7f8fc;position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;background:var(--soft);color:var(--ink);user-select:text;overflow:auto;font-variant-numeric:tabular-nums}
+#dataLab :is(h1,h2,h3,p){margin:0}#dataLab p{line-height:1.55;color:#58647b}#dataLab h1{font-size:1.8rem;font-weight:680;letter-spacing:-1px;line-height:1.25;margin-bottom:6px}#dataLab h2{margin-bottom:8px}#dataLab small{color:var(--tone);font-size:.82rem}
+.labNav,.labLine,.labTools,.labTabs,.labFilters,.labTitle,.labName,.labMetric,.labFlag,.labSwitch{display:flex;align-items:center;gap:10px}
+.labNav{position:sticky;top:0;z-index:3;background:white;border-bottom:1px solid var(--rule);padding:12px max(22px,calc(50% - 650px));min-height:66px;justify-content:space-between}
+.labTitle{font-size:1.16rem;font-weight:700;letter-spacing:-.45px}.labTitle .badge{background:var(--v);color:white}
+.labWrap{width:min(1300px,94%);margin:auto;padding:30px 0 50px}
+.labLine{justify-content:space-between;flex-wrap:wrap}.labTools{flex-wrap:wrap}
+.labMuted{color:var(--tone);font-size:.875rem}.labKicker{display:block;font-size:.8rem;font-weight:650;letter-spacing:.8px;text-transform:uppercase;color:var(--v);margin-bottom:6px}
+.labStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:23px 0 24px}
+.labMetric,.labCard{border:1px solid var(--rule);border-radius:15px;box-shadow:0 2px 4px #20345604;background:#fff}
+.labMetric{display:block;padding:18px 20px}.labMetric .labLine{flex-wrap:nowrap;color:#53617a;font-size:.9rem;font-weight:550}.labMetric b{display:block;font-size:1.85rem;letter-spacing:-1px;margin:3px 0;font-weight:660}.labMetric .badge{width:31px;height:31px}
+.labGreen{background:#e6f7ef;color:#137653}.labOrange{background:#fff1db;color:#9b5609}.labRed{background:#ffebed;color:#b82940}.labBlue{background:#e7f2ff;color:#2566b1}
+.labCard{overflow:hidden;margin:0 0 18px}.labTabs{gap:22px;padding:0 20px;border-bottom:1px solid var(--rule);overflow:auto}.labTabs button{height:55px;border-radius:0;border-bottom:3px solid transparent;margin-top:2px;padding:0 4px;color:var(--tone);font-size:.92rem}
+.labTabs button[aria-pressed=true]{color:var(--v);border-color:var(--v)}.labTabs button:hover{background:transparent;color:var(--v)}
+.labFilters{padding:15px 20px;flex-wrap:wrap}.labFilters .search{max-width:360px;flex:1 1 190px}.labFilters small{margin-left:auto}
+#dataLab select{font:inherit;font-size:.875rem;appearance:none;color:#42506a;background:white;border:1px solid var(--line);border-radius:8px;height:39px;padding:0 35px 0 12px;width:100%;cursor:pointer}
+.labSelect{position:relative;display:inline-block;max-width:100%}.labSelect .i{position:absolute;right:10px;top:11px;width:15px;pointer-events:none}
+.labScroll{overflow:auto}.labTable{border-collapse:collapse;width:100%;font-size:.89rem;white-space:nowrap;text-align:left}
+.labTable :is(td,th){padding:13px 19px;border-top:1px solid #e9ecf3;line-height:1.4}.labTable th{background:#f8f9fc;font-size:.81rem;font-weight:600;color:#59657c}.labTable td{color:#46536d}.labTable tr[data-open]{cursor:pointer}.labTable tr[data-open]:hover{background:#f9f8ff}
+.labTable td b{font-weight:600;color:var(--ink)}.labTable td small{display:block;margin-top:3px}
+#dataLab .labLink{padding:0;color:#5043cd;height:auto;font-weight:600;font-size:inherit;white-space:normal;text-align:left}#dataLab .labLink:hover{text-decoration:underline;background:none}.labTable .labName .labLink{color:#202b44!important}
+.labFlag{display:inline-flex;font-weight:600;font-size:.8rem;gap:5px;padding:4px 9px;border-radius:7px;white-space:nowrap}.labFlag .i{width:15px;height:15px;stroke-width:2.2}
+.labTrack{width:90px;height:5px;border-radius:4px;background:#ffdbde;margin-top:5px;overflow:hidden}.labTrack i{display:block;background:#21a47b;height:100%}
+.labInfo{padding:18px 21px}.labInfo p{max-width:85ch}.labNote{padding:14px 18px;background:#f0efff;color:#50439a;font-size:.888rem;border:1px solid #e4e1fe;border-radius:10px;line-height:1.55;margin:14px 0}
+.labColumns{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2.25fr);gap:18px;align-items:start}.labSpace{margin-top:22px}
+.labBrief h3{font-size:.9rem;margin:22px 0 6px!important}.labBrief h3:first-child{margin-top:0!important}.labBrief .labLine{margin-top:19px;border-top:1px solid var(--rule);padding-top:15px}
+.labDetail .labTable{white-space:normal;overflow-wrap:anywhere}.labDetail th{white-space:nowrap}.labDetail td:first-child{min-width:165px}.labDetail td,.labDetail th{padding:12px 15px}
+.labPreview .labTable{font-family:Consolas,monospace;font-size:.85rem}.labPreview th{font-family:"Segoe UI",sans-serif}.labPreview td,.labPreview th{padding:11px 15px}.labPreview tbody tr:nth-child(even){background:#fbfcff}
+.labFooter{border-top:1px solid var(--rule);padding:14px 19px}.labBack{margin:0 0 19px}.labBusy{text-align:center;padding:60px 20px}.labBusy .badge{margin:0 auto 14px}
+.labName .badge{width:36px;height:36px}.labNav .labSwitch{gap:8px}.labTight{min-width:0}.labTight p{max-width:72ch}
+#dataLab .labError{color:#ab2749}#dataLab button:disabled{opacity:.55}
+@media(max-width:1100px){.labStats{gap:10px}.labMetric{padding:14px}.labColumns{grid-template-columns:1fr}.labBrief{display:grid;grid-template-columns:1fr 1fr;gap:16px}.labBrief h3{margin:0 0 6px!important}.labBrief .labLine{margin:0}.labMetric .labLine{font-size:.845rem}.labTable :is(td,th){padding:12px}}
+@media(max-width:800px){#openLab{padding:0 8px;font-size:.82rem;gap:5px}.labStats{grid-template-columns:1fr 1fr}.labWrap{padding-top:20px}.labNav{padding:10px 3%}.labNav small{display:none}.labTools{gap:7px}.labFilters{padding:12px}.labTitle{font-size:1rem}.labTabs{gap:14px;padding:0 12px}#dataLab h1{font-size:1.45rem}.labMetric b{font-size:1.55rem}.labMetric .badge{display:none}.labMetric small{font-size:.77rem!important}.labBrief{display:block}.labBrief h3{margin-top:16px!important}.labBrief .labLine{margin-top:16px}.labInfo{padding:15px}.labFilters .search{max-width:none;flex-basis:100%}.labDetail .labTable{min-width:540px}}
+@media(max-width:530px){#openLab .i,.labNav .labTitle .badge{display:none}#openLab{padding:0 6px}.labNav .soft{padding:0 9px}.labTitle{font-size:.97rem}.labMetric{padding:12px}.labTabs button{font-size:.85rem}.labFilters .labSelect{flex:1}.labFilters select{min-width:138px}.labFilters small{margin-left:0}.labTable .labName .badge{display:none}.labTable .labName{min-width:150px;white-space:normal}.labMetric .labLine{font-size:.81rem}}
+.labChart{display:flex;gap:clamp(2px,.55vw,9px);align-items:end;height:165px;padding:0 0 26px;margin:26px 0 6px}
+.labBar{height:100%;flex:1;min-width:0;position:relative;display:flex;align-items:end;justify-content:center;cursor:default}
+.labBar i,.labShare i{display:block;background:#8376ed;width:100%;border-radius:5px 5px 0 0}.labBar:nth-child(7n) i,.labBar:nth-child(7n-1) i{background:#5241c6}
+.labBar span{position:absolute;top:calc(100% + 5px);color:#6a7489;font-size:12px}.labBar strong{display:none;position:absolute;bottom:102%;padding:7px 10px;border-radius:7px;background:#252c45;color:white;white-space:nowrap;font:500 .81rem "Segoe UI",sans-serif;z-index:1}
+.labBar:nth-child(-n+10) strong{left:0}.labBar:nth-last-child(-n+10) strong{right:0}.labBar:is(:focus,:hover) strong{display:block}.labBar:is(:focus,:hover) i{background:#209a89}
+.labShare{width:min(19vw,280px);height:8px;background:#edeafa;border-radius:10px;overflow:hidden}.labShare i{height:100%;border-radius:8px}
+@media(max-width:760px){.labBar:not(:nth-child(7n+1)) span{display:none}.labBar strong{position:fixed;top:70px;bottom:auto;right:10px;left:10px!important;text-align:center}.labTabs{scrollbar-width:thin}}
+
+</style></head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" fill="none"><path d="M2 24 18 33 34 24" stroke="#9f95ff" stroke-width="4.1" stroke-linejoin="round"/><path d="M2 17.5 18 26.5 34 17.5" stroke="#7969f2" stroke-width="4.1" stroke-linejoin="round"/><path d="M2 10 18 1.5 34 10Q36 11 34 12L18 20.8 2 12Q0 11 2 10" fill="#5b4be5"/></svg><span>Toolkit</span></div>
+<div class="div"></div><button id="project"><span></span><i data-i="down"></i></button>
+<button id="openLab" aria-haspopup="dialog"><i data-i="lab"></i>Data &amp; evals</button>
+<div class="actions"><span class="status"><i data-i="saved"></i><span>Saved locally</span></span><button class="soft" id="export" aria-label="Export"><i data-i="download"></i><span>Export</span></button><button class="primary" id="simulate" aria-label="Simulate"><i data-i="play"></i><span>Simulate</span></button></div>
+</header>
+<aside><div class="libtop"><div class="row"><h2>Service library</h2><button class="square" id="hide" title="Hide library"><i data-i="panel"></i></button></div>
+<button id="provider" class="provider soft"><svg width="34" height="25" viewBox="0 0 42 30"><text x="1" y="18" fill="#202c42" font-size="23" font-family="Arial" font-weight="600" letter-spacing="-1.4">aws</text><path d="M2 21Q18 33 36 22M31 21Q36 20 38 21L36 26" stroke="#ff9900" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg>Amazon Web Services<i data-i="down"></i></button>
+<div class="search"><i data-i="search"></i><input id="search" type="search" placeholder="Search services" aria-label="Search services"><span class="kbd">/</span></div></div>
+<div id="library"></div><div class="foot">Drag or click to add a service</div></aside>
+<main>
+<div id="board"><div id="world"><svg id="wires"></svg><div id="nodes"></div></div>
+<div class="empty" hidden><h2>Start a new design</h2><p>Add your first service from the library.</p><button id="example" class="soft">Load sales example</button></div></div>
+<button class="square soft" id="reopen" title="Show library"><i data-i="panel"></i></button>
+<button class="float" id="brief"><span class="badge"><i data-i="target"></i></span><div><b>Scenario</b><p>Combine daily sales files with product data to build a sales dashboard.</p></div><i data-i="down"></i></button>
+<div id="utilities"><button id="reset" class="soft" title="Reset canvas" aria-haspopup="dialog"><i data-i="reset"></i><span>Reset</span></button><button id="layout" class="soft" title="Auto layout"><i data-i="layout"></i><span>Auto layout</span></button><button id="focus" class="square soft" title="Focus mode"><i data-i="expand"></i></button></div>
+<div class="float bar" id="zoom"><button class="square" id="minus" title="Zoom out"><i data-i="minus"></i></button><button id="percent" title="Reset zoom">100%</button><button class="square" id="plus" title="Zoom in"><i data-i="plus"></i></button><div class="div"></div><button class="square" id="fit" title="Fit to canvas (F)"><i data-i="fit"></i></button></div>
+<div class="float bar" id="toolbar"><button class="square active" data-tool="select" title="Select (V)"><i data-i="pointer"></i></button><button class="square" data-tool="hand" title="Pan (H)"><i data-i="hand"></i></button><button class="square" data-tool="connect" title="Connect (C)"><i data-i="connect"></i></button><div class="div"></div><button class="square" id="undo" title="Undo (Ctrl+Z)"><i data-i="undo"></i></button><button class="square" id="redo" title="Redo (Ctrl+Y)"><i data-i="redo"></i></button><div class="div"></div><button class="square" id="help" title="Help (?)"><i data-i="help"></i></button></div>
+<svg id="map" class="float" aria-label="Canvas overview"></svg>
+<div class="box" id="popover" hidden></div><div id="toast" hidden role="status"></div><div id="run" class="box" hidden aria-live="polite"></div>
+</main>
+<div class="box" id="menu" hidden></div><input id="file" type="file" accept="application/json,.json" hidden><dialog id="modal"></dialog>
+<dialog id="dataLab" aria-label="Data and evaluations">
+ <div class="labNav"><div class="labTitle"><span class="badge"><i data-i="lab"></i></span>Data &amp; evals</div>
+ <div class="labSwitch"><small>Local workspace</small><button id="closeLab" class="soft"><i data-i="close"></i>Back to designer</button></div></div>
+ <div id="labRoot" class="labWrap"></div>
+</dialog>
+<script>
+'use strict';
+// Data lab. A new revision changes both the review key and the run history.
+const labVersion='1.0.0',labSeed=31047;
+const catalogue=[
+ ['Daily sales reporting','Beginner','Reporting','Combine daily sales files with product data to build a sales dashboard.','Report AUD revenue by sales date and category. Join on product_id. Every sale must contribute exactly once.','28 days × 6 categories, with totals matching the sales file.','sales products','Clean baseline'],
+ ['Incremental loads','Intermediate','Ingestion','Refresh a four-week sales table without reloading the entire history.','Load the initial 21 days, then apply the next extract. The second file overlaps the previous Sunday. Replaying it must leave the same result.','28,000 distinct sales after both loads, including 7,000 new IDs.','initial delta','Overlapping extract'],
+ ['Duplicate transactions','Beginner','Data quality','Remove duplicate transactions caused by a file replay.','Find repeated sale IDs and retain one complete record per ID. Reconcile the corrected revenue to the original sales ledger.','Remove 280 extra rows without losing any unique sales.','replayed','Duplicate rows'],
+ ['Late arrivals','Intermediate','Reliability','Correct closed daily totals when stores upload sales two days late.','Report by sale date in UTC, then update affected partitions as new records arrive. Include the final late deliveries after the reporting window.','560 delayed sales included once in their original sales days.','late stores','48-hour delay'],
+ ['Category history','Advanced','Modelling','Attribute each sale to the product category in effect when it was sold.','Join by product ID and the validity interval. A category change takes effect at midnight UTC on 19 January. The end date is exclusive.','One category per sale, with both versions used for each of 24 changed products.','sales history','Dimension changes'],
+ ['Customer segments','Beginner','Analytics','Group customers by their total four-week spend.','Include registered customers with no purchases. Use three bands in AUD, below $100, $100 to below $500 and $500 or more.','2,000 customers across three bands, with all revenue accounted for.','sales customers','Inactive customers'],
+ ['Stock reconciliation','Advanced','Reconciliation','Find differences between expected and counted stock at each store.','At store and product level subtract units sold from opening stock. Assume no transfers, returns or deliveries. Compare with the closing count.','60 stock discrepancies, each short by two units.','sales stock','Stock shortages'],
+ ['Schema evolution','Intermediate','Data quality','Ingest daily extracts after a point-of-sale schema change.','The second fortnight replaces amount_cents with amount_aud in dollars. Map both schemas to integer cents before aggregation.','28,000 normalised sales with no rounding loss or double conversion.','legacy current','Column and unit change'],
+ ['Historical backfill','Intermediate','Recovery','Repair a missing day in the warehouse without duplicating prior sales.','Identify the missing partition from the archive, restore only that date and design an idempotent rerun.','Recover 1,500 Sunday sales for 18 January, keeping all other rows intact.','warehouse archive','Missing partition'],
+ ['Traffic spike','Advanced','Streaming','Keep a live sales dashboard up to date when buffered sales arrive together.','Size a pipeline to handle 1,000 events arriving at the same second. Preserve event time and avoid dropping or counting a sale twice.','One burst of 1,000 events, 28,000 unique sales and unchanged revenue.','stream stores','Event burst']
+].map(([name,level,topic,brief,task,goal,files,condition],i)=>({id:'RET-'+String(i+1).padStart(3,'0'),name,level,topic,brief,task,goal,files:files.split(' '),condition,industry:'Retail',version:labVersion,seed:labSeed}));
+const dayMs=86400000, startDate=Date.UTC(2026,0,5),iso=t=>new Date(t).toISOString().slice(0,19)+'Z',dayOf=r=>r.sold_at.slice(0,10);
+const total=(rows,fn)=>rows.reduce((s,r)=>s+fn(r),0),distinct=(rows,k)=>new Set(rows.map(r=>r[k])).size;
+const nums=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
+const money=n=>(n/100).toLocaleString('en-AU',{style:'currency',currency:'AUD'}),fmt=n=>typeof n==='number'?n.toLocaleString('en-AU'):String(n);
+const cats=['Bakery','Dairy','Drinks','Household','Pantry','Produce'];
+const fileNotes={sales:'One row per sale. Amounts in AUD cents.',products:'Product catalogue and price in cents.',initial:'21-day initial load.',delta:'Incremental extract with one day of overlap.',replayed:'Sales file after a partial replay.',late:'Event and receipt times in UTC.',stores:'Store reference and state.',history:'Product category intervals. End date excluded.',customers:'All registered customer IDs and states.',stock:'Opening units and physical closing count.',legacy:'First fortnight, integer cents.',current:'Second fortnight, decimal dollars.',warehouse:'Incomplete warehouse extract.',archive:'Full recovery source.',stream:'Events sorted by receipt time.'};
+function generateRetail(seed=labSeed){
+ let x=seed>>>0;
+ const rand=n=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return Math.floor(x/4294967296*n)};
+ const states=['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'];
+ const stores=nums(50,i=>({store_id:i+1,state:states[i%8]})),customers=nums(2000,i=>({customer_id:i+1,state:states[rand(8)]}));
+ const products=nums(240,i=>({product_id:i+1,category:cats[i%6],price_cents:100+rand(3000)}));
+ const sales=[];let id=0;
+ for(let d=0;d<28;d++)for(let i=0;i<(d%7<5?800:1500);i++){
+   const p=products[rand(240)],units=1+rand(4),at=startDate+d*dayMs+(6*3600+rand(16*3600))*1000;
+   sales.push({sale_id:++id,sold_at:iso(at),received_at:iso(at+rand(90)*1000),store_id:1+rand(50),product_id:p.product_id,customer_id:1+rand(1900),units,amount_cents:p.price_cents*units})
+ }
+ const after=(r,days)=>Date.parse(r.sold_at)>=startDate+days*dayMs;
+ const initial=sales.filter(r=>!after(r,21)),delta=sales.filter(r=>after(r,20));
+ const replayed=sales.concat(sales.filter((_,i)=>i%100===0).map(r=>({...r})));
+ const late=sales.map((r,i)=>i%50?r:{...r,received_at:iso(Date.parse(r.sold_at)+2*dayMs)});
+ const history=products.flatMap(({product_id,category},i)=>{
+  const row={product_id,category,valid_from:'2026-01-05',valid_to:'2026-02-02'};
+  return i>=24?[row]:[{...row,valid_to:'2026-01-19'},{...row,valid_from:'2026-01-19',category:cats[(i+1)%6]}]
+ });
+ const sold=new Int32Array(12000);for(const r of sales)sold[(r.store_id-1)*240+r.product_id-1]+=r.units;
+ const stock=nums(12000,i=>({store_id:1+Math.floor(i/240),product_id:1+i%240,opening:100,counted:100-sold[i]-(i%200===0?2:0)}));
+ const legacy=sales.filter(r=>!after(r,14)),current=sales.filter(r=>after(r,14)).map(({amount_cents,...r})=>({...r,amount_aud:(amount_cents/100).toFixed(2)}));
+ const warehouse=sales.filter(r=>dayOf(r)!=='2026-01-18'),archive=sales;
+ const stream=sales.map((r,i)=>i<1000?{...r,received_at:'2026-01-06T23:00:00Z'}:r).sort((a,b)=>a.received_at<b.received_at?-1:a.received_at>b.received_at?1:0);
+ return {sales,products,stores,customers,initial,delta,replayed,late,history,stock,legacy,current,warehouse,archive,stream}
+}
+const fileSizes={sales:28000,products:240,stores:50,customers:2000,initial:21000,delta:8500,replayed:28280,late:28000,history:264,stock:12000,legacy:14000,current:14000,warehouse:26500,archive:28000,stream:28000};
+const salesColumns='sale_id sold_at received_at store_id product_id customer_id units amount_cents';
+const schemas={products:'product_id category price_cents',stores:'store_id state',customers:'customer_id state',history:'product_id category valid_from valid_to',stock:'store_id product_id opening counted',current:salesColumns.replace('amount_cents','amount_aud')};
+const schema=f=>(schemas[f]||salesColumns).split(' ');
+function evaluateRetail(files){
+ const results=[],base=files.sales,byId=new Map(base.map(r=>[r.sale_id,r])),prices=new Map(files.products.map(p=>[p.product_id,p.price_cents]));
+ const dollars=r=>r.amount_cents,ledger=total(base,dollars),validInt=(n,max)=>Number.isInteger(n)&&n>0&&n<=max;
+ const fingerprint=rows=>{let h=2166136261;for(const row of rows){const s=JSON.stringify(row);for(let j=0;j<s.length;j++)h=Math.imul(h^s.charCodeAt(j),16777619)}return (h>>>0).toString(16).padStart(8,'0')};
+ const profiles={};
+ for(const [file,rows] of Object.entries(files)){
+  const cols=schema(file),shape=cols.join('|');let missing=0,bad=0;
+  for(const r of rows){if(Object.keys(r).join('|')!==shape)bad++;for(const k of cols)if(r[k]==null||String(r[k]).trim()==='')missing++}
+  profiles[file]={rows:rows.length,columns:cols,missing,bad,signature:fingerprint(rows)}
+ }
+ for(const p of catalogue){
+  const checks=[],id=p.id,check=(name,expected,actual,group='Integrity')=>checks.push({name,expected,actual,group,ok:actual===expected});
+  for(const f of p.files){
+   const m=profiles[f];check(f+'.csv rows',fileSizes[f],m.rows,'Structure');check(f+' · invalid row layouts',0,m.bad,'Structure');check(f+' · empty required values',0,m.missing,'Completeness');
+   if(reference[f])check(f+' · baseline fingerprint',reference[f],m.signature,'Reproducibility')
+  }
+  const inputs=p.files.filter(f=>!['products','stores','customers','history','stock'].includes(f));
+  const rows=inputs.flatMap(f=>files[f]),unique=new Map(rows.map(r=>[r.sale_id,r]));
+  const cents=r=>r.amount_cents??Math.round(Number(r.amount_aud)*100);
+  check('Unique sales across inputs',28000,unique.size);
+  check('Extra occurrences across files',id==='RET-002'?1500:id==='RET-003'?280:id==='RET-009'?26500:0,rows.length-unique.size,'Scenario');
+  let badKeys=0,badValue=0,badTime=0,conflicts=0;
+  const days=new Set(),stores=new Set(),products=new Set();
+  for(const r of rows){
+   if(!validInt(r.sale_id,28000)||!validInt(r.store_id,50)||!validInt(r.customer_id,2000)||!prices.has(r.product_id))badKeys++;
+   if(!validInt(r.units,4)||cents(r)!==r.units*prices.get(r.product_id))badValue++;
+   const at=Date.parse(r.sold_at),seen=Date.parse(r.received_at);
+   if(!(at>=startDate&&at<startDate+28*dayMs&&seen>=at&&seen<startDate+30*dayMs))badTime++;
+   const b=byId.get(r.sale_id);if(!b||b.amount_cents!==cents(r)||['store_id','product_id','customer_id','units','sold_at'].some(k=>b[k]!==r[k]))conflicts++;
+   days.add(String(r.sold_at).slice(0,10));stores.add(r.store_id);products.add(r.product_id)
+  }
+  check('Invalid IDs or missing references',0,badKeys);check('Quantity × price mismatches',0,badValue,'Accuracy');check('Invalid event or receipt times',0,badTime,'Timeliness');check('Conflicts with source ledger',0,conflicts,'Accuracy');
+  check('Stores represented',50,stores.size,'Coverage');check('Products represented',240,products.size,'Coverage');check('Trading days represented',28,days.size,'Coverage');
+  const canonical=[...unique.values()];
+  check('Distinct sales revenue (cents)',reference.ledger??ledger,total(canonical,cents),'Accuracy');
+  function scenario(name,exp,actual){check(name,exp,actual,'Scenario')}
+  switch(id){
+   case 'RET-001':{
+    const lookup=new Map(files.products.map(r=>[r.product_id,r.category]));
+    scenario('Unique catalogue keys',240,lookup.size);
+    scenario('Sale date and category groups',168,new Set(base.map(r=>dayOf(r)+'/'+lookup.get(r.product_id))).size);
+    scenario('Weekend sales',12000,base.filter(r=>[0,6].includes(new Date(r.sold_at).getUTCDay())).length);break
+   }
+   case 'RET-002':{
+    const first=new Set(files.initial.map(r=>r.sale_id));
+    scenario('New IDs in delta',7000,files.delta.filter(r=>!first.has(r.sale_id)).length);
+    scenario('Overlapping rows on 25 January',1500,files.delta.filter(r=>first.has(r.sale_id)&&dayOf(r)==='2026-01-25').length);break
+   }
+   case 'RET-003':{
+    const seen=new Map(),duplicates=new Set();let changed=0;
+    for(const r of rows){if(seen.has(r.sale_id)){duplicates.add(r.sale_id);if(JSON.stringify(seen.get(r.sale_id))!==JSON.stringify(r))changed++}seen.set(r.sale_id,r)}
+    scenario('Distinct duplicated IDs',280,duplicates.size);scenario('Altered copies',0,changed);break
+   }
+   case 'RET-004':{
+    const lags=rows.map(r=>Date.parse(r.received_at)-Date.parse(r.sold_at));
+    scenario('Delayed by exactly 48 hours',560,lags.filter(t=>t===2*dayMs).length);
+    scenario('Other delays over 90 seconds',0,lags.filter(t=>t>90000&&t!==2*dayMs).length);break
+   }
+   case 'RET-005':{
+    const ranges=new Map();for(const h of files.history){if(!ranges.has(h.product_id))ranges.set(h.product_id,[]);ranges.get(h.product_id).push(h)}
+    scenario('Products with a category change',24,[...ranges.values()].filter(a=>a.length===2&&a[0].category!==a[1].category&&a[0].valid_to===a[1].valid_from).length);
+    const used=new Set();let unmatched=0;
+    for(const r of base){const date=dayOf(r),hits=(ranges.get(r.product_id)||[]).filter(h=>h.valid_from<=date&&h.valid_to>date);if(hits.length!==1)unmatched++;else used.add(hits[0])}
+    scenario('Sales with zero or multiple versions',0,unmatched);scenario('Versions used by sales',264,used.size);break
+   }
+   case 'RET-006':{
+    const spend=new Map(files.customers.map(r=>[r.customer_id,0]));
+    for(const r of base)spend.set(r.customer_id,spend.get(r.customer_id)+r.amount_cents);
+    scenario('Unique customers',2000,spend.size);scenario('Customers without purchases',100,[...spend.values()].filter(v=>v===0).length);
+    scenario('Populated spend bands',3,new Set([...spend.values()].map(v=>v<10000?0:v<50000?1:2)).size);break
+   }
+   case 'RET-007':{
+    const units=new Map(),key=r=>r.store_id+'/'+r.product_id;
+    for(const r of base)units.set(key(r),(units.get(key(r))||0)+r.units);
+    const diffs=files.stock.map(r=>r.opening-(units.get(key(r))||0)-r.counted);
+    scenario('Store and product pairs',12000,new Set(files.stock.map(key)).size);scenario('Two-unit shortages',60,diffs.filter(n=>n===2).length);
+    scenario('Other discrepancies',0,diffs.filter(n=>n!==2&&n!==0).length);break
+   }
+   case 'RET-008':
+    scenario('Old schema on or after 19 January',0,files.legacy.filter(r=>dayOf(r)>='2026-01-19').length);
+    scenario('Valid dollar amounts from 19 January',14000,files.current.filter(r=>dayOf(r)>='2026-01-19'&&/^\d+\.\d{2}$/.test(r.amount_aud)).length);break;
+   case 'RET-009':{
+    const held=new Set(files.warehouse.map(r=>r.sale_id)),missing=files.archive.filter(r=>!held.has(r.sale_id));
+    scenario('Sales to recover',1500,missing.length);scenario('Missing outside 18 January',0,missing.filter(r=>dayOf(r)!=='2026-01-18').length);break
+   }
+   case 'RET-010':{
+    const seconds=new Map();for(const r of rows)seconds.set(r.received_at,(seconds.get(r.received_at)||0)+1);
+    scenario('Peak events per second',1000,Math.max(...seconds.values()));scenario('Seconds above 100 events',1,[...seconds.values()].filter(n=>n>100).length);
+    scenario('Out-of-order receipt timestamps',0,rows.filter((r,i)=>i&&r.received_at<rows[i-1].received_at).length);break
+   }
+  }
+  const failed=checks.filter(c=>!c.ok).length;
+  results.push({id,checks,failed,rows:rows.length+total(p.files.filter(f=>!inputs.includes(f)),f=>files[f].length),signature:p.files.map(f=>profiles[f].signature).join('-')})
+ }
+ return {profiles,results,ledger}
+}
+// Regression fingerprints for the fixed v1 seed. These flag changes, not real-world fidelity.
+const reference=Object.freeze({"ledger":116939600,"sales":"acda8730","products":"066a21da","stores":"a41d96b3","customers":"1da67735","initial":"d4f405d7","delta":"c47b1d52","replayed":"2e5728e6","late":"dde7d9a2","history":"b75b6a07","stock":"18aeca86","legacy":"cacbc538","current":"acf90273","warehouse":"a7acb17d","archive":"acda8730","stream":"5d743089"});
+
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const glyph={
+ lab:'M3 3v18h18M8 16v-5m5 5V5m5 11V8',right:'M9 6l6 6-6 6',back:'M15 6l-6 6 6 6',
+ reset:'M3 4v6h6M3.4 10a9 9 0 1 1 1.5 7',
+ down:'M6 9l6 6 6-6',panel:'M4 3h16q2 0 2 2v14q0 2-2 2H4q-2 0-2-2V5q0-2 2-2M9 3v18',
+ saved:'M7 18H5a4 4 0 0 1-1-7.9A7.5 7.5 0 0 1 18.7 9a4.5 4.5 0 0 1-.7 9M8 15l3 3 5-6',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4',play:'M6 5Q6 3 8 4L20 11Q21 12 20 13L8 20Q6 21 6 19Z',
+ search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
+ target:'M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 6-6m0 0h3l2-3h-3V0l-3 3v3Z',
+ layout:'M2 9h6v6H2zM16 3h6v6h-6zM16 15h6v6h-6zM8 12h4m4-6h-4v12h4',
+ expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',collapse:'M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3',
+ minus:'M5 12h14',plus:'M5 12h14M12 5v14',fit:'M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5M8 8h8v8H8z',
+ pointer:'M4 3l17 8-7 2.8L11 21Z',hand:'M7 13V6a1.8 1.8 0 1 1 3.6 0v5-7a1.8 1.8 0 1 1 3.6 0v7-5a1.8 1.8 0 1 1 3.6 0v6-3a1.7 1.7 0 0 1 3.4 0v5q0 8-7 8h-2q-4 0-6-4l-3-5q-1-3 2-2l2 2',
+ connect:'M8 18H5a2 2 0 1 1 0-4h3zm0-2h3q2 0 2-2v-4q0-2 2-2h2m0-2h3a2 2 0 1 1 0 4h-3z',
+ undo:'M9 5 3 11l6 6m-6-6h12q6 0 6 7',redo:'M15 5l6 6-6 6m6-6H9q-6 0-6 7',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0m-13-3a3 3 0 1 1 5 2q-2 1-2 3m0 3h.01',
+ edit:'M4 16 16 4a3 3 0 0 1 4 4L8 20l-5 1zM14 6l4 4',copy:'M9 9h12v12H9zM5 15H3V3h12v2',trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',close:'M6 6l12 12M18 6 6 18',check:'M4 12l5 5L20 6',file:'M5 3h10l4 4v14H5ZM14 3v5h5M9 13h6m-6 4h4',image:'M3 3h18v18H3zM3 18l6-6 4 4 3-3 5 5M15 8h1v1h-1z'
+};
+const ico=k=>'<svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="'+glyph[k]+'" '+(['pointer','play'].includes(k)?'fill="currentColor"':'')+'/></svg>';
+all('[data-i]').forEach(el=>el.outerHTML=ico(el.dataset.i));
+all('[title]').forEach(el=>el.setAttribute('aria-label',el.title));
+const groups={'Storage & database':['s3','rds','redshift','dynamo'],'Compute & processing':['lambda','glue','ec2','emr'],'Analytics':['athena','qs','kinesis','firehose'],'Integration':['step','event','sqs','sns']};
+const colors={green:['#248316','#89c92b'],blue:['#254bd1','#558fff'],purple:['#6221cd','#b34cf5'],orange:['#e66908','#ffae23'],pink:['#ba1266','#fd5296'],cyan:['#007caf','#22c4de']};
+const services={
+s3:['S3','Amazon S3','green','Object storage','Stores files such as CSV exports, logs or Parquet datasets.','M7 10Q24 3 41 10L37 37Q24 45 11 37ZM7 10Q24 17 41 10M9 20q15 7 30 0M10 32q14 7 28 0M13 18q11 4 22 0M15 27h2m4 1h2'],
+rds:['RDS','Amazon RDS','blue','Relational database','Provides relational tables, such as the catalogue of products and categories.','M10 12C10 4 38 4 38 12S10 20 10 12V36C10 44 38 44 38 36V12M10 20C10 28 38 28 38 20M10 28C10 36 38 36 38 28M5 15v18m38-18v18'],
+redshift:['Redshift','Amazon Redshift','purple','Data warehouse','Loads and organises data for analytical SQL queries.','M17 10l7-4 7 4v28l-7 4-7-4zM24 6v36M17 12l-7 3v18l7 3m14-24 7 3v18l-7 3m-21-19-5 2v10l5 2m28-14 5 2v10l-5 2M20.5 15v18m7-18v18'],
+dynamo:['DynamoDB','DynamoDB','blue','Key-value store','Stores application records by key with low-latency access.','M8 11C8 4 35 4 35 11S8 18 8 11V35Q9 42 26 40M35 11v8M8 20q9 5 20 2M8 29q6 4 13 3M34 18 24 32h8l-3 10 13-16h-9z'],
+lambda:['Lambda','AWS Lambda','orange','Function','Runs small pieces of code in response to events.','M15 7h10l12 29h5v6H32L21 13h-6zM19 19 6 42h8l9-16Z'],
+glue:['Glue','AWS Glue','purple','ETL job','Reads sources, cleans data and joins records before writing to a destination.','M6 8v7l14 14v11l8-4v-7l14-14V8M6 8l14 14v7m22-21L28 22v7m-8-7h8M13 7l11 11L35 7M21 8l3 3 3-3M14 32l-6 6m8-2-6 6m24-10 6 6m-8-2 6 6'],
+ec2:['EC2','Amazon EC2','orange','Virtual server','Hosts custom ingestion scripts, jobs and applications.','M11 11H37V37H11zM17 17h14v14H17zM16 6v5m8-5v5m8-5v5M16 37v5m8-5v5m8-5v5M6 16h5m-5 8h5m-5 8h5M37 16h5m-5 8h5m-5 8h5'],
+emr:['EMR','Amazon EMR','purple','Spark cluster','Processes large datasets with distributed frameworks such as Spark.','M24 5 34 10 24 15 14 10zM14 10v10l10 5 10-5V10M24 15v10M14 21 5 26 15 31 24 26 33 31 43 26 34 21M5 26v10l10 6 9-6 9 6 10-6V26M15 31v11m9-16v10m9-5v11'],
+athena:['Athena','Amazon Athena','purple','SQL query','Runs SQL queries against data stored in S3.','M6 34V17h5v17m5-11V8h5v12m5-2v-5h5v5M6 39h14M36 35l7 7M39 29a9 9 0 1 1-18 0 9 9 0 1 1 18 0M26 31l4-5 4 3'],
+qs:['QuickSight','Amazon QuickSight','cyan','BI dashboard','Turns query results into charts for the sales team.','M9 27V14Q9 8 15 8H33Q39 8 39 14V29Q39 35 33 35H17L9 42V27M15 28v-6h4v6zM23 28V18h4v10zM31 28V13h3v15z'],
+kinesis:['Kinesis','Amazon Kinesis','purple','Data stream','Ingests and delivers streams of events.','M6 9c19 0 17 30 36 30M6 16c17 0 18 16 36 16M6 24h36M6 32c17 0 18-16 36-16M6 39C25 39 23 9 42 9'],
+firehose:['Data Firehose','Data Firehose','purple','Stream delivery','Delivers incoming records to storage or analytical destinations.','M6 12h16q15 0 15 17M6 18h16q9 0 9 11M6 24h16q3 0 3 5M21 29h20v5H21zM25 37v4m6-4v6m6-6v4'],
+step:['Step Functions','Step Functions','pink','Workflow','Coordinates a sequence of tasks and handles retries.','M6 6h12v10H6zM30 19h12v10H30zM6 32h12v10H6zM18 11h18v8M30 24H12v8M9 21l3 3 3-3M33 16l3 3 3-3'],
+event:['EventBridge','EventBridge','pink','Event routing','Routes events or schedules tasks.','M13 13 5 24l8 11m22-22 8 11-8 11M21 8h6v8h-6zM21 32h6v8h-6zM14 21h20v6H14zM24 16v5m0 6v5'],
+sqs:['SQS','Amazon SQS','pink','Message queue','Buffers messages for asynchronous processing.','M7 8v32m34-32v32M3 8h8m26 0h8M3 40h8m26 0h8M13 13h22v22H13zM19 19h10v10H19z'],
+sns:['SNS','Amazon SNS','pink','Notification','Publishes notifications to topic subscribers.','M12 20v-3a12 12 0 0 1 24 0v3l4 10H8zM19 34q5 12 10 0M5 17q0-7 5-11m33 11q0-7-5-11']
+};
+function art(type){const [a,b]=colors[services[type][2]];return '<span class="service" style="background:linear-gradient(45deg,'+a+','+b+')"><svg viewBox="0 0 48 48"><path fill="none" stroke="white" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" d="'+services[type][5]+'"/></svg></span>'}
+const board=$('#board'),world=$('#world'),modal=$('#modal'),menu=$('#menu'),pop=$('#popover'),map=$('#map'),W=178,H=142;
+const workspaceKey=id=>'toolkit.aws.v1'+(id==='main'?'':'.'+id);
+let workspace='main';
+try{const active=localStorage.getItem('toolkit.active');if(catalogue.some(p=>p.id===active))workspace=active}catch{}
+let key=workspaceKey(workspace);
+const starter=()=>({name:'Daily sales pipeline',scenario:true,nodes:[
+{id:1,t:'s3',x:0,y:0,label:'Daily sales CSV'},
+{id:2,t:'rds',x:0,y:248,label:'Product catalogue'},
+{id:3,t:'glue',x:300,y:124,label:'Clean & join'},
+{id:4,t:'redshift',x:600,y:124,label:'Sales warehouse'},
+{id:5,t:'qs',x:900,y:124,label:'Sales dashboard'}
+],edges:[{a:1,b:3,label:'CSV'},{a:2,b:3,label:'JDBC'},{a:3,b:4,label:'Load'},{a:4,b:5,label:'SQL'}]});
+const blank=()=>({name:'Untitled design',scenario:false,nodes:[],edges:[]});
+let data=starter(),past=[],future=[],selection=null,tool='select',drag=null,pending=null,space=false,tx=0,ty=0,z=1,notice,timer,running=false,lit=[],auto=true,focus=false,oldClosed=false;
+function validate(d){
+ const ids=new Set(),pairs=new Set(),txt=(s,n)=>typeof s==='string'&&s.length<=n;
+ if(!txt(d.name,60)||!Array.isArray(d.nodes)||!Array.isArray(d.edges)||d.nodes.length>500||d.edges.length>2500)throw Error();
+ for(let n of d.nodes){if(!Object.hasOwn(services,n.t)||typeof n.t!=='string'||!txt(n.label,40)||![n.x,n.y].every(x=>Number.isFinite(x)&&Math.abs(x)<1e6)||!Number.isInteger(n.id)||n.id<=0||n.id>1e8||ids.has(n.id))throw Error();ids.add(n.id)}
+ for(let e of d.edges){let k=e.a+'-'+e.b;if(!ids.has(e.a)||!ids.has(e.b)||e.a===e.b||!txt(e.label,24)||pairs.has(k))throw Error();pairs.add(k)}
+ return d
+}
+try{if(localStorage.getItem(key))data=validate(JSON.parse(localStorage.getItem(key)))}catch{}
+if(workspace!=='main'&&data.problemId!==workspace)data={...blank(),name:catalogue.find(p=>p.id===workspace).name,scenario:true,problemId:workspace};
+const node=id=>data.nodes.find(n=>n.id===id), edgeID=e=>e.a+'-'+e.b, selectedEdge=()=>data.edges.find(e=>edgeID(e)===selection),snap=()=>JSON.stringify(data);
+function save(){try{localStorage.setItem(key,snap())}catch{$('.status').textContent='Session only'}}
+function commit(before,refit=false){if(before!==snap()){past.push(before);if(past.length>80)past.shift();future=[];save()}render();if(refit)fit()}
+function historyMove(from,to){if(!from.length)return;stop();to.push(snap());data=JSON.parse(from.pop());selection=pending=drag=null;save();render();fit()}
+function toast(s){clearTimeout(notice);$('#toast').hidden=false;$('#toast').textContent=s;notice=setTimeout(()=>$('#toast').hidden=true,2600)}
+function library(){
+ const q=$('#search').value.trim().toLowerCase();
+ $('#library').innerHTML=Object.entries(groups).map(([group,types])=>{
+ const items=types.filter(t=>[t,group,...services[t].slice(0,2),...services[t].slice(3,5)].join(' ').toLowerCase().includes(q));
+ return items.length?'<details open><summary>'+group+ico('down')+'</summary><div class="tiles">'+items.map(t=>'<button class="tile" data-type="'+t+'" title="'+services[t][4]+'">'+art(t)+services[t][0]+'</button>').join('')+'</div></details>':''}).join('')||'<p class="foot">No matching services</p>';
+}
+$('#search').oninput=library;
+const point=(x,y)=>{let r=board.getBoundingClientRect();return {x:(x-r.left-tx)/z,y:(y-r.top-ty)/z}};
+const local=e=>point(e.clientX,e.clientY),clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+function bounds(){const ns=data.nodes;if(!ns.length)return {x:0,y:0,w:W,h:H};
+ const x=Math.min(...ns.map(n=>n.x)),y=Math.min(...ns.map(n=>n.y));return {x,y,w:Math.max(...ns.map(n=>n.x))-x+W,h:Math.max(...ns.map(n=>n.y))-y+H}}
+function fit(){
+ auto=true;
+ const {x,y,w,h}=bounds(),cw=board.clientWidth,ch=board.clientHeight,small=cw<=800;
+ let top=(!$('#brief').hidden&&innerWidth>800?$('#brief').offsetHeight+40:70),bottom=innerWidth<=800?146:88;
+ z=Math.min(1.18,(cw-(small?46:80))/w,Math.max(120,ch-top-bottom)/h);
+ if(z>1&&z<1.05)z=1;
+ tx=(cw-w*z)/2-x*z;ty=(ch-h*z+top-bottom)/2-y*z;view()
+}
+function zoomTo(f,x=board.clientWidth/2,y=board.clientHeight/2){auto=false;f=clamp(f,.12,2.5);tx=x-(x-tx)*f/z;ty=y-(y-ty)*f/z;z=f;view()}
+function view(){world.style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')';board.style.backgroundPosition=tx+'px '+ty+'px';let step=z*22;while(step<13)step*=2;board.style.backgroundSize=step+'px '+step+'px';$('#percent').textContent=Math.round(z*100)+'%';mini();toolbar()}
+function route(x,y,X,Y){
+ const dx=X-x,dy=Y-y;
+ if(dx>=44){const r=dx*.52;return 'M'+x+' '+y+'C'+(x+r)+' '+y+' '+(X-r)+' '+Y+' '+X+' '+Y}
+ const mid=Math.abs(dy)>H+30?(y+Y)/2:Math.min(y,Y)-H/2-40;
+ return 'M'+x+' '+y+'C'+(x+68)+' '+y+' '+(x+68)+' '+mid+' '+(x+20)+' '+mid+'H'+(X-20)+'C'+(X-68)+' '+mid+' '+(X-68)+' '+Y+' '+X+' '+Y
+}
+function curve(e){const a=node(e.a),b=node(e.b);return route(a.x+W,a.y+H/2,b.x-10,b.y+H/2)}
+function drawWires(){
+ $('#wires').innerHTML='<defs><marker id="arr" markerWidth="9" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path fill="#796ddc" d="M0 0L9 5 0 10Z"/></marker></defs>'+data.edges.map(e=>{
+ const a=node(e.a),b=node(e.b),id=edgeID(e),x=(a.x+W+b.x)/2,y=(b.x-a.x-W<54&&Math.abs(a.y-b.y)<=H+30)?Math.min(a.y,b.y)-40:(a.y+b.y+H)/2,w=e.label.length*7.7+20,d=curve(e);
+ return '<g class="edge '+(selection===id?'sel ':'')+(lit.includes(e.b)?'lit':'')+'" data-edge="'+id+'"><path class="wire" d="'+d+'" marker-end="url(#arr)"/><path class="hit" d="'+d+'"/>'+(e.label?'<g class="label" transform="translate('+x+' '+y+')"><rect x="'+(-w/2)+'" y="-12" rx="7" height="24" width="'+w+'"/><text text-anchor="middle" y="4.5">'+esc(e.label)+'</text></g>':'')+'</g>'}).join('')+'<path class="wire" id="temp" stroke-dasharray="6 5"/>';
+}
+function card(n){let title=services[n.t][1];return art(n.t)+'<b>'+title+'</b><small title="'+esc(n.label)+'">'+esc(n.label)+'</small>'}
+function render(){
+ const problem=currentCase();
+ $('#brief b').textContent=problem?problem.id:'Scenario';
+ $('#brief p').textContent=problem?.brief||'Combine daily sales files with product data to build a sales dashboard.';
+ $('#example').textContent=problem?'View inputs & checks':'Load sales example';
+ $('.empty h2').textContent=problem?.name||'Start a new design';
+ $('#project span').textContent=data.name;$('#brief').hidden=!data.scenario||focus;$('.empty').hidden=!!data.nodes.length;
+ $('#undo').disabled=!past.length;$('#redo').disabled=!future.length;$('#layout').disabled=!data.nodes.length;
+ board.className=tool+(pending?' linking':'');
+ $('#nodes').innerHTML=data.nodes.map(n=>'<div tabindex="0" class="node '+(selection===n.id||pending===n.id?'sel ':'')+(lit.includes(n.id)?'lit':'')+'" data-id="'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px">'+card(n)+['in','out'].map(dir=>'<button class="port '+dir+(data.edges.some(e=>e[dir==='in'?'b':'a']===n.id)?' used':'')+'" aria-label="'+dir+' port for '+esc(n.label)+'"></button>').join('')+'</div>').join('');
+ drawWires();mini();toolbar()
+}
+function mini(){
+ if(!map.clientWidth)return;
+ const b=bounds(),vx=-tx/z,vy=-ty/z,vw=board.clientWidth/z,vh=board.clientHeight/z,x=Math.min(b.x,vx)-24,y=Math.min(b.y,vy)-24;
+ map.setAttribute('viewBox',[x,y,Math.max(vx+vw,b.x+b.w)-x+24,Math.max(vy+vh,b.y+b.h)-y+24].join(' '));
+ map.innerHTML='<rect x="'+vx+'" y="'+vy+'" width="'+vw+'" height="'+vh+'" rx="22" fill="#f4f3ff" stroke="#c6c1f8" stroke-width="8"/>'+data.edges.map(e=>'<path d="'+curve(e)+'" fill="none" stroke="#afa8df" stroke-width="12"/>').join('')+data.nodes.map(n=>'<rect x="'+n.x+'" y="'+n.y+'" width="'+W+'" height="'+H+'" rx="24" fill="'+colors[services[n.t][2]][1]+'" opacity=".82"/>').join('')
+}
+function toolbar(){
+ const n=node(selection),e=selectedEdge();pop.hidden=true;if((!n&&!e)||pending||drag||running)return;
+ const a=n||node(e.a),b=n||node(e.b);
+ let x=tx+z*((a.x+b.x+W)/2),y=ty+z*(n?n.y:(a.y+b.y+H)/2);
+ if(x<0||y<0||x>board.clientWidth||y>board.clientHeight)return;
+ pop.innerHTML=[['edit','Edit label'],...(n?[['connect','Connect from here'],['copy','Duplicate']]:[]),['trash','Delete']].map(([k,title])=>'<button class="square '+(k==='trash'?'danger':'')+'" title="'+title+'" data-action="'+k+'">'+ico(k)+'</button>').join('');
+ pop.hidden=false;pop.style.left=clamp(x-pop.offsetWidth/2,5,board.clientWidth-pop.offsetWidth-5)+'px';pop.style.top=(y<65?y+(n?H*z:12)+10:y-56)+'px'
+}
+function mode(m){tool=m;pending=selection=null;all('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===m));render()}
+function remove(){
+ if(!selection)return;let prev=snap();data.nodes=data.nodes.filter(n=>n.id!==selection);data.edges=data.edges.filter(e=>![e.a,e.b,edgeID(e)].includes(selection));selection=pending=null;commit(prev)
+}
+function add(t,p,label){
+ stop();if(innerWidth<=800)togglePanel(true);
+ let before=snap(),id=Math.max(0,...data.nodes.map(n=>n.id))+1;
+ let x=(board.clientWidth/2-tx)/z-W/2,y=(board.clientHeight/2-ty)/z-H/2;
+ if(!p){
+ let candidates=[];for(let i=-5;i<=5;i++)for(let j=-4;j<=4;j++)candidates.push({x:x+i*214,y:y+j*178});
+ candidates.sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));
+ const free=c=>data.nodes.every(n=>Math.abs(c.x-n.x)>W+20||Math.abs(c.y-n.y)>H+20);
+ let pos=candidates.find(c=>free(c)&&tx+c.x*z>5&&tx+(c.x+W)*z<board.clientWidth-5&&ty+c.y*z>110&&ty+(c.y+H)*z<board.clientHeight-85)||candidates.find(free)||{x:bounds().x+bounds().w+90,y:0};x=pos.x;y=pos.y
+ }else{x=p.x-W/2;y=p.y-H/2}
+ const n={id,t,x:Math.round(x),y:Math.round(y),label:label||services[t][3]};
+ data.nodes.push(n);mode('select');selection=id;auto=false;commit(before,!p&&(tx+x*z<0||tx+(x+W)*z>board.clientWidth||ty+y*z<100||ty+(y+H)*z>board.clientHeight-70))
+}
+function link(a,b){
+ pending=selection=null;if(a===b||data.edges.some(e=>e.a===a&&e.b===b)){toast(a===b?'Choose a different service.':'These services are already connected.');render();return}
+ const prev=snap();data.edges.push({a,b,label:''});selection=a+'-'+b;$('#toast').hidden=true;commit(prev)
+}
+function startLink(id){pending=id;selection=null;render();toast('Select the destination service.')}
+pop.onclick=e=>{
+ const action=e.target.closest('button')?.dataset.action,n=node(selection);
+ if(action==='edit')edit();if(action==='trash')remove();if(action==='connect')startLink(selection);if(action==='copy')add(n.t,null,n.label)
+};
+function begin(e,props){drag={sx:e.clientX,sy:e.clientY,pid:e.pointerId,...props};document.body.setPointerCapture(e.pointerId);pop.hidden=true;e.preventDefault()}
+$('#library').onpointerdown=e=>{
+ let tile=e.target.closest('.tile');if(!tile||e.button||drag)return;stop();
+ begin(e,{kind:'add',t:tile.dataset.type})
+};
+$('#library').onclick=e=>{if(e.detail===0&&e.target.closest('.tile'))add(e.target.closest('.tile').dataset.type)};
+board.onpointerdown=e=>{
+ if(e.button>1||drag||e.target.closest('.empty'))return;
+ stop();let id=Number(e.target.closest('.node')?.dataset.id),edge=e.target.closest('.edge')?.dataset.edge;
+ if(e.button!==1&&!space&&tool!=='hand'){
+ if(id&&pending){link(pending,id);return}
+ if(id&&(tool==='connect'||e.target.closest('.port'))){let reverse=!!e.target.closest('.in');pending=id;selection=null;begin(e,{kind:'wire',id,reverse});render();return}
+ if(id){
+ const n=node(id);selection=id;begin(e,{kind:'move',id,x:n.x,y:n.y,before:snap()});render();return
+ }
+ if(edge){pending=null;selection=edge;render();return}
+ }
+ pending=selection=null;begin(e,{kind:'pan',x:tx,y:ty});render()
+};
+function recenter(e){
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(drag.matrix);tx=board.clientWidth/2-p.x*z;ty=board.clientHeight/2-p.y*z;auto=false;view()
+}
+map.onpointerdown=e=>{if(drag)return;begin(e,{kind:'map',matrix:map.getScreenCTM().inverse()});recenter(e)};
+document.addEventListener('pointermove',e=>{
+ const d=drag;if(!d||d.pid!==e.pointerId)return;
+ let dx=e.clientX-d.sx,dy=e.clientY-d.sy;if(!d.moved&&Math.hypot(dx,dy)<4)return;d.moved=true;
+ if(d.kind==='map'){recenter(e);return}
+ if(d.kind==='wire'){
+ const n=node(d.id),p=local(e);
+ $('#temp').setAttribute('d',d.reverse?route(p.x,p.y,n.x,n.y+H/2):route(n.x+W,n.y+H/2,p.x,p.y));return
+ }
+ document.body.classList.add('dragging');
+ if(d.kind==='add'){
+ if(!d.ghost){d.ghost=document.createElement('div');d.ghost.className='ghost node';d.ghost.innerHTML=card({t:d.t,label:services[d.t][3]});document.body.append(d.ghost)}
+ d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';return
+ }
+ auto=false;
+ if(d.kind==='pan'){tx=d.x+dx;ty=d.y+dy;view();return}
+ const n=node(d.id);n.x=Math.round(d.x+dx/z);n.y=Math.round(d.y+dy/z);
+ for(let other of data.nodes){if(other===n)continue;if(Math.abs(n.x-other.x)<6/z)n.x=other.x;if(Math.abs(n.y-other.y)<6/z)n.y=other.y}
+ let el=$('[data-id="'+n.id+'"]');el.style.left=n.x+'px';el.style.top=n.y+'px';drawWires();mini()
+});
+function endDrag(e,cancel=false){
+ const d=drag;if(!d||e&&d.pid!==e.pointerId)return;drag=null;document.body.classList.remove('dragging');d.ghost?.remove();
+ if(document.body.hasPointerCapture(d.pid))document.body.releasePointerCapture(d.pid);
+ if(cancel){if(d.before)data=JSON.parse(d.before);pending=null;render();return}
+ let target=document.elementFromPoint(e.clientX,e.clientY);
+ if(d.kind==='add'){if(!d.moved)add(d.t);else if(board.contains(target))add(d.t,local(e));return}
+ if(d.kind==='move'){commit(d.before);return}
+ if(d.kind==='wire'){
+ const id=Number(target?.closest('[data-id]')?.dataset.id);
+ if(!d.moved){startLink(d.id);return}
+ if(id&&id!==d.id){if(d.reverse)link(id,d.id);else link(d.id,id);return}
+ pending=null;render()
+ }
+}
+document.addEventListener('pointerup',e=>endDrag(e));document.addEventListener('pointercancel',e=>endDrag(e,true));
+board.addEventListener('wheel',e=>{e.preventDefault();if(drag)return;let r=board.getBoundingClientRect();zoomTo(z*Math.exp(-.0015*e.deltaY),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+function show(title,content,buttons=[],icon=''){
+ modal.innerHTML='<div class="dialoghead">'+icon+'<h2>'+esc(title)+'</h2><button class="square" title="Close">'+ico('close')+'</button></div>'+content+'<footer>'+buttons.map(([label],i)=>'<button class="'+(i===buttons.length-1?'primary':'soft')+'">'+label+'</button>').join('')+'</footer>';
+ modal.querySelector('.square').onclick=()=>modal.close();all('dialog footer button').forEach((b,i)=>b.onclick=()=>{if(buttons[i][1]?.()!==false)modal.close()});modal.showModal()
+}
+function edit(project=false){
+ const n=node(selection),obj=project?data:n||selectedEdge();if(!obj)return;
+ const field=project?'name':'label',max=project?60:n?40:24;
+ show(project?'Rename design':n?services[n.t][1]:'Connection',(!project&&n?'<p>'+services[n.t][4]+'</p>':'')+'<label for="label">'+(project?'Design name':n?'Role in this design':'Connection label')+'</label><input id="label" maxlength="'+max+'" value="'+esc(obj[field])+'">',[['Cancel'],['Save',()=>{let before=snap();obj[field]=$('#label').value.trim()||(project?'Untitled design':n?services[n.t][3]:'');commit(before)}]],!project&&n?art(n.t):'');
+ $('#label').select();$('#label').onkeydown=e=>{if(e.key==='Enter')$('dialog footer .primary').click()}
+}
+function replace(d){stop();const before=snap();data=d;mode('select');commit(before,true)}
+function resetCanvas(restoreExample){
+ const before=snap();
+ const next=restoreExample?starter():{...data,nodes:[],edges:[]};
+ $('#search').value='';library();$('#library').scrollTop=0;
+ if(focus)focusMode();
+ togglePanel(innerWidth<=800);
+ replace(next);
+ const message=restoreExample?'Sales example restored.':'Canvas cleared.';
+ toast(message+(before!==snap()?' Undo with Ctrl+Z.':''));
+}
+$('#reset').onclick=()=>currentCase()?show('Clear this design?','<p>Keep the problem and its data. Remove all services and connections. You can undo this before leaving the design.</p>',[['Cancel'],['Clear canvas',()=>resetCanvas(false)]]):show('Reset canvas?',
+ '<p>Clear all services and connections, or restore the original daily sales pipeline.</p><p>You can undo either change before reloading the page.</p>',
+ [['Cancel'],['Clear canvas',()=>resetCanvas(false)],['Restore example',()=>resetCanvas(true)]],
+ '<span class="badge">'+ico('reset')+'</span>');
+function dropdown(el,options){
+ if(!menu.hidden&&menu.anchor===el){menu.hidden=true;return}
+ menu.anchor=el;menu.innerHTML='';menu.hidden=false;
+ for(let opt of options){
+ if(!opt){menu.append(document.createElement('hr'));continue}
+ let [k,label,fn]=opt,b=document.createElement('button');b.innerHTML=ico(k)+label;b.disabled=!fn;b.onclick=()=>{menu.hidden=true;fn()};menu.append(b)
+ }
+ let r=el.getBoundingClientRect();menu.style.left=clamp(r.left,8,innerWidth-menu.offsetWidth-10)+'px';menu.style.top=r.bottom+6+'px'
+}
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!menu.anchor?.contains(e.target))menu.hidden=true},true);
+$('#project').onclick=e=>dropdown(e.currentTarget,[['edit','Rename design',()=>edit(true)],...(workspace!=='main'?[['back','Return to main canvas',()=>switchWorkspace(null)],['lab','Problem data',()=>openLab(workspace)]]:[['plus','New blank design',()=>replace(blank())],['target','Load sales example',()=>replace(starter())]]),null,['file','Import design',()=>$('#file').click()]]);
+$('#provider').onclick=e=>dropdown(e.currentTarget,[['check','Amazon Web Services',()=>{}],null,['minus','Microsoft Azure · planned'],['minus','Google Cloud · planned']]);
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>2e6)throw Error();const imported=validate(JSON.parse(await f.text()));if(workspace!=='main'){imported.problemId=workspace;imported.scenario=true}replace(imported)}catch{toast('Choose a valid Toolkit JSON file.')}e.target.value=''};
+$('#example').onclick=()=>currentCase()?openLab(data.problemId):replace(starter());
+$('#brief').onclick=()=>show('Daily sales reporting','<p>Each store sends a CSV file with product IDs, quantities and sale amounts. The product catalogue lives in a relational database.</p><p><b>Goal</b> &nbsp;Show daily sales by product category in one dashboard.</p><ul><li>Read the sales files from S3 and product details from RDS.</li><li>Use Glue to clean the rows and join on product ID.</li><li>Load Redshift and query it from QuickSight.</li></ul><p>Try rebuilding this flow from an empty canvas.</p>',[['Start blank',()=>replace({...blank(),scenario:true,name:'My sales pipeline'})],['Back to canvas']],'<span class="badge">'+ico('target')+'</span>');
+$('#help').onclick=()=>show('Using the canvas','<p>Drag a service onto the canvas or click to add it. Select a card to change its role, duplicate it or remove it.</p><p>Drag between side dots to connect. You can also press <b>C</b> and click two services. Select a line to label or delete it.</p><p><b>V</b> Select &nbsp; <b>H</b> Pan &nbsp; <b>F</b> Fit &nbsp; <b>Del</b> Remove</p><p>Scroll to zoom. Drag the background to pan. Use the design name menu for a blank canvas, the example or JSON import.</p><p>Simulate walks through the arrows. It does not validate AWS configurations or deploy resources.</p>',[['Got it']]);
+function levels(){
+ const ns=data.nodes,remaining=new Set(ns.map(n=>n.id)),res=[];
+ while(remaining.size){let layer=[...remaining].filter(id=>!data.edges.some(e=>e.b===id&&remaining.has(e.a)));if(!layer.length)return null;res.push(layer);layer.forEach(id=>remaining.delete(id))}
+ return res
+}
+$('#layout').onclick=()=>{
+ stop();const layers=levels();if(!layers){toast('Remove the circular connection to arrange the flow.');return}
+ let before=snap(),h=Math.max(...layers.map(a=>a.length));layers.forEach((a,i)=>a.forEach((id,j)=>{let n=node(id);n.x=i*300;n.y=248*(j+(h-a.length)/2)}));selection=null;commit(before,true)
+};
+function stop(){if(!running)return;running=false;clearTimeout(timer);lit=[];$('#run').hidden=true;$('#simulate').innerHTML=ico('play')+'<span>Simulate</span>';render()}
+$('#simulate').onclick=()=>{
+ if(running){stop();return}
+ let layers=levels();
+ if(!layers){toast('Circular flow detected. Remove a return connection.');return}
+ if(!data.edges.length){toast('Connect two services to simulate a flow.');return}
+ let isolated=data.nodes.filter(n=>!data.edges.some(e=>[e.a,e.b].includes(n.id)));
+ if(isolated.length){toast('Connect or remove '+isolated.map(n=>services[n.t][0]).join(', ')+' first.');return}
+ mode('select');fit();running=true;$('#toast').hidden=true;$('#simulate').innerHTML=ico('close')+'<span>Stop</span>';
+ const panel=$('#run');panel.hidden=false;
+ let i=0;
+ function step(){
+ const done=i===layers.length;lit=done?[]:layers[i];render();
+ const names=lit.map(id=>esc(node(id).label)).join(' + ');
+ panel.innerHTML='<span class="badge">'+ico(done?'check':'play')+'</span><div><b>'+(done?'Flow complete':'Step '+(i+1)+' of '+layers.length+' · '+(i?'Process':'Read sources'))+'</b><small>'+(done?data.nodes.length+' services · '+data.edges.length+' connections traversed':names)+'</small></div><button class="square" title="Stop simulation">'+ico('close')+'</button>';panel.querySelector('button').onclick=stop;
+ i++;timer=setTimeout(done?stop:step,done?3200:1850)
+ }
+ step()
+};
+function download(bytes,type,ext){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([bytes],{type}));a.href=url;a.download=(data.name.replace(/[^a-z0-9_-]+/gi,'-')||'diagram')+'.'+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)
+}
+function svgExport(){
+ if(!data.nodes.length){toast('Add a service before exporting a diagram.');return}
+ let b=bounds(),vb=[b.x-90,b.y-100,b.w+180,b.h+190];
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+vb[2]+'" height="'+vb[3]+'" viewBox="'+vb.join(' ')+'" font-family="Segoe UI,Arial,sans-serif" text-anchor="middle"><rect x="'+vb[0]+'" y="'+vb[1]+'" width="100%" height="100%" fill="#f8f9fd"/><text font-size="21" font-weight="bold" x="'+(b.x+b.w/2)+'" y="'+(b.y-63)+'" fill="#19233a">'+esc(data.name)+'</text><style>.wire{fill:none;stroke:#8076dc;stroke-width:2.25}.hit{display:none}.edge text{fill:#55617b;font-size:13px}.edge rect{fill:white;stroke:#dae0ec}</style>'+$('#wires').innerHTML;
+ for(let n of data.nodes){
+ let s=services[n.t],c=colors[s[2]];
+ svg+='<g transform="translate('+n.x+' '+n.y+')"><rect width="178" height="142" rx="15" fill="white" stroke="#ccd4e5"/><linearGradient id="g'+n.id+'" x1="0" x2="1" y1="1" y2="0"><stop stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient><rect x="64" y="16" width="50" height="50" rx="11" fill="url(#g'+n.id+')"/><path transform="translate(65 17)" d="'+s[5]+'" fill="none" stroke="white" stroke-width="1.75"/><text x="89" y="94" font-size="16" font-weight="bold" fill="#19233a">'+s[1]+'</text><text x="89" y="117" font-size="14" fill="#636f86" '+(n.label.length>21?'textLength="156" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(n.label)+'</text></g>'
+ }
+ download(svg+'</svg>','image/svg+xml','svg')
+}
+$('#export').onclick=e=>dropdown(e.currentTarget,[['image','Diagram (.svg)',svgExport],['file','Editable design (.json)',()=>download(JSON.stringify(data,null,2),'application/json','json')]]);
+function togglePanel(closed){document.body.classList.toggle('closed',closed);if(auto)fit();else view()}
+function focusMode(){if(!focus)oldClosed=document.body.classList.contains('closed');focus=!focus;$('#focus').innerHTML=ico(focus?'collapse':'expand');$('#brief').hidden=!data.scenario||focus;togglePanel(focus||oldClosed);fit()}
+$('#hide').onclick=()=>togglePanel(true);$('#reopen').onclick=()=>{if(focus)focusMode();togglePanel(false)};$('#focus').onclick=focusMode;
+$('#minus').onclick=()=>zoomTo(z/1.2);$('#plus').onclick=()=>zoomTo(z*1.2);$('#fit').onclick=fit;$('#percent').onclick=()=>zoomTo(1);
+$('#undo').onclick=()=>historyMove(past,future);$('#redo').onclick=()=>historyMove(future,past);
+all('[data-tool]').forEach(b=>b.onclick=()=>{stop();mode(b.dataset.tool);if(tool==='connect')toast('Choose a source, then a destination.')});
+document.addEventListener('keydown',e=>{
+ if(modal.open||labDialog.open)return;
+ if(e.target.tagName==='INPUT'){if(e.key==='Escape')e.target.blur();return}
+ if(e.key==='Escape'){endDrag(null,true);menu.hidden=true;stop();mode('select');if(focus)focusMode();return}
+ if(drag)return;
+ const k=e.key.toLowerCase();
+ if(e.metaKey||e.ctrlKey){if(k==='z'||k==='y'){e.preventDefault();$(k==='y'||e.shiftKey?'#redo':'#undo').click()}return}
+ if(k===' '){if(e.target.tagName!=='BUTTON')e.preventDefault();space=true}
+ if(k==='/' ){e.preventDefault();togglePanel(false);$('#search').focus()}
+ if(k==='?')$('#help').click();
+ if(k==='f')fit();if(['v','h','c'].includes(k))$('[data-tool="'+({v:'select',h:'hand',c:'connect'})[k]+'"]').click();
+ if(k==='delete'||k==='backspace'){e.preventDefault();stop();remove()}
+ if(k==='enter'&&e.target.classList.contains('node')){selection=+e.target.dataset.id;render();edit()}
+});
+window.onkeyup=e=>{if(e.key===' ')space=false};window.onblur=()=>{space=false;endDrag(null,true)};
+window.onresize=()=>{menu.hidden=true;if(auto)fit();else view()};
+if(innerWidth<=800)document.body.classList.add('closed');
+function retailSummary(files){
+ const lookup=new Map(files.products.map(r=>[r.product_id,r.category]));
+ const daily={},category={},store={},people=new Set();
+ for(const r of files.sales){
+  const day=dayOf(r),cat=lookup.get(r.product_id)??'Unknown';
+  daily[day]=(daily[day]||0)+1;
+  store[r.store_id]=(store[r.store_id]||0)+1;
+  people.add(r.customer_id);
+  const group=category[cat]??={count:0,cents:0};
+  group.count++;group.cents+=r.amount_cents
+ }
+ const counts=Object.values(store);
+ return {daily,category,store,activeCustomers:people.size,minSales:Math.min(...counts),maxSales:Math.max(...counts)}
+}
+function profileView(){
+ const a=retailSummary(pack),days=Object.entries(a.daily).sort(),max=Math.max(...Object.values(a.daily)),n=pack.sales.length;
+ const bars=days.map(([date,count])=>{
+  const label=date+' · '+fmt(count)+' sales';
+  return '<div class="labBar" title="'+label+'" tabindex="0" aria-label="'+label+'"><i style="height:'+100*count/max+'%"></i><span>'+date.slice(-2)+'</span><strong>'+label+'</strong></div>'
+ }).join('');
+ const groups=Object.entries(a.category).sort((a,b)=>b[1].count-a[1].count);
+ return '<div class="labInfo"><div class="labLine"><div><h2>Original retail sample</h2><p>5 Jan – 1 Feb 2026 · UTC · Before exercise-specific changes</p></div>'+labButton('get:sales','Sales CSV','soft','download')+'</div>'+
+ '<div class="labStats">'+metric('Sales revenue',money(qa.ledger),'Australian dollars','lab')+metric('Mean sale',money(qa.ledger/n),'Across '+fmt(n)+' sales','file','labBlue')+metric('Active customers',fmt(a.activeCustomers),'Of '+fmt(pack.customers.length)+' registered','check','labGreen')+metric('Sales per store',a.minSales+'–'+a.maxSales,'Across '+Object.keys(a.store).length+' stores','layout','labOrange')+'</div>'+
+ '<h2>Daily sales volume</h2><p>Each bar is one day. Hover or focus for the row count.</p><div class="labChart">'+bars+'</div>'+
+ '<div class="labNote"><b>Realism review</b> &nbsp; The generator fixes weekdays at 800 sales and weekends at 1,500. Store and product selection is uniform. This is a controlled test sample with no holidays, promotions or organic demand trends.</div></div>'+
+ labTable(['Product category','Sales','Share of sales','Revenue (AUD)'],groups.map(([cat,g])=>'<tr><td><b>'+esc(cat)+'</b></td><td>'+fmt(g.count)+'</td><td><div class="labTools"><div class="labShare"><i style="width:'+100*g.count/n+'%"></i></div>'+(100*g.count/n).toFixed(2)+'%</div></td><td>'+money(g.cents)+'</td></tr>').join(''))
+}
+function affectedRows(file){
+ const rows=pack[file];
+ switch(file){
+  case 'replayed':{const seen=new Set();return rows.filter(r=>{if(seen.has(r.sale_id))return true;seen.add(r.sale_id);return false})}
+  case 'late':return rows.filter(r=>Date.parse(r.received_at)-Date.parse(r.sold_at)>90000);
+  case 'history':{const counts=new Map();for(const r of rows)counts.set(r.product_id,(counts.get(r.product_id)||0)+1);return rows.filter(r=>counts.get(r.product_id)>1)}
+  case 'customers':{const active=new Set(pack.sales.map(r=>r.customer_id));return rows.filter(r=>!active.has(r.customer_id))}
+  case 'stock':{const sums=new Map(),k=r=>r.store_id+'/'+r.product_id;for(const r of pack.sales)sums.set(k(r),(sums.get(k(r))||0)+r.units);return rows.filter(r=>r.opening-(sums.get(k(r))||0)!==r.counted)}
+  case 'delta':case 'archive':{const ids=new Set((file==='delta'?pack.initial:pack.warehouse).map(r=>r.sale_id));return rows.filter(r=>ids.has(r.sale_id)===(file==='delta'))}
+  case 'stream':{const counts=new Map();for(const r of rows)counts.set(r.received_at,(counts.get(r.received_at)||0)+1);return rows.filter(r=>counts.get(r.received_at)>100)}
+ }
+ return rows
+}
+let subset=false;
+const subsets={replayed:'Repeated rows',late:'Late sales',history:'Changed products',customers:'Inactive customers',stock:'Shortages',delta:'Overlapping rows',archive:'Missing from warehouse',stream:'Burst events'};
+// Data lab controls. Only compact QA records are persisted. Rows stay in memory.
+const labDialog=$('#dataLab'),labRoot=$('#labRoot');
+const problemById=id=>catalogue.find(p=>p.id===id);
+const currentCase=()=>problemById(data.problemId);
+const qaKey='toolkit.retail.runs',reviewKey='toolkit.retail.reviews';
+function labLoad(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
+let qaHistory=labLoad(qaKey,[]),reviews=labLoad(reviewKey,{}),localOnly=false;
+if(!Array.isArray(qaHistory))qaHistory=[];
+if(!reviews||typeof reviews!=='object')reviews={};
+function labSave(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{localOnly=true}}
+let pack,qa,labTab='Problems',caseID='',detailTab='Checks',fileID='',pageNum=0,onlyFailed=false,evalBusy=false;
+let filters={q:'',level:'',status:'',topic:''},fileFilter='';
+const resultFor=p=>qa.results.find(r=>r.id===p.id);
+const reviewId=p=>p.id+'@'+p.version+'/'+resultFor(p).signature;
+const checked=p=>!resultFor(p).failed&&!!reviews[reviewId(p)];
+const stateOf=p=>resultFor(p).failed?'Failed':checked(p)?'Reviewed':'Pending review';
+const when=t=>new Date(t).toLocaleString('en-AU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const chip=(name,cl='',icon='')=>'<span class="labFlag '+cl+'">'+(icon?ico(icon):'')+esc(name)+'</span>';
+const badge=(k,cl='')=>'<span class="badge '+cl+'">'+ico(k)+'</span>';
+const passChip=ok=>ok?chip('Passed','labGreen','check'):chip('Failed','labRed','close');
+const metric=(label,value,note,icon,cl='')=>'<div class="labMetric"><div class="labLine">'+label+badge(icon,cl)+'</div><b>'+esc(value)+'</b><small>'+esc(note)+'</small></div>';
+const labButton=(action,label,cl='soft',icon='',disabled=false)=>'<button type="button" data-lab="'+action+'" class="'+cl+'" '+(disabled?'disabled':'')+'>'+(icon?ico(icon):'')+label+'</button>';
+const selectLab=(key,label,values,value,placeholder)=>'<div class="labSelect"><select aria-label="'+label+'" data-filter="'+key+'">'+(placeholder?'<option value="">'+placeholder+'</option>':'')+values.map(v=>'<option '+(v===value?'selected ':'')+'value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select>'+ico('down')+'</div>';
+function tabs(list,active,action){return '<div class="labTabs">'+list.map(s=>'<button aria-pressed="'+(s===active)+'" data-lab="'+action+':'+s+'">'+s+'</button>').join('')+'</div>'}
+function labTable(cols,body,cl=''){return '<div class="labScroll '+cl+'"><table class="labTable"><thead><tr>'+cols.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>'}
+function runQA(){
+ if(evalBusy)return;
+ evalBusy=true;
+ labRoot.innerHTML='<div class="labBusy" role="status">'+badge('lab')+'<h2>Checking retail datasets…</h2><p>Generating records and checking every problem against its specification.</p></div>';
+ setTimeout(()=>{
+  try{
+   const files=generateRetail(),report=evaluateRetail(files);
+   pack=files;qa=report;
+   const time=new Date().toISOString(),checks=report.results.flatMap(r=>r.checks);
+   const entry={at:time,version:labVersion,seed:labSeed,problems:report.results.length,files:Object.keys(files).length,passed:checks.filter(c=>c.ok).length,total:checks.length,failed:report.results.flatMap(r=>r.checks.filter(c=>!c.ok).map(c=>({id:r.id,...c})))};
+   qaHistory.unshift(entry);qaHistory=qaHistory.slice(0,25);labSave(qaKey,qaHistory);paintLab()
+  }catch(error){qa=null;labRoot.innerHTML='<div class="labBusy" role="alert"><h2>Checks could not finish</h2><p>'+esc(error.message)+'</p>'+labButton('run','Try again')+'</div>'}
+  finally{evalBusy=false}
+ },40)
+}
+function openLab(id=''){
+ stop();menu.hidden=true;space=false;
+ if(!labDialog.open)labDialog.showModal();
+ caseID=problemById(id)?.id||'';detailTab='Checks';onlyFailed=false;subset=false;pageNum=0;
+ fileID=caseID?problemById(caseID).files[0]:'';
+ labDialog.scrollTop=0;if(!qa)runQA();else paintLab()
+}
+function paintLab(){
+ if(!qa)return;
+ const p=problemById(caseID);
+ const last=qaHistory[0];
+ labRoot.innerHTML=(localOnly?'<div class="labNote">Browser storage unavailable. Changes are for this session only.</div>':'')+
+ (p?problemView(p):overview(last));
+}
+function overview(last){
+ const n=catalogue.length,failed=qa.results.filter(r=>r.failed).length,done=catalogue.filter(checked).length;
+ return '<div class="labLine"><div><span class="labKicker">Retail &nbsp; / &nbsp; v'+labVersion+'</span><h1>Data quality</h1><p>Last run '+esc(when(last.at))+' · Seed '+labSeed+'</p></div><div class="labTools">'+labButton('report','Export report','soft','download')+labButton('run','Run all checks','primary','reset')+'</div></div>'+
+ '<div class="labStats">'+metric('Pre-made problems',n,'3 difficulty levels','target')+metric('Input files',Object.keys(pack).length,fmt(pack.sales.length)+' original sales','file','labBlue')+
+ metric('Checks passed',last.passed+' / '+last.total,failed?failed+' problems need attention':'All problem checks passed','check',failed?'labRed':'labGreen')+
+ metric('Human review',done+' / '+n+'',n-failed-done+' pending review','edit','labOrange')+'</div>'+
+ '<div class="labCard">'+tabs(['Problems','Datasets','Data profile','Run history'],labTab,'tab')+
+ (labTab==='Problems'?filterBar()+'<div id="labList">'+problemList()+'</div>':labTab==='Datasets'?fileInventory():labTab==='Data profile'?profileView():historyView())+'</div>'+
+ '<p class="labMuted">Checks measure the generated files against the retail specification. The same file may be tested in several problems. Realism and business suitability require human review.</p>'
+}
+const uniqueField=k=>[...new Set(catalogue.map(p=>p[k]))];
+function filterBar(){return '<div class="labFilters"><div class="search">'+ico('search')+'<input type="search" aria-label="Search problems" id="labQuery" value="'+esc(filters.q)+'" placeholder="Search by problem, ID or file"></div>'+
+ selectLab('level','Difficulty',uniqueField('level'),filters.level,'All levels')+selectLab('topic','Topic',uniqueField('topic'),filters.topic,'All topics')+selectLab('status','Status',['Passed','Failed','Pending review','Reviewed'],filters.status,'All statuses')+labButton('clear','Clear','labLink')+'</div>'}
+function filtered(){
+ return catalogue.filter(p=>[p.id,p.name,p.brief,p.topic,p.condition,...p.files.map(f=>f+'.csv')].join(' ').toLowerCase().includes(filters.q.toLowerCase().trim())&&(!filters.level||p.level===filters.level)&&(!filters.topic||p.topic===filters.topic)&&(!filters.status||(filters.status==='Passed'?!resultFor(p).failed:stateOf(p)===filters.status)))
+}
+function problemList(){
+ const list=filtered();
+ if(!list.length)return '<div class="labBusy"><h2>No matching problems</h2>'+labButton('clear','Clear filters','labLink')+'</div>';
+ return labTable(['Problem','Level','Test condition','Input rows','Checks','Review',''],list.map((p,i)=>{
+  const r=resultFor(p),n=r.checks.length,good=n-r.failed;
+  return '<tr data-open="'+p.id+'"><td><div class="labName">'+badge(({Beginner:'file',Intermediate:'layout',Advanced:'lab'})[p.level],({Beginner:'labBlue',Intermediate:'',Advanced:'labOrange'})[p.level])+'<div>'+labButton('open:'+p.id,p.name,'labLink')+'<small>'+p.id+' · '+p.topic+'</small></div></div></td><td>'+p.level+'</td><td>'+p.condition+'</td><td>'+fmt(r.rows)+'<small>'+p.files.length+' file'+(p.files.length===1?'':'s')+'</small></td><td><b>'+good+' / '+n+'</b><div class="labTrack"><i style="width:'+100*good/n+'%"></i></div></td><td>'+chip(stateOf(p),r.failed?'labRed':checked(p)?'labGreen':'labOrange')+'</td><td>'+ico('right')+'</td></tr>'
+ }).join(''))+'<div class="labLine labFooter"><small>Showing '+list.length+' of '+catalogue.length+' problems</small>'+labButton('csv','Inventory CSV','labLink','download')+'</div>'
+}
+function fileInventory(){
+ const fs=Object.keys(pack).filter(f=>!fileFilter||problemById(fileFilter)?.files.includes(f));
+ return '<div class="labFilters">'+selectLab('fileFilter','Filter by problem',catalogue.map(p=>p.id+' · '+p.name),fileFilter?fileFilter+' · '+problemById(fileFilter).name:'','All problems')+'<small>'+fs.length+' files · Shared files listed once</small></div>'+
+ labTable(['Dataset','Rows','Columns','Empty cells','Used by',''],fs.map(f=>{
+  const m=qa.profiles[f],uses=catalogue.filter(p=>p.files.includes(f)),pid=fileFilter||uses[0].id;
+  return '<tr><td>'+labButton('preview:'+pid+':'+f,f+'.csv','labLink')+'<small>'+fileNotes[f]+'</small></td><td>'+fmt(m.rows)+'</td><td>'+m.columns.length+'</td><td>'+fmt(m.missing)+'</td><td>'+uses.map(p=>labButton('open:'+p.id,p.id,'labLink')).join(' &nbsp; ')+'</td><td>'+labButton('get:'+f,'CSV','soft','download')+'</td></tr>'
+ }).join(''))
+}
+function historyView(){
+ return labTable(['Run time · local','Version','Seed','Problems','Passed checks','Outcome',''],qaHistory.map((h,i)=>'<tr><td>'+esc(when(h.at))+'</td><td>'+esc(h.version)+'</td><td>'+esc(h.seed)+'</td><td>'+esc(h.problems)+'</td><td>'+esc(h.passed)+' / '+esc(h.total)+'</td><td>'+passChip(h.passed===h.total)+'</td><td>'+labButton('log:'+i,'Run JSON','labLink','download')+'</td></tr>').join(''))+'<div class="labFooter"><small>Last 25 runs in this browser. Each run records the version, seed, totals and individual failures.</small></div>'
+}
+function problemView(p){
+ const r=resultFor(p),done=checked(p),review=reviews[reviewId(p)];
+ return '<div class="labBack">'+labButton('back','All problems','labLink','back')+'</div>'+
+ '<div class="labLine"><div class="labTight"><span class="labKicker">'+p.id+' &nbsp; / &nbsp; '+p.level+' &nbsp; / &nbsp; '+p.topic+'</span><h1>'+p.name+'</h1><p>'+p.brief+'</p></div><div class="labTools">'+labButton('run','Run all checks','soft','reset')+labButton('design:'+p.id,'Open in designer','primary','layout',!!r.failed)+'</div></div>'+
+ '<div class="labColumns labSpace"><div><div class="labCard labInfo labBrief">'+
+ '<div><h3>Business problem</h3><p>'+p.task+'</p></div><div><h3>Expected output</h3><p>'+p.goal+'</p></div>'+
+ '<div><h3>Data condition</h3><p>'+p.condition+' · '+fmt(r.rows)+' input rows</p><small>v'+p.version+' · Seed '+p.seed+' · UTC</small></div>'+
+ '<div><h3>Input files</h3><div class="labTools">'+p.files.map(f=>labButton('preview:'+p.id+':'+f,f+'.csv','labLink')).join('')+'</div></div>'+
+ '<div class="labLine">'+chip(stateOf(p),r.failed?'labRed':done?'labGreen':'labOrange')+labButton('review',done?'Undo review':'Review data','soft','edit',!!r.failed)+(done?'<small>Reviewed '+esc(when(review.at))+'</small><p>'+esc(review.note)+'</p>':'')+'</div></div>'+
+ '<p class="labMuted">Synthetic sample · 5 Jan to 1 Feb 2026 · AUD. This evaluates the inputs, not the learner’s architecture.</p></div>'+
+ '<div class="labCard">'+tabs(['Checks','Data preview'],detailTab,'detail')+(detailTab==='Checks'?checksView(p,r):previewView(p))+'</div></div>'
+}
+function checksView(p,r){
+ const list=r.checks.filter(c=>!onlyFailed||!c.ok).sort((a,b)=>Number(a.ok)-Number(b.ok)||Number(b.group==='Scenario')-Number(a.group==='Scenario'));
+ return '<div class="labLine labInfo"><div><h2>'+ (r.checks.length-r.failed)+' of '+r.checks.length+' checks passed</h2><small>Last run '+esc(when(qaHistory[0].at))+'</small></div>'+labButton('fail',onlyFailed?'Show all':'Failures only ('+r.failed+')','soft')+'</div>'+
+ (list.length?labTable(['Check','Expected','Actual','Result'],list.map(c=>'<tr><td><b>'+esc(c.name)+'</b><small>'+c.group+'</small></td><td>'+esc(fmt(c.expected))+'</td><td>'+esc(fmt(c.actual))+'</td><td>'+passChip(c.ok)+'</td></tr>').join(''),'labDetail'):'<div class="labBusy">No failed checks for this problem.</div>')+
+ '<div class="labFooter"><small>Fingerprints detect changes from the fixed sample. Expected anomalies count as a pass only when they match the scenario.</small></div>'
+}
+function previewView(p){
+ if(!p.files.includes(fileID))fileID=p.files[0];
+ const m=qa.profiles[fileID],rows=subset?affectedRows(fileID):pack[fileID],end=Math.min(pageNum*12+12,rows.length);
+ return '<div class="labLine labInfo">'+selectLab('fileID','Dataset',p.files.map(f=>f+'.csv'),fileID+'.csv')+(subsets[fileID]?labButton('subset',subset?'All rows':subsets[fileID],subset?'active':'soft'):'')+labButton('get:'+fileID,'Full CSV','soft','download')+'</div>'+
+ '<div class="labInfo" style="padding-top:0"><p>'+fileNotes[fileID]+'</p><small>'+fmt(m.rows)+' rows · '+m.columns.length+' columns · '+fmt(m.missing)+' empty cells · '+m.signature+'</small></div>'+
+ labTable(m.columns,rows.slice(pageNum*12,end).map(r=>'<tr>'+m.columns.map(k=>'<td>'+esc(r[k]??'—')+'</td>').join('')+'</tr>').join(''),'labPreview')+
+ '<div class="labLine labFooter"><small>'+fmt(rows.length?pageNum*12+1:0)+'–'+fmt(end)+' of '+fmt(rows.length)+'</small><div class="labTools">'+labButton('first','First','soft','',!pageNum)+labButton('prev','Previous','soft','',!pageNum)+labButton('next','Next','soft','',end>=rows.length)+labButton('last','Last','soft','',end>=rows.length)+'</div></div>'
+}
+function reviewProblem(p){
+ const id=reviewId(p);
+ if(checked(p)){delete reviews[id];labSave(reviewKey,reviews);paintLab();return}
+ if(resultFor(p).failed)return;
+ show('Review data','<p>Do the input files, volumes, edge cases and expected result make sense for this problem?</p><label for="reviewNote">Review note (optional)</label><input id="reviewNote" maxlength="240" placeholder="Assumptions or limitations"><p>Applies to this version and these exact files in this browser.</p>',[['Cancel'],['Mark reviewed',()=>{
+  reviews[id]={at:new Date().toISOString(),problem:p.id,version:p.version,signature:resultFor(p).signature,note:$('#reviewNote').value.trim()};
+  labSave(reviewKey,reviews);paintLab()
+ }]])
+}
+function labDownload(name,content,type){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)
+}
+function labCSV(name,rows,keys=Object.keys(rows[0])){
+ const quote=x=>'"'+String(x??'').replaceAll('"','""')+'"';
+ labDownload(name+'.csv',[keys.join(','),...rows.map(row=>keys.map(k=>quote(row[k])).join(','))].join('\r\n'),'text/csv;charset=utf-8')
+}
+function labReport(){
+ return {schema_version:1,industry:'Retail',generator_version:labVersion,seed:labSeed,run:qaHistory[0],
+  sample_profile:retailSummary(pack),datasets:Object.entries(qa.profiles).map(([file,m])=>({file,description:fileNotes[file],...m})),
+  problems:catalogue.map(p=>({...p,...resultFor(p),status:stateOf(p),review:checked(p)?reviews[reviewId(p)]:null}))}
+}
+function labJSON(name,record){labDownload(name+'.json',JSON.stringify(record,null,2),'application/json')}
+function switchWorkspace(p){
+ const target=p?.id||'main';
+ if(workspace===target){labDialog.close();if(focus)focusMode();return}
+ save();stop();space=false;pending=selection=null;past=[];future=[];
+ workspace=target;key=workspaceKey(workspace);
+ let saved;try{const old=localStorage.getItem(key);if(old)saved=validate(JSON.parse(old));localStorage.setItem('toolkit.active',workspace)}catch{}
+ data=saved||(p?{...blank(),name:p.name,scenario:true,problemId:p.id}:starter());
+ if(focus)focusMode();
+ $('#search').value='';library();menu.hidden=true;labDialog.close();mode('select');fit();save()
+}
+function showCase(p){
+ show(p.name,'<p>'+p.brief+'</p><p>'+p.task+'</p><p><b>Target</b> &nbsp;'+p.goal+'</p><p>'+p.files.map(f=>f+'.csv').join(' · ')+'</p>',[['Close'],['View data & checks',()=>{modal.close();openLab(p.id);return false}]])
+}
+$('#openLab').onclick=()=>{labTab='Problems';openLab()};
+$('#closeLab').onclick=()=>labDialog.close();
+labRoot.addEventListener('input',e=>{
+ if(e.target.id==='labQuery'){filters.q=e.target.value;$('#labList').innerHTML=problemList()}
+});
+labRoot.addEventListener('change',e=>{
+ const k=e.target.dataset.filter,v=e.target.value;
+ if(k==='fileID'){subset=false;fileID=v.split('.')[0];pageNum=0}
+ else if(k==='fileFilter')fileFilter=v.split(' ')[0];
+ else if(Object.hasOwn(filters,k))filters[k]=v;else return;
+ paintLab()
+});
+labRoot.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-lab]'),row=e.target.closest('[data-open]');
+ if(!button&&!row||evalBusy)return;
+ const [a,b,c]=(button?.dataset.lab||'open:'+row.dataset.open).split(':');
+ const p=problemById(caseID);
+ switch(a){
+  case 'run':runQA();return;
+  case 'tab':labTab=b;break;
+  case 'detail':detailTab=b;break;
+  case 'clear':filters={q:'',level:'',topic:'',status:''};break;
+  case 'open':openLab(b);return;
+  case 'back':caseID='';labTab='Problems';labDialog.scrollTop=0;break;
+  case 'fail':onlyFailed=!onlyFailed;break;
+  case 'review':reviewProblem(p);return;
+  case 'preview':caseID=b;fileID=c;subset=false;detailTab='Data preview';pageNum=0;onlyFailed=false;labDialog.scrollTop=0;break;
+  case 'subset':subset=!subset;pageNum=0;break;
+  case 'first':pageNum=0;break;
+  case 'last':pageNum=Math.ceil((subset?affectedRows(fileID):pack[fileID]).length/12)-1;break;
+  case 'prev':pageNum--;break;
+  case 'next':pageNum++;break;
+  case 'design':if(p&&!resultFor(p).failed)switchWorkspace(p);return;
+  case 'get':labCSV(b,pack[b],schema(b));return;
+  case 'report':labJSON('Retail-evals-v'+labVersion,labReport());return;
+  case 'log':labJSON('Retail-run-'+qaHistory[b].at.replace(/[:.]/g,'-'),qaHistory[b]);return;
+  case 'csv':labCSV('Retail-inventory',filtered().map(item=>{
+    const r=resultFor(item);
+    return {id:item.id,version:item.version,seed:item.seed,industry:item.industry,name:item.name,difficulty:item.level,topic:item.topic,condition:item.condition,inputs:item.files.join(' | '),rows:r.rows,passed:r.checks.length-r.failed,checks:r.checks.length,status:stateOf(item),last_run:qaHistory[0].at}
+  }));return
+ }
+ paintLab()
+});
+
+const salesBrief=$('#brief').onclick;
+$('#brief').onclick=()=>currentCase()?showCase(currentCase()):salesBrief();
+library();render();fit();save()
+</script></body></html>

@@ -46,7 +46,7 @@ describe("runClaudeCli", () => {
   beforeAll(() => { for (const name of planted) process.env[name] = "planted-secret"; });
   afterAll(() => { for (const name of planted) delete process.env[name]; });
 
-  it("starts the child without any of Hugh's keys, pointed at Hugh's own login", async () => {
+  it("starts the child without any of Bola's keys, pointed at Bola's own login", async () => {
     const { names } = JSON.parse(replyText(await runClaudeCli(call("env"), 0, config))) as { names: string[] };
     for (const name of planted) expect(names).not.toContain(name);
     expect(names).toContain("CLAUDE_CONFIG_DIR");

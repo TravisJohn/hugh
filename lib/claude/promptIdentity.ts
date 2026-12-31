@@ -177,6 +177,10 @@ export const KNOWN_PROMPT_VERSIONS: Record<string, string> = {
   // @1 stay labelled @1, so the two eras remain comparable and separate.
   "5585a8333151b685": "milestones.qa@2",
   "80d7c255e1643511": "milestones.qa.context@2",
+  // @3 (both arms): the product was renamed, so the tutor in the prompt is Bola
+  // and not Hugh. Nothing else in the prompt changed.
+  "f36cceb2c7352b1a": "milestones.qa@3",
+  "86400c21f3d4a8f7": "milestones.qa.context@3",
   // @1 framed the topic as a bare interpolation on this branch alone, while
   // every sibling used learnerTopicBlock. @2 closed that gap. Rows written
   // under @1 keep pointing here, so the two eras stay comparable and separate.

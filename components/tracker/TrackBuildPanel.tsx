@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Loader2, AlertTriangle, RotateCcw, ArrowLeft } from "lucide-react";
 import { useTrackStatusWatch } from "@/hooks/useTrackStatusWatch";
 import { type BuildState } from "@/lib/tracker/buildState";
+import Mascot from "@/components/brand/Mascot";
 
 interface Props {
   goalId:       string;
@@ -62,17 +63,21 @@ export default function TrackBuildPanel({ goalId, initialState, emptyBoard }: Pr
     <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
       {building ? (
         <>
-          <Loader2 size={22} className="animate-spin text-sky-400" />
-          <p className="text-base font-semibold text-slate-300">Building your track</p>
+          <Mascot size={160} mood="thinking" growth={0} />
+          <p className="flex items-center gap-2 text-base font-semibold text-slate-300">
+            <Loader2 size={16} className="animate-spin text-sky-400" />
+            Building your track
+          </p>
           <p className="max-w-xs text-sm leading-relaxed text-slate-500">
-            Hugh is drawing up your milestones. This usually takes under a
+            Bola is drawing up your milestones. This usually takes under a
             minute — the board opens on its own when it is ready.
           </p>
         </>
       ) : (
         <>
-          <AlertTriangle size={22} className="text-red-400" />
-          <p className="text-base font-semibold text-slate-300">
+          <Mascot size={160} mood="dizzy" growth={0} />
+          <p className="flex items-center gap-2 text-base font-semibold text-slate-300">
+            <AlertTriangle size={18} className="shrink-0 text-red-400" />
             {emptyBoard ? "This track has no milestones" : "Track build failed"}
           </p>
           <p className="max-w-sm text-sm leading-relaxed text-slate-500">
@@ -80,7 +85,7 @@ export default function TrackBuildPanel({ goalId, initialState, emptyBoard }: Pr
               ? "The track was created but its milestones were never saved. Rebuilding will draw up a fresh set."
               : state === "stalled"
               ? "The build stopped partway through and never finished. Your goal is safe — rebuilding starts it again."
-              : "Hugh could not draw up your milestones. Your goal is safe — rebuilding starts it again."}
+              : "Bola could not draw up your milestones. Your goal is safe — rebuilding starts it again."}
           </p>
 
           {error && (

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Code Ninja</title>
+    <meta name="description" content="Code Ninja: a dojo for small, beautiful programs. Watch ten lines of code grow a forest, then learn to write them yourself." />
+    <meta name="theme-color" content="#07090c" />
+    <link rel="icon" href="/apps/code-ninja/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="/apps/code-ninja/assets/main-D1eY9z_I.js"></script>
+    <link rel="modulepreload" crossorigin href="/apps/code-ninja/assets/modulepreload-polyfill-P2Xu9kJm.js">
+    <link rel="modulepreload" crossorigin href="/apps/code-ninja/assets/motion-Cw42fUEu.js">
+    <link rel="modulepreload" crossorigin href="/apps/code-ninja/assets/languages-Dog1q2_-.js">
+    <link rel="modulepreload" crossorigin href="/apps/code-ninja/assets/level-DfQcEUFq.js">
+    <link rel="stylesheet" crossorigin href="/apps/code-ninja/assets/level-hT-iGjQi.css">
+    <link rel="stylesheet" crossorigin href="/apps/code-ninja/assets/main-CEf9eU7s.css">
+  </head>
+  <body class="landing">
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"></span></div>
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <header class="nav" data-nav>
+      <a class="brand" href="#top" aria-label="Code Ninja, back to top"><span class="seal">忍</span><span>Code Ninja</span></a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#showpiece">Showpiece</a>
+        <a href="#way">The Way</a>
+        <a href="#reveal">Reveal</a>
+        <a href="#path">The Path</a>
+        <a href="#scrolls">Scrolls</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost btn-sm nav-reps" href="reps.html">Pattern Reps</a>
+        <a class="btn btn-primary btn-sm" href="dojo.html">Enter the Dojo <span class="arrow">→</span></a>
+      </div>
+    </header>
+
+    <main>
+      <!-- HERO: layered moonlit ridges, a living fractal tree and falling code leaves -->
+      <section class="hero" id="top" data-hero>
+        <canvas class="hero-stars" data-layer="0.05" aria-hidden="true"></canvas>
+        <div class="hero-moon" data-layer="0.12" aria-hidden="true"></div>
+        <div class="hero-ridges" aria-hidden="true" data-ridges></div>
+        <canvas class="hero-tree" data-layer="0.5" aria-hidden="true"></canvas>
+        <canvas class="hero-leaves" aria-hidden="true"></canvas>
+        <div class="hero-fade" aria-hidden="true"></div>
+
+        <div class="hero-content" data-hero-content>
+          <p class="eyebrow">The art of elegant code</p>
+          <h1 class="hero-title">
+            <span class="split-line"><span>Code</span></span>
+            <span class="split-line"><em>Ninja</em></span>
+          </h1>
+          <p class="hero-sub">Tiny programs. Enormous results. Watch ten lines of code grow a forest, then learn to write them yourself.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" data-magnetic href="dojo.html">Enter the Dojo <span class="arrow">→</span></a>
+            <a class="btn btn-ghost" href="#showpiece">See how it works</a>
+          </div>
+        </div>
+        <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+      </section>
+
+      <!-- MANIFESTO: words light up as you scroll -->
+      <section class="manifesto">
+        <p class="manifesto-text" data-words>
+          Some programs are only seven lines long. <em>And they draw a forest.</em>
+          Code Ninja is a dojo for those programs: the small, beautiful ones that make you whisper
+          <em>"wait&hellip; that's it?"</em>
+        </p>
+      </section>
+
+      <!-- SHOWPIECE: scroll grows the tree, the code lights up in sync -->
+      <section class="showpiece" id="showpiece" data-showpiece>
+        <div class="showpiece-pin">
+          <div class="showpiece-copy">
+            <p class="eyebrow">Level 1 · The showpiece</p>
+            <h2 class="section-title">Seven lines.<br /><em>A thousand branches.</em></h2>
+            <div class="code-card">
+              <div class="code-card-bar"><span></span><span></span><span></span><b>tree.js</b></div>
+              <pre class="code" data-showpiece-code></pre>
+            </div>
+            <ol class="showpiece-steps" data-showpiece-steps>
+              <li class="is-active">One line draws the trunk.</li>
+              <li>Then the function calls itself. Twice.</li>
+              <li>Every call draws a smaller copy of the whole tree.</li>
+              <li>Until the copies are too small to matter.</li>
+            </ol>
+          </div>
+          <div class="showpiece-stage">
+            <canvas class="showpiece-canvas" data-showpiece-canvas aria-label="A fractal tree that grows as you scroll" role="img"></canvas>
+            <dl class="showpiece-stats">
+              <div><dt>Lines of code</dt><dd>7</dd></div>
+              <div><dt>Branches drawn</dt><dd data-branch-count>0</dd></div>
+              <div><dt>Depth</dt><dd data-depth-count>0</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- THE WAY: the core loop, told as a horizontal scroll -->
+      <section class="way" id="way" data-way>
+        <div class="way-head">
+          <p class="eyebrow">The way of the ninja</p>
+          <h2 class="section-title">You are never told the answer.<br /><em>You are cornered into it.</em></h2>
+        </div>
+        <div class="way-viewport">
+          <div class="way-track" data-way-track>
+            <article class="way-panel">
+              <span class="way-kanji" aria-hidden="true">拙</span>
+              <span class="way-num">01 · Clumsy</span>
+              <h3>Solve it any way you can.</h3>
+              <p>Copy, paste, brute force. A correct answer is a correct answer, and the dojo rewards it. Nobody starts elegant.</p>
+              <div class="mini-code mini-code--pass">
+                <pre class="code" data-snippet="clumsy"></pre>
+                <span class="verdict">✓ Clumsy, but correct</span>
+              </div>
+            </article>
+            <article class="way-panel">
+              <span class="way-kanji" aria-hidden="true">転</span>
+              <span class="way-num">02 · Twist</span>
+              <h3>Then the rules change.</h3>
+              <p>"Eight levels deep. And your scroll holds only twenty lines." Copy-paste needs hundreds. The clumsy answer breaks, on purpose.</p>
+              <div class="mini-code mini-code--overflow">
+                <pre class="code code-overflow" data-snippet="overflow"></pre>
+                <span class="verdict verdict--fail" data-overflow-count>✗ 1,275 lines · scroll holds 20</span>
+              </div>
+            </article>
+            <article class="way-panel">
+              <span class="way-kanji" aria-hidden="true">悟</span>
+              <span class="way-num">03 · Insight</span>
+              <h3>One hint at a time.</h3>
+              <p>Each hint reveals one piece of the strategy, never the whole. You see the pattern before you are shown it.</p>
+              <ul class="hint-stack">
+                <li><b>Hint 1</b> Only the length changes between your copies.</li>
+                <li><b>Hint 2</b> Put one branch inside a function.</li>
+                <li><b>Hint 3</b> A branch is just a smaller tree. A function may call itself.</li>
+              </ul>
+            </article>
+            <article class="way-panel">
+              <span class="way-kanji" aria-hidden="true">雅</span>
+              <span class="way-num">04 · Elegant</span>
+              <h3>And then it clicks.</h3>
+              <p>Seven lines, any depth. You did not memorise recursion. You discovered it, because the clumsy way stopped working.</p>
+              <div class="mini-code mini-code--pass">
+                <pre class="code" data-snippet="elegant"></pre>
+                <span class="verdict">✓ 255 branches · 7 lines</span>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="way-progress" aria-hidden="true"><i data-way-progress></i></div>
+      </section>
+
+      <!-- REVEAL: where it is used in real life -->
+      <section class="reveal" id="reveal">
+        <div class="section-head">
+          <p class="eyebrow">The reveal</p>
+          <h2 class="section-title">Then the curtain drops.</h2>
+          <p class="section-lede">Every showpiece ends by showing you where it quietly runs the real world.</p>
+        </div>
+        <div class="reveal-grid" data-reveal-grid></div>
+      </section>
+
+      <!-- THE PATH: belts and showpieces -->
+      <section class="path" id="path">
+        <div class="section-head">
+          <p class="eyebrow">The path</p>
+          <h2 class="section-title">Five belts. <em>Thirty showpieces.</em></h2>
+          <p class="section-lede">From a few lines that draw a tree, to a whole 3D world built from a single page of maths.</p>
+        </div>
+        <div class="path-body">
+          <svg class="path-line" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 4 100"><line x1="2" y1="0" x2="2" y2="100" data-path-line /></svg>
+          <ol class="belts" data-belts></ol>
+        </div>
+      </section>
+
+      <!-- THE SCROLLS: one idea, many languages -->
+      <section class="scrolls" id="scrolls">
+        <span class="scrolls-kanji" aria-hidden="true">巻</span>
+        <div class="section-head">
+          <p class="eyebrow">The scrolls</p>
+          <h2 class="section-title">One idea. <em>Many tongues.</em></h2>
+          <p class="section-lede">The same tree, written in the languages you will meet on the path. Each one sees the world differently.</p>
+        </div>
+        <div class="scrolls-body">
+          <div class="scroll-tabs is-responsive" role="tablist" aria-label="Languages" data-scroll-tabs></div>
+          <div class="scroll-panel" role="tabpanel" data-scroll-panel>
+            <div class="code-card">
+              <div class="code-card-bar"><span></span><span></span><span></span><b data-scroll-file>tree.js</b></div>
+              <pre class="code" data-scroll-code></pre>
+            </div>
+            <p class="scroll-character" data-scroll-character></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINALE -->
+      <section class="finale">
+        <span class="finale-kanji" aria-hidden="true" data-finale-kanji>道</span>
+        <div class="finale-content">
+          <p class="eyebrow">The dojo is open</p>
+          <h2 class="finale-title">Start clumsy.<br /><em>Leave elegant.</em></h2>
+          <a class="btn btn-primary btn-lg" data-magnetic href="dojo.html">Enter the Dojo: Level 1 <span class="arrow">→</span></a>
+          <p class="finale-note">Fractal Tree · Recursion · about 10 minutes · no sign-up</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="brand"><span class="seal">忍</span><span>Code Ninja</span></span>
+      <span>Prototype · made with ink, jade and recursion.</span>
+    </footer>
+
+  </body>
+</html>

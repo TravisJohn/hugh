@@ -1,5 +1,6 @@
 "use client";
 
+import Wordmark from "@/components/brand/Wordmark";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
@@ -40,7 +41,7 @@ export default function CaseLabDetail({ c }: { c: CaseLabCase }) {
           <ArrowLeft size={14} />
           The Case Lab
         </Link>
-        <span className="font-serif text-lg font-semibold text-white">Hugh.</span>
+        <Wordmark className="text-lg" />
       </header>
 
       <main className="mx-auto max-w-4xl px-6 py-10">
@@ -57,7 +58,7 @@ export default function CaseLabDetail({ c }: { c: CaseLabCase }) {
             <Clock size={12} />~{c.estMinutes} min
           </span>
         </div>
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-white">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-white">
           {c.title}
         </h1>
 
@@ -215,7 +216,7 @@ export default function CaseLabDetail({ c }: { c: CaseLabCase }) {
           ) : (
             <div className="space-y-6">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="flex items-center gap-2 font-serif text-2xl font-bold text-white">
+                <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-white">
                   <Lightbulb className="text-amber-400" size={22} />
                   Teaching note
                 </h2>
@@ -257,7 +258,7 @@ export default function CaseLabDetail({ c }: { c: CaseLabCase }) {
                 {teachingNote.numbers.map((n) => (
                   <div key={n.label} className="rounded-xl border border-slate-800 bg-slate-900/40 p-4">
                     <p className="text-xs text-slate-500">{n.label}</p>
-                    <p className="mt-1 font-serif text-xl font-bold text-white">{n.value}</p>
+                    <p className="mt-1 font-display text-xl font-bold text-white">{n.value}</p>
                   </div>
                 ))}
               </div>

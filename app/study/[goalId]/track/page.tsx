@@ -1,3 +1,4 @@
+import Wordmark from "@/components/brand/Wordmark";
 import { boardSources } from "@/lib/packs/grounding";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -11,6 +12,7 @@ import TrackBuildPanel from "@/components/tracker/TrackBuildPanel";
 import { buildState, trackViewState } from "@/lib/tracker/buildState";
 import { type LearningGoal, type Track, type Milestone } from "@/types";
 import RecordActivity from "@/components/monitor/RecordActivity";
+import CoursePlant from "@/components/brand/CoursePlant";
 
 interface Props {
   params:       Promise<{ goalId: string }>;
@@ -35,15 +37,13 @@ export default async function StudyTrackPage({ params, searchParams }: Props) {
   const masteredId  = typeof sp.mastered  === "string" ? sp.mastered  : undefined;
 
   const supabase = await createClient();
-  const { user, profile } = await verifyUserAccess(supabase);
+  const { user } = await verifyUserAccess(supabase);
 
   const [{ data: goal }, { data: track }] = await Promise.all([
     supabase.from("learning_goals").select("*").eq("id", goalId).eq("user_id", user.id).single(),
     supabase.from("tracks").select("*").eq("goal_id", goalId).eq("user_id", user.id).maybeSingle(),
   ]);
 
-  const isPremium = (profile?.plan === "pro") || (profile?.is_admin === true);
-  const isAdmin   = profile?.is_admin === true;
 
   if (!goal) notFound();
 
@@ -104,7 +104,7 @@ export default async function StudyTrackPage({ params, searchParams }: Props) {
             >
               <ArrowLeft size={16} />
             </Link>
-            <span className="font-serif text-base font-semibold text-white">Hugh.</span>
+            <Wordmark className="text-base" />
           </div>
 
           <div className="flex items-center gap-2 text-sm sm:gap-4">
@@ -126,7 +126,14 @@ export default async function StudyTrackPage({ params, searchParams }: Props) {
           <h1 className="min-w-0 truncate text-sm font-semibold text-slate-200" title={g.topic}>
             {g.topic}
           </h1>
-          <span className={`ml-auto flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${daysTone}`}>
+          {view === "board" && (
+            <CoursePlant
+              mastered={milestones.filter(m => m.mastery_validated).length}
+              total={milestones.length}
+              className="ml-auto"
+            />
+          )}
+          <span className={`${view === "board" ? "" : "ml-auto "}flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${daysTone}`}>
             <CalendarClock size={12} />
             {daysLabel}
           </span>
@@ -135,7 +142,7 @@ export default async function StudyTrackPage({ params, searchParams }: Props) {
         {view === "board" && t ? (
           /* Kanban board */
           <div className="min-h-0 flex-1 overflow-hidden px-3 py-3 sm:px-6 sm:py-5">
-            <KanbanBoard initialMilestones={milestones} cardSources={boardSources(milestones)} goalId={goalId} trackId={t.id} focusMilestoneId={t.focus_milestone_id} backlogPriorityMode={t.backlog_priority_mode} pulseId={pulseId} validatedId={validatedId} masteredId={masteredId} isPremium={isPremium} isAdmin={isAdmin} />
+            <KanbanBoard initialMilestones={milestones} cardSources={boardSources(milestones)} goalId={goalId} trackId={t.id} focusMilestoneId={t.focus_milestone_id} backlogPriorityMode={t.backlog_priority_mode} pulseId={pulseId} validatedId={validatedId} masteredId={masteredId} />
           </div>
         ) : (
           <TrackBuildPanel

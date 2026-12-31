@@ -70,19 +70,19 @@ const FAILURES: Record<SaveFailureReason, Omit<SaveFailure, "reason">> = {
     canRetry: false,
   },
   rejected: {
-    message:  "Hugh wouldn't accept that change, so nothing was saved.",
+    message:  "Bola wouldn't accept that change, so nothing was saved.",
     canRetry: false,
   },
   busy: {
-    message:  "Hugh is busy and didn't save this. Give it a moment and try again.",
+    message:  "Bola is busy and didn't save this. Give it a moment and try again.",
     canRetry: true,
   },
   server: {
-    message:  "Something went wrong on Hugh's side, so this wasn't saved. Try again.",
+    message:  "Something went wrong on Bola's side, so this wasn't saved. Try again.",
     canRetry: true,
   },
   unreachable: {
-    message:  "We couldn't reach Hugh, so this wasn't saved. Check your connection and try again.",
+    message:  "We couldn't reach Bola, so this wasn't saved. Check your connection and try again.",
     canRetry: true,
   },
 };

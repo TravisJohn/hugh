@@ -12,12 +12,12 @@ describe("normalizeVerdict — the three verdicts", () => {
     const v = normalizeVerdict({
       verdict: "out",
       reason: "nursing licensure",
-      message: "Hugh is built for data & analytics.",
+      message: "Bola is built for data & analytics.",
       suggestions: [],
     });
     expect(v.verdict).toBe("out");
     expect(mayProceed(v)).toBe(false);
-    expect(v.message).toBe("Hugh is built for data & analytics.");
+    expect(v.message).toBe("Bola is built for data & analytics.");
   });
 
   it("holds an ambiguous topic at needs_angle rather than rejecting it", () => {
@@ -71,7 +71,7 @@ describe("normalizeVerdict — needs_angle must offer a way out", () => {
   it("still blocks an out verdict that offers no suggestions", () => {
     // "out" is a statement, not a question, so it does not need answers to
     // be actionable — the copy alone tells the learner where they stand.
-    const v = normalizeVerdict({ verdict: "out", message: "Outside Hugh's focus.", suggestions: [] });
+    const v = normalizeVerdict({ verdict: "out", message: "Outside Bola's focus.", suggestions: [] });
     expect(v.verdict).toBe("out");
   });
 
@@ -142,7 +142,7 @@ describe("awaitsChoice — so no caller branches on 'out' alone", () => {
     }))).toBe(true);
   });
 
-  it("is false for a decision Hugh has already made in either direction", () => {
+  it("is false for a decision Bola has already made in either direction", () => {
     expect(awaitsChoice(unavailableVerdict())).toBe(false);
     expect(awaitsChoice(normalizeVerdict({
       verdict: "out", reason: "", message: "", suggestions: [],
@@ -151,7 +151,7 @@ describe("awaitsChoice — so no caller branches on 'out' alone", () => {
 });
 
 describe("an approved topic that still has something to say", () => {
-  it("keeps a note on an explicit 'in', for a tool Hugh teaches at concept level", () => {
+  it("keeps a note on an explicit 'in', for a tool Bola teaches at concept level", () => {
     const v = normalizeVerdict({
       verdict: "in",
       reason:  "orchestration tool",

@@ -34,7 +34,7 @@ export interface MonitorFeature {
  */
 export const MONITOR_FEATURES: readonly MonitorFeature[] = [
   { id: "learn",        label: "Learn",           route: "/home/learn", seedCaveat: null },
-  { id: "ask",          label: "Ask Hugh",        route: "/home/learn", seedCaveat: null },
+  { id: "ask",          label: "Ask Boa",        route: "/home/learn", seedCaveat: null },
   { id: "review",       label: "Review quiz",     route: "/home/learn", seedCaveat: null },
   { id: "mastery",      label: "Prove mastery",   route: "/home/learn", seedCaveat: null },
   { id: "code-drill",   label: "Code drills",     route: "/code/start", seedCaveat: null },

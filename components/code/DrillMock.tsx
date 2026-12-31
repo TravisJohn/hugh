@@ -637,9 +637,9 @@ export default function DrillMock({ content, packId }: { content: DrillContent; 
           <Link href="/code/start" className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-300">
             <ArrowLeft size={14} /> Back
           </Link>
-          <span className="font-semibold text-slate-100">Hugh Code</span>
+          <span className="font-semibold text-slate-100">Bola Code</span>
           <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-amber-300">
-            Drill · spike
+            Drill
           </span>
           <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">Round {round}</span>
         </div>
@@ -696,7 +696,7 @@ export default function DrillMock({ content, packId }: { content: DrillContent; 
         {/* Scenario — the strategic frame */}
         <div className="mb-6 rounded-2xl border border-slate-800 bg-slate-900/40 p-5">
           <div className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-sky-400">The goal</div>
-          <h1 className="font-serif text-xl font-bold text-white">{SCENARIO.title}</h1>
+          <h1 className="font-display text-xl font-bold text-white">{SCENARIO.title}</h1>
           <p className="mt-1 text-sm italic text-slate-400">{SCENARIO.role}</p>
           <p className="mt-2 text-sm leading-relaxed text-slate-300">{SCENARIO.goal}</p>
 
@@ -922,7 +922,7 @@ export default function DrillMock({ content, packId }: { content: DrillContent; 
                       <button
                         onClick={() => openChatForCard(cell.id)}
                         className="flex items-center gap-1 text-xs text-slate-500 hover:text-sky-300"
-                        title="Ask Hugh about this step"
+                        title="Ask Boa about this step"
                       >
                         <MessageCircle size={12} /> Ask
                       </button>

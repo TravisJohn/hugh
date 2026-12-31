@@ -29,14 +29,14 @@ const cspDirectives = (frameAncestors: "none" | "self") => [
   `media-src 'self' blob:`,
 ].join("; ");
 
-// Framing policy is the one header that varies by path. Everything else is
-// identical, so it's built once here rather than duplicated across the two
-// rules below.
-const securityHeaders = (framing: "DENY" | "SAMEORIGIN") => [
+// Framing, and the camera and location a page may ask for, vary by path.
+// Everything else is identical, so it's built once here rather than duplicated
+// across the rules below.
+const securityHeaders = (framing: "DENY" | "SAMEORIGIN", sensors: "()" | "(self)" = "()") => [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: framing },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "microphone=(self), camera=(), geolocation=(), interest-cohort=()" },
+  { key: "Permissions-Policy", value: `microphone=(self), camera=${sensors}, geolocation=${sensors}, interest-cohort=()` },
   {
     key: "Content-Security-Policy-Report-Only",
     value: cspDirectives(framing === "SAMEORIGIN" ? "self" : "none"),
@@ -55,11 +55,17 @@ const nextConfig: NextConfig = {
         source: "/admin-architecture/:path*",
         headers: securityHeaders("SAMEORIGIN"),
       },
-      // Everything else stays un-framable. The negative lookahead keeps this
-      // rule from also matching the path above — Next.js applies every matching
-      // rule, which would otherwise emit two conflicting X-Frame-Options.
+      // Sleep Voyager draws the sky over the camera, for where you are standing.
+      // The browser still asks first. No other page may ask at all.
       {
-        source: "/((?!admin-architecture/).*)",
+        source: "/apps/sleep-voyager/:path*",
+        headers: securityHeaders("DENY", "(self)"),
+      },
+      // Everything else stays un-framable. The negative lookahead keeps this
+      // rule from also matching the paths above — Next.js applies every matching
+      // rule, which would otherwise emit two conflicting headers.
+      {
+        source: "/((?!admin-architecture/|apps/sleep-voyager/).*)",
         headers: securityHeaders("DENY"),
       },
     ];

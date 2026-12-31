@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
   // The browser removes its synthetic welcome. Preserve all submitted evidence;
   // an assistant-first transcript is not proof that its first turn is a greeting.
   const conversation = messages
-    .map(m => `${m.role === "user" ? "Student" : "Hugh"}: ${m.content}`)
+    .map(m => `${m.role === "user" ? "Student" : "Boa"}: ${m.content}`)
     .join("\n\n");
 
   const prompt = `You are reviewing a learning conversation about "${topic}".

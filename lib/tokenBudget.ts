@@ -1,9 +1,6 @@
 /**
  * Token budget rules — what a request may reserve, and against which ceiling.
  *
- * Not to be confused with `lib/quota.ts`, which caps how many SESSIONS a free
- * learner may start. This module is about tokens and money.
- *
  * Split from `lib/usage.ts` because that module imports `server-only`, which
  * makes it unimportable from a unit test. Everything with a branch in it lives
  * here, pure and dependency-free; `lib/usage.ts` keeps the Supabase talking.
@@ -257,11 +254,11 @@ export function messageForDenial(reason: QuotaDenial | undefined): string {
     case "unavailable":
       return "Usage checks are temporarily unavailable. Please try again shortly.";
     case "limit_reached":
-      return "Monthly usage limit reached. Please contact Travis to reset or upgrade.";
+      return "Monthly usage limit reached. Please contact Travis to reset it.";
     case "rate_limited":
       return "Too many requests in a short time. Please wait a moment and try again.";
     case "owner_only":
-      return "This copy of Hugh is running on its owner's Claude plan, which can only be used by their account.";
+      return "This copy of Bola is running on its owner's Claude plan, which can only be used by their account.";
     default:
       return "Your access has been restricted. Please contact support.";
   }

@@ -161,7 +161,7 @@ export const FEATURES: readonly FeatureDefinition[] = [
   },
   {
     id:    "ask",
-    label: "Ask Hugh",
+    label: "Ask Boa",
     kind:  "learner",
     blurb: "Tutor chat against a milestone, with the learning diary and focus timer.",
     routes: ["/study/[goalId]/ask"],
@@ -452,20 +452,20 @@ export const FEATURES: readonly FeatureDefinition[] = [
     id:    "shell",
     label: "App shell",
     kind:  "internal",
-    blurb: "Landing page, sign-in, the activity grid, and the gate pages.",
+    blurb: "Landing page, sign-in, the shelf of apps, and the gate pages.",
     routes: [
       "/", "/home", "/(auth)/login", "/(auth)/signup",
-      "/pending", "/blocked", "/privacy", "/upgrade",
+      "/pending", "/blocked", "/privacy",
     ],
     apiRoutes: ["auth/self-approve"],
-    libDirs:       [],
-    componentDirs: ["landing"],
+    libDirs:       ["shelf"],
+    componentDirs: ["landing", "shelf"],
     tables: ["profiles"],
     usageFeatures: [],
     activityFeatures: [],
     operations: [],
     spendsTokens: false,
-    tests: 0,
+    tests: 1,
   },
 ] as const;
 
@@ -486,13 +486,13 @@ export const INFRA_LIB_DIRS: readonly string[] = [
   "observability", // the outcomes store (the console is a feature; the store is not)
   "pomodoro",      // focus timer, shared by Ask Hugh, Notes and the code drills
   "registry",      // this module
-  "brand",         // the Orb's geometry and moods; every surface can show Hugh's face
+  "brand",         // the mascot's poses and faces; every surface can show her
 ] as const;
 
 /** Same idea for `components/`. */
 export const INFRA_COMPONENT_DIRS: readonly string[] = [
   "ui",
-  "brand", // HughOrb, the mascot
+  "brand", // Mascot
 ] as const;
 
 /**
@@ -549,11 +549,11 @@ export const ALLOWED_COMPONENT_EDGES: readonly ImportEdge[] = [
   { from: "cloud", to: "margin",
     reason: "Cloud Skills is the first surface to carry a margin pad." },
   { from: "learn", to: "askcode",
-    reason: "Code mode is a composer mode inside the Ask Hugh chat." },
+    reason: "Code mode is a composer mode inside the Ask Boa chat." },
   { from: "notes", to: "learn",
     reason: "Notes reuses the focus timer and music player from the Ask page." },
   { from: "tracker", to: "learn",
-    reason: "The milestone drawer embeds the Ask Hugh chat surface." },
+    reason: "The milestone drawer embeds the Ask Boa chat surface." },
 ] as const;
 
 // ── Lookups ─────────────────────────────────────────────────────────────────

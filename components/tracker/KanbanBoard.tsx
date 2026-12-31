@@ -2,7 +2,6 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import Link from "next/link";
 import {
   DndContext,
   DragOverlay,
@@ -12,7 +11,7 @@ import {
   type DragStartEvent,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { Trophy, Medal, Crown } from "lucide-react";
+import { Trophy, Medal } from "lucide-react";
 import {
   outcomeOfStatus, outcomeOfThrown,
   type SaveOutcome, type SaveFailure,
@@ -22,6 +21,8 @@ import KanbanColumnComponent from "./KanbanColumn";
 import MilestoneCard from "./MilestoneCard";
 import MilestoneDrawer from "./MilestoneDrawer";
 import SaveFailureNotice from "@/components/ui/SaveFailureNotice";
+import Mascot from "@/components/brand/Mascot";
+import { courseGrowth } from "@/lib/brand/mascot";
 import type { CardSourcesView } from "@/lib/packs/grounding";
 
 interface Props {
@@ -35,15 +36,12 @@ interface Props {
   pulseId?:          string;
   validatedId?:      string;
   masteredId?:       string;
-  isPremium?:        boolean;
-  isAdmin?:          boolean;
 }
 
 export default function KanbanBoard({
   initialMilestones, cardSources, goalId, trackId, focusMilestoneId,
   backlogPriorityMode = "auto",
   pulseId: initialPulseId, validatedId, masteredId,
-  isPremium = false, isAdmin = false,
 }: Props) {
   const router   = useRouter();
   const pathname = usePathname();
@@ -60,7 +58,6 @@ export default function KanbanBoard({
     ?? KANBAN_COLUMNS.find(col => initialMilestones.some(m => m.kanban_column === col))
     ?? "backlog"
   );
-  const [showPremiumGate, setShowPremiumGate]     = useState(false);
 
   // Set when an optimistic change was rolled back because the save was refused.
   const [saveFailure, setSaveFailure] = useState<SaveFailure | null>(null);
@@ -160,12 +157,6 @@ export default function KanbanBoard({
   function moveMilestoneToColumn(milestoneId: string, newColumn: KanbanColumn) {
     const current     = milestones.find(m => m.id === milestoneId);
     if (!current || current.kanban_column === newColumn) return;
-
-    // Non-premium users can't drag to Mastered
-    if (newColumn === "done" && !isPremium && !isAdmin) {
-      setShowPremiumGate(true);
-      return;
-    }
 
     // Mirror locally what the server does on a move: entering a stage clears
     // that stage's result, so the card has to earn it again. The server derives
@@ -301,6 +292,9 @@ export default function KanbanBoard({
     setActiveMilestone(null);
   }
 
+  // The plant beside her when a card is passed. Mastered cards only.
+  const growth = courseGrowth(milestones.filter(m => m.mastery_validated).length, milestones.length);
+
   const byColumn = KANBAN_COLUMNS.reduce<Record<KanbanColumn, Milestone[]>>(
     (acc, col) => {
       const cards = milestones.filter(m => m.kanban_column === col);
@@ -395,48 +389,6 @@ export default function KanbanBoard({
         onCoverageChange={handleCoverageChange}
       />
 
-      {/* ── Premium gate modal ─────────────────────────────────────────── */}
-      {showPremiumGate && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-          onClick={() => setShowPremiumGate(false)}
-        >
-          <div
-            className="w-full max-w-sm mx-4 rounded-3xl border border-amber-500/30 bg-[#1c1200] p-6 space-y-4 shadow-2xl"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/20">
-                <Crown size={18} className="text-amber-400" />
-              </div>
-              <div>
-                <p className="font-semibold text-white">Hugh Pro feature</p>
-                <p className="text-xs text-amber-600/80">Mastery Sessions</p>
-              </div>
-            </div>
-
-            <p className="text-sm text-slate-400 leading-relaxed">
-              Moving a card to <span className="text-amber-300 font-medium">Mastered</span> unlocks a voice-led proficiency session with Hugh — 3 exchanges scored by AI. You need a Pro subscription to access Mastery Sessions.
-            </p>
-
-            <Link
-              href="/upgrade"
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-500 py-3 text-sm font-bold text-black hover:bg-amber-400 transition-colors"
-            >
-              <Crown size={14} />
-              See Hugh Pro
-            </Link>
-
-            <button
-              onClick={() => setShowPremiumGate(false)}
-              className="w-full text-center text-xs text-slate-600 hover:text-slate-400 transition-colors py-1"
-            >
-              Maybe later
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* ── Save-refused notice ───────────────────────────────────────────
           Sits where the celebration sits, and stays until dismissed. A move
           that silently snapped back is the thing a learner is most likely to
@@ -456,11 +408,12 @@ export default function KanbanBoard({
         <div className="fixed bottom-8 left-1/2 z-50 animate-toast-in">
           {toastKind === "mastery" ? (
             <div className="flex items-center gap-3 rounded-2xl border border-amber-500/50 bg-[#1a1000] px-5 py-4 shadow-2xl shadow-black/60 backdrop-blur-sm">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20">
-                <Medal size={18} className="text-amber-400" />
-              </div>
+              <Mascot size={112} mood={growth === 1 ? "starstruck" : "celebrating"} growth={growth} className="-my-2 shrink-0" />
               <div>
-                <p className="text-sm font-semibold text-amber-300">Mastered!</p>
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-amber-300">
+                  <Medal size={15} className="text-amber-400" />
+                  {growth === 1 ? "Course mastered!" : "Mastered!"}
+                </p>
                 {toastTitle && (
                   <p className="mt-0.5 max-w-[220px] truncate text-xs text-amber-500/70">{toastTitle}</p>
                 )}
@@ -468,11 +421,12 @@ export default function KanbanBoard({
             </div>
           ) : (
             <div className="flex items-center gap-3 rounded-2xl border border-green-500/40 bg-[#0a1a12] px-5 py-4 shadow-2xl shadow-black/60 backdrop-blur-sm">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-green-500/20">
-                <Trophy size={18} className="text-green-400" />
-              </div>
+              <Mascot size={112} mood="hello" growth={growth} className="-my-2 shrink-0" />
               <div>
-                <p className="text-sm font-semibold text-green-300">Card Validated!</p>
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-green-300">
+                  <Trophy size={15} className="text-green-400" />
+                  Card Validated!
+                </p>
                 {toastTitle && (
                   <p className="mt-0.5 max-w-[220px] truncate text-xs text-green-500/70">{toastTitle}</p>
                 )}

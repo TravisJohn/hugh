@@ -60,7 +60,7 @@ interface Message {
 
 function buildConversationText(messages: Message[]): string {
   return messages
-    .map(m => (m.role === "hugh" ? `Hugh: ${m.text}` : `Learner: ${m.text}`))
+    .map(m => (m.role === "hugh" ? `Boa: ${m.text}` : `Learner: ${m.text}`))
     .join("\n");
 }
 
@@ -195,7 +195,7 @@ Context from the learner's own notes:
 ${entriesText}
 ---
 ${syllabusNote}
-Full conversation (${scenario} scenario, Hugh playing ${persona}):
+Full conversation (${scenario} scenario, Boa playing ${persona}):
 ${conversationText}
 
 Score the learner from 1 to 10 across these dimensions:
@@ -216,7 +216,7 @@ Return ONLY valid JSON with no markdown fences:
   "misconceptionsHeld": [<the ref, e.g. "${[...misconceptionsByRef(course).keys()][0] ?? "concept:m1"}", of every wrong belief from the syllabus that the learner stated and did not correct; [] if none>]` : ""}
 }${course ? `
 
-A wrong belief counts as held only if the learner said it and did not take it back during the conversation. Hugh saying it, or the learner rejecting it, does not count.` : ""}`;
+A wrong belief counts as held only if the learner said it and did not take it back during the conversation. Boa saying it, or the learner rejecting it, does not count.` : ""}`;
 
   } else {
     return NextResponse.json({ error: "Invalid phase" }, { status: 400 });

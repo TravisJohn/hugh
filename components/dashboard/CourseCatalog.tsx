@@ -156,12 +156,12 @@ function CourseRow({ listing, step, selected, onToggle, onGoalCreated }: {
       });
       const data = await res.json().catch(() => ({})) as { goal?: LearningGoal; error?: string };
       if (!res.ok || !data.goal) {
-        setError(data.error ?? "Hugh could not start this course. Nothing was saved — try again.");
+        setError(data.error ?? "Bola could not start this course. Nothing was saved — try again.");
         return;
       }
       onGoalCreated(data.goal);
     } catch {
-      setError("Hugh could not be reached. Nothing was saved — try again.");
+      setError("Bola could not be reached. Nothing was saved — try again.");
     } finally {
       setStarting(false);
     }

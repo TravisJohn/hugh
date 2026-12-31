@@ -9590,3 +9590,164 @@ tags and held the process for 14 seconds on 20,000. Document upload is off by de
 
 Gate: 2,238 tests pass (4 new); lint, types, the cloud check, the production build
 and the audit (0 vulnerabilities) are clean.
+
+## 2026-12-31 - Hugh is a gentleman: the Orb is gone
+
+Travis found the Orb boring. Part of the reason: it had five moods and every screen
+showed only the resting one. He tried livelier Orbs, asked for a butler with an
+Einstein feel, then asked to leave the Orb behind, and chose the Gentleman over a
+penguin and a robot butler. This reverses the 2026-10-27 choice.
+
+- **`lib/brand/hugh.ts`** decides everything he can look like, as tested data:
+  seven moods, three framings (full, head, and a plainer icon for 32px and under)
+  and the plant. `HughFigure` draws it, `HughMascot` adds CSS motion, and
+  `PointerGaze` lets his eyes follow the pointer on the landing page and Learn.
+  The pointer is never recorded or sent.
+- **He now reacts in Learn.** Ask Hugh showed a letter "H"; it shows his face, and
+  he thinks while an answer is on its way. He waits with the learner while a track
+  builds, looks puzzled if the build fails (the red warning and the retry stay),
+  cheers a passed review and bows for a mastered card.
+- **The plant means real progress and nothing else.** It is the course's mastered
+  cards out of all its cards, and it flowers only when every one is mastered. It
+  is on his tray when a card is passed, and beside "5 of 12 mastered" on the track
+  page. With no course in view he carries tea.
+- **The ring still means "Hugh is watching"**, in that mood and no other. The
+  observer it is meant for is not built.
+- He is never called Einstein in the app: that name and likeness are licensed.
+- The tab icon is rendered from the same drawing (`npm run brand:icon`).
+
+No AI calls, no database change. Videos and slides that show the Orb are now out of
+date. Not built yet: "Try it" panels on course cards, and a butler's manner of
+speaking.
+
+Checked: the real board, chat, build panel and landing page in a browser at desktop
+and phone sizes, with made-up cards. Not checked: the signed-in pages with a real
+account.
+
+**Parked the same day, not merged.** Travis then decided to rebrand Hugh as BOA
+(Bunch of Apps) with a snake mascot. This version is kept as the tag
+`parked/gentleman-mascot`, and the live version before the rebrand as
+`stable-2026-12-31`. The moods, small sizes, plant and Learn placements are meant to
+be reused for the snake.
+
+## 2026-12-31 - The snake mascot, for the rebrand
+
+The product's new name is not final. The mascot is a blue boa in a coral bow tie, from
+a picture Travis made and chose. This change is the mascot only: every page still says
+Hugh.
+
+- **Traced into code, in separate parts.** `mascotPaths.ts` holds the outlines,
+  `lib/brand/mascot.ts` the poses as tested data, `MascotFigure` draws them and
+  `Mascot` adds CSS motion. She replaces the Gentleman, who was never live, and
+  reuses his placements in Learn. The files say "mascot" and not a name, so the
+  final name will not mean renaming them.
+- **Six everyday moods and nine funny faces.** She thinks while Ask answers, cheers a
+  passed card, is starstruck by a finished course and dizzy when a build fails, and
+  naps in the timer during a focus break. Poke her on the landing page or the course
+  picker and she pulls a face (`PlayfulMascot`).
+- **Glasses replace the ring** as the "your work is being observed" signal. Travis
+  asked for them. They are worn in the watching mood only and never for fun, and a
+  test holds that. The observer itself is still not built.
+- **The plant** sits on her coils and still means mastered cards only.
+- Faces tease about habits, never about a wrong answer. Side-eye, puppy eyes, smug
+  and awkward are reachable only by poking for now: the moments they are meant for
+  (a week away, a card left half done) are not detected yet.
+
+No AI calls and no database change. Checked: the real landing page, board, chat and
+build panels in a browser, at desktop and phone sizes, with made-up cards. Not
+checked: the signed-in pages with a real account, and the nap inside a running timer.
+
+## 2026-12-31 - Hugh becomes Bola for Accountants
+
+Travis chose the name, and to present the product to accountants: those changing
+careers, and those adding AI skills to the job they have.
+
+- **The name.** 272 pieces of readable text now say Bola: pages, messages, the
+  transcript download and the tutor's own instructions. A script edited string and
+  page text by syntax, so comments and internal labels were left alone. Renaming
+  storage keys, `HUGH_*` settings or the web address would lose saved data or break
+  setups. `lib/brand/name.test.ts` fails if the old name returns. The privacy page
+  names it once, for people who joined under it.
+- **The font.** Headings move from Lora to Fredoka, which is round and heavy like the
+  mascot's outline. Body text stays in Inter because it is clearest for small text and
+  numbers. The class is now `font-display`, since it is no longer a serif.
+- **The front page** says "Data and AI for accountants" and shows the two paths from
+  PRD-accountants.md, listing only what is live.
+- **Course-building prompts are @3** in `promptIdentity.ts`. Only the name changed.
+
+**The gap this opens:** no course or case is about accounting yet. The page does not
+claim one, but the second path (using AI in work that gets reviewed) is served only by
+the general courses. That curriculum and its cases are the next product decision.
+
+**Name confirmed the same day.** Bola is a boa with an L for learning, and the front page
+introduces her that way. The address bolaforaccountants.app is registered and not yet
+connected; the live app stays at heyhugh.vercel.app until launch.
+
+**Bola says hello herself.** Travis asked for "Built for Accountants" up front and a proper
+introduction. The front page now opens with that badge, then Bola in a speech bubble:
+"Hey, my name is Boa!" Travis named the snake Boa; the app stays Bola. The headline is "Learn data and AI by talking it through."
+
+**Boa talks.** The front-page bubble is live: she types 18 lines about what the app does, and
+each changes the bubble's size, shape, font and her face. Poking her interrupts her. The words
+are fixed (`lib/brand/chatter.ts`), so it spends nothing, and a test holds her course count to
+the catalog. She has a pause button and starts quiet for people who ask for less motion.
+
+**The tutor is Boa, the app is Bola.** Travis settled it: she is Boa wherever she speaks, is
+asked or coaches, in the instructions sent to the model too. "Bola" stays for the app itself.
+
+## 2026-12-31 - A new front page, for the accountant who is staying
+
+Travis approved `PRD-bola.md` after an interview. The page now speaks to someone who is
+staying in accounting and worries AI will replace them.
+
+- **The page:** "Your job is changing. Let's learn it together.", Boa being honest about AI,
+  four ways to learn with real screens (example answers, and labelled so), and "More on the
+  way". Gone: the AI interviewer copy, the four steps, the old cards, the two paths.
+- **Mastery is open to everyone.** The lock was only in the board, so no server change.
+- **The Upgrade page and the "5 free sessions" meter are removed.** They counted the old
+  interview sessions, enforced nothing, and the contact address did not work. The monthly AI
+  limit is unchanged.
+- **Boa knows who she is talking to.** Ask now draws examples from accounting work. She
+  refuses to teach accounting, tax or audit rules, because no course covers them.
+- **Sign-up wording:** the header still says "Sign up", which the October fix requires. The
+  big buttons say "Start free". The test now holds both.
+- Two leftovers fixed: an "H" beside Boa's lines in mastery, and a "spike" label on drills.
+
+Not checked: a real Ask reply with the new instructions, and mastery with a real account.
+Waiting on Travis: two or three sentences about their time in accounting.
+
+## 2026-12-31 - Bola becomes a shelf of learning apps
+
+Travis asked to consolidate: drop "for Accountants", keep Boa, and put the learning apps they
+have built in one place, with "no plan or purpose". This replaces the accountant front page
+above. The accounting idea is a separate, parked app.
+
+- **Fifteen apps on one shelf**, on the front page and on `/home`: four of Bola's own that need
+  an account (Learn, Cases, Code, Cloud Skills), nine standalone apps copied into
+  `public/apps/`, and two already live elsewhere (Git Galaxy, WhitePaper). Cards show real
+  pictures of each app. Notes and Monitor are buttons on `/home`.
+- **`npm run apps:import`** rebuilds the copies from each app's own folder. DuckDB's 36-41 MB
+  engine files load from jsDelivr instead, after a checksum shows they are identical.
+- **Left out on purpose**, because this repository is public: ML Recall's Fabric deck (written
+  from a paid course), Code Ninja's private practice room and its personal-use font.
+- **Not on the shelf:** SBA Learning Studio (a teacher's mock-up), Learning Tagalog, Cloud Cow,
+  dbt Practice Lab and Sanga (need a server or a desktop), Wise Cow (family), Drift (a game).
+- Boa no longer assumes the learner is an accountant. Fredoka is gone; everything is Inter.
+- Only Sleep Voyager may ask for the camera and location, which every other page still blocks.
+
+Checked: every card, each copied app at laptop and phone size, and the Python and SQL engines
+starting. Not checked: signed-in pages with a real account, or Sleep Voyager on a real phone.
+Known: Code Ninja's Pattern Reps page is too wide for a phone; that is fixed in its own folder.
+
+## 2026-12-31 - Four more apps on the shelf
+
+Built with Codex and approved by Travis. The shelf goes from 15 apps to 19.
+
+- **MathLab** brings five experiments together under one card. Each lesson links back to its menu.
+- **Agentic Discipline** walks through seven AI design problems. **AWS Toolkit** simulates data
+  pipelines using sample retail data. **Interactive Graphs** is the sales clock and checkout
+  experiment only; the other Loop Lab files are left out.
+- All four run in the browser without an account or any new outside service.
+- **The importer takes more than one source folder.** Two of the new apps are kept apart from the
+  rest, and a plain `npm run apps:import` deleted MathLab's copy and stopped. APPS_SOURCE can now
+  list several folders, and an app whose source is not found keeps the copy it has.

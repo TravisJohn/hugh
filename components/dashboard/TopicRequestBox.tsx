@@ -34,13 +34,13 @@ export default function TopicRequestBox() {
       });
       const data = await res.json().catch(() => ({})) as { saved?: boolean; error?: string };
       if (!res.ok || !data.saved) {
-        setState({ kind: "error", message: data.error ?? "Hugh couldn't save your request. Nothing was saved — try again." });
+        setState({ kind: "error", message: data.error ?? "Bola couldn't save your request. Nothing was saved — try again." });
         return;
       }
       setText("");
       setState({ kind: "sent", text: checked.text });
     } catch {
-      setState({ kind: "error", message: "Hugh could not be reached. Nothing was saved — try again." });
+      setState({ kind: "error", message: "Bola could not be reached. Nothing was saved — try again." });
     }
   }
 
@@ -50,7 +50,7 @@ export default function TopicRequestBox() {
     <section className="rounded-2xl border border-slate-800 bg-slate-900/40 px-4 py-3">
       <label htmlFor="topic-request" className="flex items-center gap-2 text-xs font-medium text-slate-300">
         <MessageSquarePlus size={14} className="text-slate-400" />
-        Missing a subject? Tell Hugh which one to add next.
+        Missing a subject? Tell Bola which one to add next.
       </label>
       <div className="mt-2 flex gap-2">
         <input
@@ -78,7 +78,7 @@ export default function TopicRequestBox() {
       {state.kind === "sent" && (
         <p className="mt-2 flex items-center gap-1.5 text-xs text-emerald-300">
           <Check size={12} />
-          Saved &ldquo;{state.text}&rdquo;. It doesn&apos;t start a course; it tells Hugh what to build next.
+          Saved &ldquo;{state.text}&rdquo;. It doesn&apos;t start a course; it tells Bola what to build next.
         </p>
       )}
       {state.kind === "error" && <p className="mt-2 text-xs text-red-300">{state.message}</p>}

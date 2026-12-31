@@ -1,4 +1,31 @@
-# CLAUDE.md — Hugh
+# CLAUDE.md — Bola (formerly Hugh)
+
+## The name
+The product is **Bola** (Bunch of Learning Apps), renamed
+from Hugh on 2026-12-31. The snake is the tutor, and her name is
+**Boa**, she/her: "Boa" wherever she speaks, is asked or coaches, "Bola" wherever
+the app is meant. **Nothing a learner reads, and nothing sent to the model, may say
+"Hugh"** (`lib/brand/name.test.ts` holds both rules); the name comes from `lib/brand/edition.ts`, and headers use `Wordmark`. This file, the
+code comments and every internal label still say Hugh. Do not rename the labels:
+storage keys (`hugh:pomodoro`), `HUGH_*` settings, the `.claude-hugh` login folder,
+the `"hugh"` message role and the heyhugh.vercel.app address hold saved data or
+live setups.
+
+Bola is simply Travis's learning apps in one place: no audience, plan or order.
+Presenting it to accountants was tried and dropped on 2026-12-31; that idea is a
+separate app, and `lib/packs/promise.test.ts` fails if the wording returns.
+Everything is set in Inter.
+
+## The shelf
+`lib/shelf/apps.ts` lists every app, and `AppShelf` shows it on `/` and `/home`.
+Four are Bola's own screens and need an account. The rest are standalone apps
+Travis built, open to anyone: copies in `public/apps/`, or links to their own sites.
+- **Never edit `public/apps/` by hand.** Each app is edited in its own folder beside
+  this repository; `npm run apps:import -- <id>` rebuilds its copy.
+- **This repository is public, so a copied app is published.** The import leaves out
+  what may not be: ML Recall's Fabric deck (written from a paid course), Code Ninja's
+  private practice room and its personal-use font. Check a new app for the same.
+- They spend no tokens and record nothing. Keep it that way.
 
 ## What is Hugh?
 Hugh is an AI-powered **learning platform** for data and analytics. A learner
@@ -24,7 +51,7 @@ BY its goal. Do not reintroduce a chat surface outside `/study/[goalId]/ask`.
 ### The surfaces
 | Route | What it is |
 |---|---|
-| `/home` | Activity grid — the logged-in landing page |
+| `/home` | The shelf of apps, plus Notes and Monitor — the logged-in landing page |
 | `/home/learn` → `/study/[goalId]` | Choose a course (one group at a time), then the goal's Kanban track |
 | `/study/[goalId]/ask` | Ask Hugh — tutor chat, diary, focus timer |
 | `/review/[milestoneId]` | Diary-grounded review quiz |
@@ -36,9 +63,13 @@ BY its goal. Do not reintroduce a chat surface outside `/study/[goalId]/ask`.
 | `/monitor` | Monitor — hand-kept tracking: Skills · Job Applications (résumés/cover letters + applications) · Your Usage |
 | `/admin` | Admin console — users, approvals, usage and cost |
 
-The public landing page (`/`) presents three pillars — **Learn**, **Apply**
-(code), **Show** (cases). All three are live; keep that page honest when a
-pillar's scope changes.
+The public landing page (`/`) follows `PRD-bola.md`: it speaks to an accountant
+who is staying in accounting. It shows four ways to learn (Ask, cases, drills,
+mastery) with real screenshots in `public/landing/`; retake them when those
+screens change. It must not suggest a course or case about accounting exists,
+or promise that anyone's job is safe. Everything is free for now: there is no
+paid plan to buy and no upgrade page, only the monthly AI limit
+(`lib/tokenBudget.ts`). An admin can still raise one person's limit.
 
 ## Tech Stack
 | Layer | Tool |
@@ -177,7 +208,7 @@ app/                        # Pages and API routes only — no business logic he
   code/ · cases/ · cloud/ · notes/ · admin/
   monitor/                  # Monitor — Skills · Applications · Usage (tabs, ?view=)
 components/                 # one folder per surface, plus ui/ primitives and
-                            # brand/ (HughOrb, the mascot)
+                            # brand/ (Mascot, the blue boa)
 lib/
   supabase/                 # client.ts (browser), server.ts (routes), service.ts
   claude/                   # prompts and parsers
@@ -185,7 +216,7 @@ lib/
   pricing.ts                # per-model rates (pure, tested)
   usage.ts                  # logging, quota gates (server-only)
   margin/                   # the margin: pure rules (tested) + server read
-  brand/                    # the Orb: geometry and moods (pure, tested)
+  brand/                    # the mascot's poses, faces and plant (pure, tested)
   tracker/ · learn/ · code/ · cases/ · case-lab/ · cloud/ · notes/ ·
   mastery/ · documents/ · askcode/ · pomodoro/ · architecture/ · monitor/
 hooks/                      # useInterview, useNotes, usePomodoro, …
@@ -256,7 +287,7 @@ components take their width from the workspace wrapper — they must not set the
 own widths.
 
 The public landing page (`/`) is marketing, not an app screen, and scrolls
-normally.
+normally. `/home` scrolls inside its shelf too, because that list grows with every app.
 
 ### 5. A failure must be distinguishable from a wait
 No surface may show one message for "still working" and "broken". If a state

@@ -5,6 +5,7 @@ import { recentTextMessages } from "@/lib/claude/textInput";
 import { useState, useRef, useEffect } from "react";
 import { Send, Loader2, Sparkles, Code2, Download, AlertCircle, RotateCw } from "lucide-react";
 import ChatBubble from "./ChatBubble";
+import Mascot from "@/components/brand/Mascot";
 import OffTrackNotice from "./OffTrackNotice";
 import SummaryPanel, { type SummaryData } from "./SummaryPanel";
 import PomodoroControl from "./PomodoroControl";
@@ -50,7 +51,7 @@ const OFFER_COOLDOWN = 4;   // user messages to stay quiet after a "keep chattin
 const MIRROR_OFFER_EXPIRY = 3;
 
 const WELCOME = (topic: string) =>
-  `Hi! I'm Hugh, and I'm here to help you learn about **${topic}**. Ask me anything — concepts, examples, how things work, or where to start.`;
+  `Hi! I'm Boa, and I'm here to help you learn about **${topic}**. Ask me anything — concepts, examples, how things work, or where to start.`;
 
 export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle, onTranscriptChange, onSummariseStart, insertRef }: Props) {
   // A refused question is not a turn in the conversation. It is kept out here,
@@ -120,7 +121,7 @@ export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle,
     if (!onTranscriptChange) return;
     const text = messages
       .filter((_, i) => !(i === 0 && messages[0].role === "assistant"))
-      .map(m => `${m.role === "user" ? "Learner" : "Hugh"}: ${m.content}`)
+      .map(m => `${m.role === "user" ? "Learner" : "Boa"}: ${m.content}`)
       .join("\n\n");
     onTranscriptChange(text);
   }, [messages, onTranscriptChange]);
@@ -326,13 +327,13 @@ export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle,
         setSummaryError(
           typeof data?.error === "string" && data.error.trim()
             ? data.error.trim()
-            : "Hugh couldn't write up this session. Nothing is lost — your conversation is still here.",
+            : "Boa couldn't write up this session. Nothing is lost — your conversation is still here.",
         );
         return;
       }
       setSummary(data);
     } catch {
-      setSummaryError("We couldn't reach Hugh to write this up. Your conversation is still here — try again.");
+      setSummaryError("We couldn't reach Boa to write this up. Your conversation is still here — try again.");
     } finally {
       setSummarizing(false);
     }
@@ -459,12 +460,10 @@ export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle,
 
           {loading && (
             <div className="flex justify-start">
-              <div className="mr-2.5 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-900/60 text-xs font-bold text-violet-400">
-                H
-              </div>
+              <Mascot size={32} framing="icon" mood="thinking" className="mr-2 shrink-0" />
               <div className="flex items-center gap-2 rounded-2xl rounded-tl-sm border border-slate-700 bg-slate-800 px-4 py-3">
                 <Loader2 size={14} className="animate-spin text-slate-500" />
-                <span className="text-xs text-slate-500">Hugh is thinking…</span>
+                <span className="text-xs text-slate-500">Boa is thinking…</span>
               </div>
             </div>
           )}
@@ -489,9 +488,7 @@ export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle,
             }[offerReason];
             return (
               <div className="flex gap-2.5">
-                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-900/60 text-xs font-bold text-violet-400">
-                  H
-                </div>
+                <Mascot size={32} framing="icon" mood="hello" className="shrink-0" />
                 <div className="rounded-2xl rounded-tl-sm border border-violet-500/30 bg-violet-900/15 px-4 py-3.5 space-y-3 max-w-[85%]">
                   <p className="text-sm text-slate-200 leading-relaxed">{copy.body}</p>
                   <div className="flex gap-2 flex-wrap">
@@ -523,7 +520,7 @@ export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle,
             value={codeDraft}
             disabled={loading}
             placeholder={codeAuthoring
-              ? "Write your code here — Hugh will take a look…"
+              ? "Write your code here — Boa will take a look…"
               : undefined}
             onLanguageChange={codeAuthoring ? setCodeLang : undefined}
             onChange={setCodeDraft}

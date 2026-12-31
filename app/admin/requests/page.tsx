@@ -42,7 +42,7 @@ export default async function AdminRequestsPage() {
           Admin
         </Link>
         <span className="text-slate-700">|</span>
-        <span className="font-serif text-lg font-semibold">Topic requests</span>
+        <span className="font-display text-lg font-semibold">Topic requests</span>
       </header>
 
       <main className="mx-auto max-w-4xl px-8 py-8">
@@ -51,7 +51,7 @@ export default async function AdminRequestsPage() {
           <div className="flex items-start gap-3 rounded-2xl border border-red-500/30 bg-red-500/5 px-4 py-3">
             <AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" />
             <p className="text-sm text-slate-300">
-              Hugh couldn&apos;t load the requests. Reload to try again; nothing has been lost.
+              Bola couldn&apos;t load the requests. Reload to try again; nothing has been lost.
             </p>
           </div>
         ) : rows.length === 0 ? (

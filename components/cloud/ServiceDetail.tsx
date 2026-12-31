@@ -1,3 +1,4 @@
+import Wordmark from "@/components/brand/Wordmark";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -58,7 +59,7 @@ export default function ServiceDetail({
           <ArrowLeft size={14} />
           Cloud Skills
         </Link>
-        <span className="font-serif text-lg font-semibold text-white">Hugh.</span>
+        <Wordmark className="text-lg" />
       </header>
 
       <main className="mx-auto max-w-6xl px-6 pb-16 pt-8">
@@ -66,7 +67,7 @@ export default function ServiceDetail({
         <div className={`mb-2 text-xs font-semibold uppercase tracking-widest ${accent}`}>
           {PROVIDER_LABELS[service.provider]}
         </div>
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-white sm:text-4xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
           {service.name}
         </h1>
         {service.short && (

@@ -1,0 +1,1244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neighbours, Near and Far</title>
+<meta name="description" content="An interactive field guide to k-nearest neighbours, distance metrics, feature scaling, the curse of dimensionality and fast neighbour search.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='white' stroke-width='1.8' stroke-dasharray='3 3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='white'/%3E%3Ccircle cx='10' cy='12' r='2' fill='white'/%3E%3Ccircle cx='21' cy='20' r='2' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/guide.css">
+<style>
+/* Styles specific to the distance-based models guide; shared styles live in shared/base.css and shared/guide.css. */
+.votebar { display:flex; height:12px; border-radius:99px; overflow:hidden; background:var(--surface-3); margin:6px 0 2px; }
+.votebar span { transition:width .2s ease; }
+.votebar .v0 { background:var(--c0); } .votebar .v1 { background:var(--c1); }
+.prediction { display:flex; margin-top:4px; align-items:center; gap:8px; font:650 1.15rem var(--serif); }
+.prediction i { width:14px; height:14px; border-radius:50%; display:inline-block; }
+.nb-table td, .nb-table th { padding:6px 8px; font-variant-numeric:tabular-nums; }
+.nb-table tfoot td { font-weight:700; border-top:2px solid var(--line); }
+.big-number { font:650 2rem var(--serif); font-variant-numeric:tabular-nums; }
+.ctl.off { opacity:.4; }
+canvas.drag { touch-action:none; }
+.vectors svg { display:block; width:100%; max-width:220px; margin:0 auto; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="back-link" href="index.html">← All guides</a>
+    <a class="brand" href="#top">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><circle cx="16" cy="16" r="9" fill="none" stroke="var(--accent-ink)" stroke-width="1.8" stroke-dasharray="3 3"/><circle cx="16" cy="16" r="3" fill="var(--accent-ink)"/><circle cx="10" cy="12" r="2" fill="var(--accent-ink)"/><circle cx="21" cy="20" r="2" fill="var(--accent-ink)"/></svg>
+      <div><b>Neighbours, near and far</b><span>An interactive field guide</span></div>
+    </a>
+    <div class="progress" aria-live="polite">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-text" id="progress-text">0 of 12 sections understood</div>
+    </div>
+    <nav aria-label="Sections"><ol id="nav-list"></ol></nav>
+    <div class="sidebar-foot">
+      <button class="btn menu-toggle" id="menu-toggle" type="button" aria-expanded="false">Sections</button>
+      <button class="btn" id="theme-toggle" type="button">Dark theme</button>
+    </div>
+  </aside>
+
+  <main id="top">
+    <!-- ============================== HERO ============================== -->
+    <header class="hero">
+      <div class="eyebrow">Machine learning · Distance &amp; instance-based models</div>
+      <h1>Neighbours, <em>near</em> and far.</h1>
+      <p class="lead">Some models learn formulas; k-nearest neighbours just remembers. To predict, it finds the most similar examples it has seen and goes with what they say. That simple idea raises surprisingly deep questions: what does "similar" mean, how many neighbours should you ask, and why does it all fall apart in high dimensions?</p>
+      <p class="muted small">About 45 minutes. Every section ends with a button you can press when an idea has clicked; your progress is shown in the sidebar and on the guides page.</p>
+      <div class="journey">
+        <a href="#intuition"><i>Part I · 01–04</i><b>Closeness</b><span>How kNN predicts, distance metrics and why scaling is essential.</span></a>
+        <a href="#choosing-k"><i>Part II · 05–08</i><b>Getting it right</b><span>Choosing k, weighting, the curse of dimensionality, fast search.</span></a>
+        <a href="#friends"><i>Part III · 09–12</i><b>Using them</b><span>Related methods, practice, a quiz and what next.</span></a>
+      </div>
+    </header>
+
+    <!-- ============================== 01 INTUITION ============================== -->
+    <section class="section" id="intuition" data-nav="Intuition">
+      <div class="eyebrow">01 · Intuition</div>
+      <h2>Ask the neighbours</h2>
+      <p class="lead">You move to a new street and wonder which football team to support. A reasonable rule: ask your nearest few neighbours and go with the majority. That is the whole of k-nearest neighbours (kNN). Here it is on two classes of points.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: drag the cross</h3><p>Click or drag anywhere on the map. The k nearest points vote.</p></div>
+        <div class="demo-grid">
+          <div class="stack">
+            <canvas class="square clickable drag" id="int-map" aria-label="Two classes of points with a movable query point"></canvas>
+            <div class="legend"><span><i class="sw0"></i>blue</span><span><i class="sw1"></i>orange</span><span>dashed circle: reaches the k-th neighbour</span></div>
+          </div>
+          <div class="stack">
+            <div><span class="label">Neighbours to ask (k)</span><div class="seg" id="int-k" style="margin-top:4px"><button type="button" data-value="1">1</button><button type="button" data-value="3">3</button><button type="button" data-value="5" class="on">5</button><button type="button" data-value="9">9</button><button type="button" data-value="15">15</button></div></div>
+            <div><span class="label">The vote</span><div class="votebar" id="int-votes"></div><p class="hint" id="int-count" style="margin:0"></p></div>
+            <div><span class="label">Prediction</span><div class="prediction" id="int-pred"></div></div>
+            <label class="check"><input type="checkbox" id="int-regions"> Shade what every location would be predicted</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card"><span class="tag">Notice 1</span><h4>No formula, no weights</h4><p>There is nothing to read off the model. The training points themselves are the model.</p></div>
+        <div class="card"><span class="tag">Notice 2</span><h4>Two choices matter</h4><p>How many neighbours (k) and what "near" means (the distance). The rest of this page is about both.</p></div>
+        <div class="card"><span class="tag">Notice 3</span><h4>Boundaries can be any shape</h4><p>Shade the map: the boundary bends around the data, unlike the straight line of logistic regression.</p></div>
+      </div>
+      <div class="callout"><b>The key idea</b><p>To predict for a new point, find the <em>k</em> training points closest to it and let them decide: a majority vote for classes, an average for numbers. Similar inputs are assumed to have similar outputs.</p></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 02 HOW KNN PREDICTS ============================== -->
+    <section class="section" id="predict" data-nav="How kNN predicts">
+      <div class="eyebrow">02 · Mechanics</div>
+      <h2>Lazy learning: all the work happens at prediction time</h2>
+      <p class="lead">kNN works for numbers too: average the neighbours' values. On this city map each dot is a house sold, darker dots cost more. Click anywhere to price a new house from its nearest sales.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: price a house from its neighbours</h3><p>Click the map to move the new house.</p></div>
+        <div class="demo-grid">
+          <div class="stack">
+            <canvas class="square clickable" id="pred-map" aria-label="Map of house sales; click to place a new house"></canvas>
+            <div class="legend"><span>darker dot = higher price</span><span>✕ = the house to price</span><span>the map is 10 km across</span></div>
+          </div>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="pred-k">Neighbours (k)</label><output for="pred-k"></output></div><input type="range" id="pred-k" min="1" max="12" step="1" value="4"></div>
+            <div><span class="label">Predicted price</span><div class="big-number" id="pred-value"></div></div>
+            <div class="table-scroll"><table class="compare nb-table" id="pred-table"></table></div>
+            <div class="stats" id="pred-stats"></div>
+          </div>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card"><span class="tag">Training</span><h4>Just store the data</h4><p><code>fit()</code> keeps a copy of the rows. Nothing is computed, so training is instant.</p></div>
+        <div class="card"><span class="tag">Predicting</span><h4>Measure every distance</h4><p>Each prediction compares the new point with every stored point, so it gets slower as the data grows. Section 08 shows how to avoid that.</p></div>
+        <div class="card"><span class="tag">Memory</span><h4>The model is the data</h4><p>You must keep (and ship) the whole training set. Update it by adding rows: no retraining needed.</p></div>
+      </div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
+
+clf = KNeighborsClassifier(n_neighbors=5).fit(X_train, y_train)   # stores the data
+clf.predict(X_new)                                                # majority vote
+reg = KNeighborsRegressor(n_neighbors=4).fit(X_train, prices)
+dist, idx = reg.kneighbors(X_new)                                 # who the neighbours were</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 03 METRICS ============================== -->
+    <section class="section" id="metrics" data-nav="Distance metrics">
+      <div class="eyebrow">03 · What "near" means</div>
+      <h2>Distance metrics change who your neighbours are</h2>
+      <p class="lead">Straight-line (Euclidean) distance is the obvious choice, but not the only one. The Minkowski family has a dial, <b>p</b>: p = 1 is Manhattan distance (walk the city blocks), p = 2 is Euclidean, and p = ∞ is Chebyshev (only the biggest single difference counts). Each draws a differently shaped "circle".</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: turn the p dial</h3><p>Drag the query. The shape is every location at the same distance as the 7th neighbour.</p></div>
+        <div class="demo-grid">
+          <div class="stack">
+            <canvas class="square clickable drag" id="met-map" aria-label="Points with the neighbourhood shape for the chosen metric"></canvas>
+            <div class="legend"><span><i style="background:var(--accent)"></i>the 7 nearest under this metric</span><span><i class="ring sw1"></i>Euclidean neighbours this metric drops</span></div>
+          </div>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="met-p">Minkowski p</label><output for="met-p"></output></div><input type="range" id="met-p" min="0" max="6" step="1" value="2"></div>
+            <div class="stats" id="met-stats"></div>
+            <p class="hint" id="met-explain"></p>
+          </div>
+        </div>
+      </div>
+      <div class="table-scroll"><table class="compare">
+        <thead><tr><th>Metric</th><th>Distance from (0, 0) to (3, 4)</th><th>Shape of its "circle"</th></tr></thead>
+        <tbody>
+          <tr><td>Manhattan (p = 1)</td><td>3 + 4 = 7</td><td>Diamond</td></tr>
+          <tr><td>Euclidean (p = 2)</td><td>√(3² + 4²) = 5</td><td>Circle</td></tr>
+          <tr><td>Chebyshev (p = ∞)</td><td>max(3, 4) = 4</td><td>Square</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="demo-grid" style="margin-top:6px">
+        <div class="card vectors">
+          <svg viewBox="0 0 200 140" role="img" aria-label="Two arrows in the same direction with different lengths, and one at an angle">
+            <line x1="20" y1="120" x2="190" y2="120" stroke="var(--line)"/><line x1="20" y1="10" x2="20" y2="120" stroke="var(--line)"/>
+            <path d="M20 120 L80 80" stroke="var(--c0)" stroke-width="3"/><circle cx="80" cy="80" r="4" fill="var(--c0)"/>
+            <path d="M20 120 L170 20" stroke="var(--c0)" stroke-width="3" stroke-dasharray="6 4"/><circle cx="170" cy="20" r="4" fill="var(--c0)"/>
+            <path d="M20 120 L160 105" stroke="var(--c1)" stroke-width="3"/><circle cx="160" cy="105" r="4" fill="var(--c1)"/>
+            <text x="84" y="76" font-size="11" fill="var(--muted)">A</text><text x="158" y="16" font-size="11" fill="var(--muted)" text-anchor="end">B = 2.5 × A</text><text x="150" y="97" font-size="11" fill="var(--muted)">C</text>
+          </svg>
+        </div>
+        <div><h3>Cosine distance: direction, not size</h3><p>Cosine distance compares the <em>angle</em> between two vectors and ignores their length. A and B point the same way, so their cosine distance is 0 even though B is much longer; A and C are far apart. That suits text (a long and a short article on the same topic) and the embeddings behind modern search and recommendations.</p></div>
+      </div>
+      <div class="callout"><b>Which metric?</b><p>Euclidean is the default and works well for continuous, scaled features. Manhattan is less dominated by one large difference and is often better with many features. Cosine is the standard for text and embeddings. For categories, use matching-based distances such as Hamming.</p></div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>KNeighborsClassifier(n_neighbors=7, metric="minkowski", p=1)   # Manhattan
+KNeighborsClassifier(n_neighbors=7, metric="chebyshev")
+KNeighborsClassifier(n_neighbors=7, metric="cosine")            # uses brute-force search</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 04 SCALING ============================== -->
+    <section class="section" id="scaling" data-nav="Feature scaling">
+      <div class="eyebrow">04 · The classic trap</div>
+      <h2>Feature scaling decides what "near" means</h2>
+      <p class="lead">These customers are described by income (in euros) and age (in years). Whether they bought the product depends on age. But incomes differ by tens of thousands and ages by tens, so on the raw numbers the distance is almost pure income, and kNN asks the wrong neighbours.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: raw vs scaled</h3><p>Click a customer to see their 7 nearest neighbours under each scaling.</p></div>
+        <div class="row" style="justify-content:space-between; margin-bottom:10px">
+          <div class="seg" id="sc-mode"><button type="button" data-value="raw" class="on">Raw values</button><button type="button" data-value="std">Standardised</button><button type="button" data-value="minmax">Min-max [0, 1]</button></div>
+          <div class="legend"><span><i class="sw0"></i>didn't buy</span><span><i class="sw1"></i>bought</span><span>rings: the test customers</span></div>
+        </div>
+        <canvas class="wide clickable" id="sc-map" aria-label="Customers by income and age with kNN neighbourhoods"></canvas>
+        <div class="stats" id="sc-stats" style="margin-top:12px"></div>
+        <p class="hint" id="sc-explain"></p>
+      </div>
+      <div class="cards">
+        <div class="card"><span class="tag">Standardise</span><h4>Mean 0, spread 1</h4><p>Subtract each feature's mean and divide by its standard deviation. The usual default.</p></div>
+        <div class="card"><span class="tag">Min-max</span><h4>Squeeze into [0, 1]</h4><p>Sensitive to outliers (one huge income squashes everyone else), but keeps zeros and bounded ranges.</p></div>
+        <div class="card"><span class="tag">Learn on train only</span><h4>No peeking</h4><p>Fit the scaler on the training data and reuse it on new data. A pipeline does this for you.</p></div>
+      </div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=7))
+model.fit(X_train, y_train)   # the scaler learns from the training data only</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 05 CHOOSING K ============================== -->
+    <section class="section" id="choosing-k" data-nav="Choosing k">
+      <div class="eyebrow">05 · The main dial</div>
+      <h2>Choosing k: jagged or blurry</h2>
+      <p class="lead">With k = 1 every training point gets its own little territory, noise included: perfect on the training data, worse on new data. As k grows the boundary smooths out, until with huge k it ignores the shape of the data altogether. k plays the role max depth played for trees.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: slide k</h3><p>Solid dots train the model; rings are held-out test points.</p></div>
+        <div class="demo-grid">
+          <canvas class="square" id="k-map" aria-label="kNN decision regions for the chosen k"></canvas>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="k-k">Neighbours (k)</label><output for="k-k"></output></div><input type="range" id="k-k" min="0" max="50" step="1" value="0"></div>
+            <div class="stats" id="k-stats"></div>
+            <div><span class="verdict" id="k-verdict"></span></div>
+            <p class="hint" id="k-explain"></p>
+          </div>
+        </div>
+        <canvas class="chart" id="k-chart" style="margin-top:12px" aria-label="Train and test accuracy by k"></canvas>
+      </div>
+      <div class="cards">
+        <div class="card"><span class="tag">Small k</span><h4>Low bias, high variance</h4><p>Follows every wiggle and every mislabelled point.</p></div>
+        <div class="card"><span class="tag">Large k</span><h4>High bias, low variance</h4><p>Stable but blurry; at k = n it predicts the majority class everywhere.</p></div>
+        <div class="card"><span class="tag">Picking k</span><h4>Cross-validate, use odd k</h4><p>Try a range of k and keep the best cross-validated score. With two classes, odd k avoids tied votes.</p></div>
+      </div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>from sklearn.model_selection import GridSearchCV
+
+search = GridSearchCV(make_pipeline(StandardScaler(), KNeighborsClassifier()),
+                      {"kneighborsclassifier__n_neighbors": [1, 3, 5, 9, 15, 25, 41]}, cv=5)
+search.fit(X_train, y_train)
+print(search.best_params_)</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 06 WEIGHTING & SMOOTHING ============================== -->
+    <section class="section" id="smoothing" data-nav="Weighting and smoothing">
+      <div class="eyebrow">06 · Refinements</div>
+      <h2>Closer neighbours should count more</h2>
+      <p class="lead">Plain kNN gives the 1st and the k-th neighbour an equal say. <b>Distance weighting</b> gives each neighbour a vote of 1/distance. Take that idea further and let <em>every</em> point vote, weighted by a smooth bump around the query: that is <b>kernel regression</b>, and its <b>bandwidth</b> plays the part of k.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: three ways to smooth</h3><p>Points are noisy samples of the dashed wave.</p></div>
+        <div class="demo-grid wide-left">
+          <canvas class="wide" id="sm-plot" aria-label="kNN and kernel regression curves on noisy wave data"></canvas>
+          <div class="stack">
+            <div class="seg" id="sm-method"><button type="button" data-value="uniform" class="on">kNN</button><button type="button" data-value="distance">Weighted</button><button type="button" data-value="kernel">Kernel</button></div>
+            <div class="ctl" id="sm-k-ctl"><div class="ctl-head"><label for="sm-k">Neighbours (k)</label><output for="sm-k"></output></div><input type="range" id="sm-k" min="1" max="30" step="1" value="5"></div>
+            <div class="ctl off" id="sm-h-ctl"><div class="ctl-head"><label for="sm-h">Bandwidth</label><output for="sm-h"></output></div><input type="range" id="sm-h" min="0" max="9" step="1" value="3" disabled></div>
+            <div class="stats" id="sm-stats"></div>
+            <p class="hint" id="sm-explain"></p>
+          </div>
+        </div>
+      </div>
+      <div class="callout"><b>Steps vs smooth curves</b><p>kNN regression jumps whenever the set of neighbours changes, which is why its curve looks like stairs. Kernel weights fade smoothly with distance, so the curve is smooth. Too small a bandwidth chases noise; too large flattens everything, exactly like k.</p></div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>KNeighborsRegressor(n_neighbors=5, weights="distance")   # 1/distance votes
+# Kernel smoothing in the same spirit: statsmodels' KernelReg, or kernel ridge regression</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 07 CURSE ============================== -->
+    <section class="section" id="curse" data-nav="Curse of dimensionality">
+      <div class="eyebrow">07 · High dimensions</div>
+      <h2>The curse of dimensionality</h2>
+      <p class="lead">kNN relies on "the nearest points are much nearer than the rest". In many dimensions that stops being true: random points end up at almost the same distance from each other, so "nearest" carries little information.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: add dimensions</h3><p>Distances from one random point to 500 others, all inside a unit cube.</p></div>
+        <div class="demo-grid wide-left">
+          <canvas class="wide" id="cu-hist" aria-label="Histogram of distances relative to the farthest point"></canvas>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="cu-dim">Dimensions</label><output for="cu-dim"></output></div><input type="range" id="cu-dim" min="0" max="8" step="1" value="1"></div>
+            <div class="stats" id="cu-stats"></div>
+            <p class="hint">Distances are shown as a share of the farthest one. In 2D the nearest point is a tiny fraction of the farthest; in 500D it is most of the way there.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: add useless features</h3><p>The moons data plus columns of random noise. kNN (k = 7) can't tell which columns matter.</p></div>
+        <div class="demo-grid wide-left">
+          <canvas class="chart" id="cu-noise" aria-label="Test accuracy against number of noise features"></canvas>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="cu-m">Noise features added</label><output for="cu-m"></output></div><input type="range" id="cu-m" min="0" max="30" step="1" value="0"></div>
+            <div class="stats" id="cu-noise-stats"></div>
+          </div>
+        </div>
+      </div>
+      <div class="callout"><b>What to do about it</b><p>Keep only features that matter (feature selection), compress them (PCA, or learned embeddings) or switch to models that weigh features, such as trees or regularised linear models. Every irrelevant column adds noise to every distance.</p></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 08 FAST SEARCH ============================== -->
+    <section class="section" id="search" data-nav="Finding neighbours fast">
+      <div class="eyebrow">08 · Speed</div>
+      <h2>Finding neighbours without checking everyone</h2>
+      <p class="lead">Brute force measures the distance to every stored point. A <b>k-d tree</b> splits space at the median, alternating between axes, just as a decision tree splits on features. To search, it walks down to the query's box and only looks in neighbouring boxes if they could hold something closer.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: click to search</h3><p>Orange points had their distance measured; the rest were skipped.</p></div>
+        <div class="demo-grid">
+          <canvas class="square clickable" id="kd-map" aria-label="k-d tree splits and the points checked for a query"></canvas>
+          <div class="stack">
+            <div class="row"><span class="label">Neighbours</span><div class="seg" id="kd-k"><button type="button" data-value="1" class="on">1</button><button type="button" data-value="5">5</button></div></div>
+            <label class="check"><input type="checkbox" id="kd-splits" checked> Show the tree's splits</label>
+            <div class="stats" id="kd-stats"></div>
+            <p class="hint" id="kd-explain"></p>
+          </div>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card"><span class="tag">k-d tree</span><h4>Great in low dimensions</h4><p>Roughly log(n) work per query with a handful of features. Its advantage fades as dimensions grow (the curse again).</p></div>
+        <div class="card"><span class="tag">Ball tree</span><h4>Nested spheres</h4><p>Groups points into balls instead of boxes; copes better with more dimensions and with other metrics.</p></div>
+        <div class="card"><span class="tag">Approximate search</span><h4>Millions of embeddings</h4><p>Libraries such as FAISS and HNSW-based indexes find <em>almost</em> the nearest neighbours very fast. They power semantic search and recommendations.</p></div>
+      </div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>KNeighborsClassifier(n_neighbors=5, algorithm="kd_tree")   # or "ball_tree", "brute", "auto"
+from sklearn.neighbors import KDTree
+tree = KDTree(X)
+dist, idx = tree.query(X_new, k=5)</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 09 FRIENDS ============================== -->
+    <section class="section" id="friends" data-nav="Other neighbour methods">
+      <div class="eyebrow">09 · The family</div>
+      <h2>Other ways to use neighbours</h2>
+      <p class="lead">Once you can measure closeness, a whole family of methods follows. Two of them below, plus the one behind most modern search.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: spot the outliers</h3><p>Score each location by its distance to the k-th nearest point. Isolated points score high.</p></div>
+        <div class="demo-grid">
+          <canvas class="square" id="an-map" aria-label="Anomaly score map with flagged points"></canvas>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="an-k">Use the k-th neighbour, k =</label><output for="an-k"></output></div><input type="range" id="an-k" min="1" max="15" step="1" value="5"></div>
+            <div class="stats" id="an-stats"></div>
+            <p class="hint">Darker = more isolated. The 8 highest-scoring points are ringed. At k = 1, outliers that happen to sit in pairs vouch for each other and slip through; from k = 2 up, more of them are caught.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: three neighbour classifiers</h3><p>The same moons data, three ways to use closeness.</p></div>
+        <div class="demo-grid">
+          <canvas class="square" id="fr-map" aria-label="Decision regions of the chosen neighbour method"></canvas>
+          <div class="stack">
+            <div class="seg" id="fr-method"><button type="button" data-value="knn" class="on">kNN, k = 7</button><button type="button" data-value="centroid">Centroid</button><button type="button" data-value="radius">Radius</button></div>
+            <div class="stats" id="fr-stats"></div>
+            <p class="hint" id="fr-explain"></p>
+          </div>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card"><span class="tag">Similarity search</span><h4>Neighbours as the product</h4><p>Turn songs, products or documents into embedding vectors; "more like this" is a nearest-neighbour query, usually with cosine distance.</p></div>
+        <div class="card"><span class="tag">Imputation</span><h4>Fill gaps from neighbours</h4><p><code>KNNImputer</code> fills a missing value with the average of that feature among the most similar rows.</p></div>
+        <div class="card"><span class="tag">Kernel methods</span><h4>Next level</h4><p>Support vector machines with an RBF kernel also predict from similarity to stored examples, but learn which examples matter.</p></div>
+      </div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>from sklearn.neighbors import NearestCentroid, RadiusNeighborsClassifier, LocalOutlierFactor
+
+NearestCentroid().fit(X, y)
+RadiusNeighborsClassifier(radius=0.1, outlier_label="most_frequent").fit(X, y)
+labels = LocalOutlierFactor(n_neighbors=5).fit_predict(X)   # -1 = outlier</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 10 PRACTICE ============================== -->
+    <section class="section" id="practice" data-nav="In practice">
+      <div class="eyebrow">10 · In practice</div>
+      <h2>When to reach for kNN</h2>
+      <p class="lead">kNN is a superb baseline and a natural fit for small, low-dimensional data with complicated boundaries. Its costs grow with the data, and it needs careful preparation of features.</p>
+      <div class="table-scroll"><table class="compare">
+        <thead><tr><th></th><th>kNN</th><th>Linear models</th><th>Tree ensembles</th></tr></thead>
+        <tbody>
+          <tr><td>Training</td><td>Instant (stores data)</td><td>Fast</td><td>Slower</td></tr>
+          <tr><td>Prediction</td><td>Slow on big data</td><td>Very fast</td><td>Fast</td></tr>
+          <tr><td>Boundary shape</td><td>Any shape</td><td>Straight (unless you add features)</td><td>Any shape, axis-aligned steps</td></tr>
+          <tr><td>Feature scaling</td><td>Essential</td><td>Needed for regularisation</td><td>Not needed</td></tr>
+          <tr><td>Irrelevant features</td><td>Hurt badly</td><td>Handled by regularisation</td><td>Mostly ignored</td></tr>
+          <tr><td>Many dimensions</td><td>Struggles</td><td>Copes well</td><td>Copes well</td></tr>
+          <tr><td>Explanation</td><td>"These similar cases"</td><td>One weight per feature</td><td>Importances, SHAP</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="pros-cons">
+        <div class="card"><h4 class="pos">Strengths</h4><ul>
+          <li>Simple, with no training step and few settings</li>
+          <li>Any boundary shape, multi-class for free</li>
+          <li>Explains by example: "these are the 5 most similar cases"</li>
+          <li>Add data any time without retraining</li>
+        </ul></div>
+        <div class="card"><h4 class="neg">Weaknesses</h4><ul>
+          <li>Needs scaling, and suffers from irrelevant features</li>
+          <li>Slow predictions and large memory on big data</li>
+          <li>Weak in high dimensions</li>
+          <li>Categorical and missing values need extra thought</li>
+        </ul></div>
+      </div>
+      <div class="cards">
+        <div class="card"><span class="tag">Categories</span><h4>Mixed data types</h4><p>One-hot encode and scale, or use a distance built for mixed data (Gower). Hamming distance counts mismatching categories.</p></div>
+        <div class="card"><span class="tag">Missing values</span><h4>Distances need every value</h4><p>Impute first (median, or <code>KNNImputer</code>), inside the pipeline so it only learns from training data.</p></div>
+        <div class="card"><span class="tag">Imbalance</span><h4>Majority classes win votes</h4><p>A rare class can be outvoted everywhere. Use distance weighting, a smaller k or resampling, and judge with balanced metrics.</p></div>
+      </div>
+      <div class="code-wrap"><span class="code-label">A complete scikit-learn pipeline</span><pre class="code"><code>from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.model_selection import GridSearchCV
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+prep = ColumnTransformer([
+    ("num", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), ["income", "age"]),
+    ("cat", OneHotEncoder(handle_unknown="ignore"), ["region"]),
+])
+model = make_pipeline(prep, KNeighborsClassifier())
+grid = {"kneighborsclassifier__n_neighbors": [3, 5, 9, 15, 25],
+        "kneighborsclassifier__weights": ["uniform", "distance"]}
+search = GridSearchCV(model, grid, cv=5).fit(X_train, y_train)
+print(search.best_params_, search.score(X_test, y_test))</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 11 QUIZ ============================== -->
+    <section class="section" id="quiz" data-nav="Quiz">
+      <div class="eyebrow">11 · Self-check</div>
+      <h2>Ten quick questions</h2>
+      <p class="lead">Each answer comes with a short explanation. Your best score is saved.</p>
+      <div class="quiz-top"><div class="quiz-score" id="quiz-score"></div><button class="btn" id="quiz-reset" type="button">Start again</button></div>
+      <div id="quiz-list"></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 12 NEXT ============================== -->
+    <section class="section" id="next" data-nav="Next steps">
+      <div class="eyebrow">12 · Next steps</div>
+      <h2>Where to go from here</h2>
+      <p class="lead">You now know how distance-based models think. Here is a sensible order for going deeper.</p>
+      <ol class="roadmap">
+        <li><span class="num">1</span><div><h4>Practise the full workflow</h4><p>On scikit-learn's wine or breast-cancer data: scale in a pipeline, grid-search k and weighting, and compare with logistic regression and a random forest.</p></div></li>
+        <li><span class="num">2</span><div><h4>Dimensionality reduction</h4><p>PCA before kNN, and t-SNE / UMAP to see neighbourhoods in high-dimensional data.</p></div></li>
+        <li><span class="num">3</span><div><h4>Embeddings and vector search</h4><p>Turn text or images into vectors with a pre-trained model and search them with cosine distance; try FAISS for large collections.</p></div></li>
+        <li><span class="num">4</span><div><h4>Anomaly detection</h4><p>Local Outlier Factor and Isolation Forest, and how to judge detectors when outliers are rare.</p></div></li>
+        <li><span class="num">5</span><div><h4>Kernel methods</h4><p>Support vector machines and the RBF kernel: similarity-based models that learn which examples matter.</p></div></li>
+        <li><span class="num">6</span><div><h4>Clustering</h4><p>k-means and friends use the same distances without any labels: a natural next family in this series.</p></div></li>
+      </ol>
+
+      <h3>Good resources</h3>
+      <div class="cards">
+        <div class="card"><span class="tag">Docs</span><h4><a href="https://scikit-learn.org/stable/modules/neighbors.html" target="_blank" rel="noopener">scikit-learn: Nearest Neighbors</a></h4><p>Classification, regression, the search algorithms and their trade-offs.</p></div>
+        <div class="card"><span class="tag">Book (free)</span><h4><a href="https://www.statlearning.com" target="_blank" rel="noopener">An Introduction to Statistical Learning</a></h4><p>kNN as the classic contrast to linear models, and the bias-variance trade-off.</p></div>
+        <div class="card"><span class="tag">Docs</span><h4><a href="https://scikit-learn.org/stable/modules/preprocessing.html" target="_blank" rel="noopener">scikit-learn: Preprocessing</a></h4><p>Scalers, encoders and imputers, with advice on choosing.</p></div>
+        <div class="card"><span class="tag">Library</span><h4><a href="https://github.com/facebookresearch/faiss" target="_blank" rel="noopener">FAISS</a></h4><p>Fast similarity search over millions of vectors.</p></div>
+        <div class="card"><span class="tag">Video</span><h4>StatQuest (YouTube)</h4><p>Short visual explanations of kNN and the curse of dimensionality.</p></div>
+      </div>
+
+      <details class="more" open>
+        <summary>Glossary</summary>
+        <dl class="glossary">
+          <div><dt>Bandwidth</dt><dd>In kernel regression, how far each point's influence reaches.</dd></div>
+          <div><dt>Brute-force search</dt><dd>Measuring the distance to every stored point.</dd></div>
+          <div><dt>Chebyshev distance</dt><dd>The largest difference in any single feature (p = ∞).</dd></div>
+          <div><dt>Cosine distance</dt><dd>1 minus the cosine of the angle between two vectors; ignores length.</dd></div>
+          <div><dt>Curse of dimensionality</dt><dd>In many dimensions, distances become similar and data becomes sparse.</dd></div>
+          <div><dt>Distance weighting</dt><dd>Giving each neighbour a vote proportional to 1/distance.</dd></div>
+          <div><dt>Euclidean distance</dt><dd>Straight-line distance (p = 2).</dd></div>
+          <div><dt>Instance-based learning</dt><dd>Predicting from stored examples rather than a fitted formula.</dd></div>
+          <div><dt>k-d tree</dt><dd>A tree that splits space at medians, alternating axes, to speed up search.</dd></div>
+          <div><dt>k-nearest neighbours</dt><dd>Predict from the k most similar training points.</dd></div>
+          <div><dt>Lazy learner</dt><dd>A model that defers all computation until prediction time.</dd></div>
+          <div><dt>Manhattan distance</dt><dd>Sum of absolute differences, like walking city blocks (p = 1).</dd></div>
+          <div><dt>Minkowski distance</dt><dd>The family of distances controlled by p.</dd></div>
+          <div><dt>Nearest centroid</dt><dd>Classify by the closest class average.</dd></div>
+          <div><dt>Standardisation</dt><dd>Rescaling each feature to mean 0 and standard deviation 1.</dd></div>
+        </dl>
+      </details>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <footer>Every method on this page (kNN, distance metrics, kernel regression, nearest centroid, the k-d tree and the anomaly score) is implemented from scratch in plain JavaScript inside this file, so you can open the source and read the algorithms themselves.</footer>
+  </main>
+</div>
+
+<!-- Shared by every guide: seeded randomness (Rand), ML basics (Core), helpers, Viz, the App shell and the quiz. -->
+<script src="shared/rand.js"></script>
+<script src="shared/ml-core.js"></script>
+<script src="shared/guide.js"></script>
+
+<!-- ======================================================================
+     ENGINE: pure, DOM-free code for distance-based models (Distances, Neighbors, KDTree, Curse, Data).
+     Uses Rand and Core from shared/. Kept in its own tagged block so tests/distance.test.js can load it in Node.
+     ====================================================================== -->
+<script id="engine">
+'use strict';
+
+/* ---------- Distances: shared with other guides, so they live in shared/ml-core.js ---------- */
+const Distances = Core.distances;
+
+/* ---------- Neighbors: k-nearest neighbours and friends ---------- */
+const Neighbors = (() => {
+  /** Every training index ordered by distance to x (ties broken by index, so results are deterministic). */
+  function rank(X, x, dist) {
+    const n = X.length, d = new Float64Array(n);
+    for (let i = 0; i < n; i++) d[i] = dist(X[i], x);
+    const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => d[a] - d[b] || a - b);
+    return { order, dist: d };
+  }
+  /**
+   * Weight of each of the first k neighbours. 'distance' uses 1/d; if some neighbours sit exactly
+   * on x (d = 0) they get all the weight, as in scikit-learn.
+   */
+  function weightsFor(order, dist, k, scheme) {
+    const top = order.slice(0, Math.min(k, order.length));
+    if (scheme === 'uniform') return top.map(i => [i, 1]);
+    if (scheme !== 'distance') throw new Error(`Unknown weighting "${scheme}"`);
+    const exact = top.filter(i => dist[i] === 0);
+    return exact.length ? exact.map(i => [i, 1]) : top.map(i => [i, 1 / dist[i]]);
+  }
+  /** Class probabilities from a ranking: the weighted share of the k neighbours in each class. */
+  function vote(order, dist, y, k, { weights = 'uniform', nClasses = 2 } = {}) {
+    const p = new Array(nClasses).fill(0);
+    let total = 0;
+    for (const [i, w] of weightsFor(order, dist, k, weights)) { p[y[i]] += w; total += w; }
+    return p.map(v => v / total);
+  }
+  /** Regression from a ranking: the weighted mean target of the k neighbours. */
+  function average(order, dist, y, k, { weights = 'uniform' } = {}) {
+    let s = 0, total = 0;
+    for (const [i, w] of weightsFor(order, dist, k, weights)) { s += w * y[i]; total += w; }
+    return s / total;
+  }
+  /** The winning class; a tie goes to the class of the nearest neighbour among the tied classes. */
+  function decide(probs, order, y) {
+    const best = Math.max(...probs);
+    const tied = new Set(probs.map((v, c) => (Math.abs(v - best) < 1e-12 ? c : -1)).filter(c => c >= 0));
+    if (tied.size === 1) return [...tied][0];
+    return y[order.find(i => tied.has(y[i]))];
+  }
+
+  class KNN {
+    constructor({ k = 5, metric = 'euclidean', p = 2, weights = 'uniform', task = 'classification', nClasses = 2 } = {}) {
+      if (!Number.isInteger(k) || k < 1) throw new Error(`k must be a positive integer, got ${k}`);
+      Object.assign(this, { k, metric, p, weights, task, nClasses });
+      this.dist = Distances.get(metric, p);
+    }
+    /** "Training" is just storing the data: kNN is a lazy learner. */
+    fit(X, y) {
+      if (!X.length || X.length !== y.length) throw new Error('kNN needs a non-empty X and one target per row');
+      this.X = X; this.y = y;
+      return this;
+    }
+    rank(x) { return rank(this.X, x, this.dist); }
+    neighbors(x, k = this.k) { const r = this.rank(x); return r.order.slice(0, k).map(i => ({ index: i, dist: r.dist[i] })); }
+    predictProba(x) { const r = this.rank(x); return vote(r.order, r.dist, this.y, this.k, this); }
+    predictOne(x) {
+      const r = this.rank(x);
+      if (this.task === 'regression') return average(r.order, r.dist, this.y, this.k, this);
+      return decide(vote(r.order, r.dist, this.y, this.k, this), r.order, this.y);
+    }
+    predict(X) { return X.map(x => this.predictOne(x)); }
+  }
+
+  /** Nadaraya–Watson kernel regression in 1D: every point votes, weighted by a Gaussian bump of width h. */
+  function kernelRegression(xs, ys, x, h) {
+    if (!(h > 0)) throw new Error('Bandwidth must be positive');
+    let s = 0, total = 0;
+    for (let i = 0; i < xs.length; i++) { const w = Math.exp(-0.5 * ((x - xs[i]) / h) ** 2); s += w * ys[i]; total += w; }
+    if (total > 0) return s / total;
+    // Far from every point all weights underflow to 0: fall back to the nearest point's value.
+    let best = 0;
+    for (let i = 1; i < xs.length; i++) if (Math.abs(x - xs[i]) < Math.abs(x - xs[best])) best = i;
+    return ys[best];
+  }
+
+  /** Each class is summarised by its average point; predict the class whose centre is nearest. */
+  class NearestCentroid {
+    fit(X, y, nClasses = 2) {
+      this.centroids = Array.from({ length: nClasses }, (_, c) => {
+        const rows = X.filter((_, i) => y[i] === c);
+        if (!rows.length) throw new Error(`Class ${c} has no points`);
+        return rows[0].map((_, j) => Core.mean(rows.map(r => r[j])));
+      });
+      return this;
+    }
+    predictOne(x) {
+      let best = 0;
+      this.centroids.forEach((c, k) => { if (Distances.euclidean(x, c) < Distances.euclidean(x, this.centroids[best])) best = k; });
+      return best;
+    }
+  }
+
+  /** Indices of all training points within distance r of x (radius neighbours). */
+  const radiusNeighbors = (X, x, r, dist = Distances.euclidean) => X.map((p, i) => [i, dist(p, x)]).filter(([, d]) => d <= r).map(([i]) => i);
+  /**
+   * Distance from x to its k-th nearest training point: a simple anomaly score (big = isolated).
+   * Pass `exclude` to leave out x's own row when scoring a training point.
+   */
+  function kthNeighborDistance(X, x, k, { exclude = -1, dist = Distances.euclidean } = {}) {
+    const d = [];
+    for (let i = 0; i < X.length; i++) if (i !== exclude) d.push(dist(X[i], x));
+    if (k > d.length) throw new Error(`Asked for neighbour ${k} but only ${d.length} points are available`);
+    return d.sort((a, b) => a - b)[k - 1];
+  }
+
+  return { rank, vote, average, decide, KNN, kernelRegression, NearestCentroid, radiusNeighbors, kthNeighborDistance };
+})();
+
+/* ---------- KDTree: find nearest neighbours without checking every point ---------- */
+class KDTree {
+  /** Build by splitting at the median, cycling through the axes: like a decision tree on the inputs alone. */
+  constructor(X) {
+    if (!X.length) throw new Error('A k-d tree needs at least one point');
+    this.X = X;
+    this.dims = X[0].length;
+    const build = (idx, depth) => {
+      if (!idx.length) return null;
+      const axis = depth % this.dims;
+      idx.sort((a, b) => X[a][axis] - X[b][axis] || a - b);
+      const m = idx.length >> 1;
+      return { index: idx[m], axis, value: X[idx[m]][axis], depth, left: build(idx.slice(0, m), depth + 1), right: build(idx.slice(m + 1), depth + 1) };
+    };
+    this.root = build(X.map((_, i) => i), 0);
+  }
+  /**
+   * The k nearest points (Euclidean). Visits the side of each split containing x first and only
+   * crosses to the other side if the split line is closer than the current k-th best.
+   * `checked` lists every point whose distance was computed, in order.
+   */
+  query(x, k = 1) {
+    const best = [], checked = [];
+    const consider = i => {
+      const d = Distances.euclidean(this.X[i], x);
+      checked.push(i);
+      if (best.length === k && d >= best[k - 1].dist) return;
+      let pos = best.length;
+      while (pos > 0 && (best[pos - 1].dist > d || (best[pos - 1].dist === d && best[pos - 1].index > i))) pos--;
+      best.splice(pos, 0, { index: i, dist: d });
+      if (best.length > k) best.pop();
+    };
+    const visit = node => {
+      if (!node) return;
+      consider(node.index);
+      const diff = x[node.axis] - node.value;
+      const [near, far] = diff <= 0 ? [node.left, node.right] : [node.right, node.left];
+      visit(near);
+      if (best.length < k || Math.abs(diff) <= best[best.length - 1].dist) visit(far);
+    };
+    visit(this.root);
+    return { neighbors: best, checked };
+  }
+  /** Every split with the box it divides, for drawing. bounds: [[xmin, xmax], [ymin, ymax], ...]. */
+  splits(bounds) {
+    const out = [];
+    const walk = (node, b) => {
+      if (!node) return;
+      out.push({ axis: node.axis, value: node.value, depth: node.depth, bounds: b.map(r => [...r]) });
+      const lo = b.map(r => [...r]), hi = b.map(r => [...r]);
+      lo[node.axis][1] = node.value; hi[node.axis][0] = node.value;
+      walk(node.left, lo); walk(node.right, hi);
+    };
+    walk(this.root, bounds);
+    return out;
+  }
+}
+
+/* ---------- Curse: what happens to distances as dimensions grow ---------- */
+const Curse = (() => {
+  /** Distances from one random query to n random points in the unit cube [0, 1]^dim. */
+  function distanceSpread(dim, { n = 500, seed = 1 } = {}) {
+    const rng = Rand.createRng(seed);
+    const point = () => Array.from({ length: dim }, () => rng());
+    const q = point();
+    const distances = Array.from({ length: n }, () => Distances.euclidean(point(), q));
+    const nearest = Math.min(...distances), farthest = Math.max(...distances);
+    return { distances, nearest, farthest, ratio: nearest / farthest, mean: Core.mean(distances) };
+  }
+  /** Append m columns of uniform noise in [0, 1]: features that carry no information about the label. */
+  const withNoiseFeatures = (X, m, rng) => X.map(r => [...r, ...Array.from({ length: m }, () => rng())]);
+  return { distanceSpread, withNoiseFeatures };
+})();
+
+/* ---------- Data: seeded datasets for the demos (2D toy sets come from Core.datasets) ---------- */
+const Data = (() => {
+  const { createRng, gaussian } = Rand;
+  /** Houses on a city map in [0, 1]²: the closer to the centre, the pricier (k€). */
+  function cityHouses({ n = 70, seed = 1 } = {}) {
+    const rng = createRng(seed), X = [], y = [];
+    for (let i = 0; i < n; i++) {
+      const p = [0.04 + rng() * 0.92, 0.04 + rng() * 0.92];
+      const d2 = (p[0] - 0.42) ** 2 + (p[1] - 0.55) ** 2;
+      X.push(p);
+      y.push(Math.round((220 + 480 * Math.exp(-d2 / 0.06) + gaussian(rng) * 30) / 5) * 5);
+    }
+    return { X, y };
+  }
+  /**
+   * Customers: income (€) and age (years). Whether they bought depends on age only,
+   * so a distance dominated by the income column (raw scale) finds the wrong neighbours.
+   */
+  function customers({ n = 220, seed = 2 } = {}) {
+    const rng = createRng(seed), X = [], y = [];
+    for (let i = 0; i < n; i++) {
+      const income = 20000 + rng() * 100000, age = 20 + rng() * 50;
+      X.push([income, age]);
+      y.push(rng() < 1 / (1 + Math.exp(-(age - 45) / 3)) ? 1 : 0);
+    }
+    return { X, y, featureNames: ['Income (€)', 'Age (years)'] };
+  }
+  /** A smooth wave on [0, 1] plus noise, for kNN regression and kernel smoothing. */
+  const wave = x => 0.5 + 0.35 * Math.sin(2 * Math.PI * x * 1.2);
+  function wave1D({ n = 50, seed = 3, noise = 0.09 } = {}) {
+    const rng = createRng(seed);
+    const x = Array.from({ length: n }, () => rng()).sort((a, b) => a - b);
+    return { x, y: x.map(v => wave(v) + gaussian(rng) * noise) };
+  }
+  /** Two blobs plus a handful of scattered outliers (marked in `outlier`). */
+  function withOutliers({ n = 120, outliers = 8, seed = 4 } = {}) {
+    const base = Core.datasets.blobs({ n, seed, spread: 0.08 });
+    const rng = createRng(seed + 100);
+    const X = base.X.map(r => [...r]), outlier = X.map(() => false);
+    for (let i = 0; i < outliers; i++) {
+      // Keep outliers away from both blob centres so they really are isolated.
+      let p;
+      do { p = [0.04 + rng() * 0.92, 0.04 + rng() * 0.92]; } while (Math.hypot(p[0] - 0.32, p[1] - 0.36) < 0.25 || Math.hypot(p[0] - 0.68, p[1] - 0.64) < 0.25);
+      X.push(p); outlier.push(true);
+    }
+    return { X, outlier };
+  }
+  /** n uniform points in the unit square. */
+  function uniform({ n = 200, seed = 5 } = {}) {
+    const rng = createRng(seed);
+    return Array.from({ length: n }, () => [rng(), rng()]);
+  }
+  return { cityHouses, customers, wave, wave1D, withOutliers, uniform };
+})();
+</script>
+
+<script id="app">
+'use strict';
+/* =====================================================================
+   APP: this guide's App instance and section controllers. Plots, marks, grids and
+   pointer helpers come from shared/guide.js.
+   ===================================================================== */
+const App = createApp({ progressKey: 'distance.progress', quizKey: 'distance.quizBest' });
+const UNIT = [0, 1];
+const CLASS_NAMES = ['blue', 'orange'];
+
+/**
+ * The Minkowski "circle" of radius r around a centre. `scale` stretches each axis, which draws a
+ * neighbourhood measured in scaled units back on the raw axes.
+ */
+const ball = (centre, p, r, scale = [1, 1]) =>
+  Distances.unitBall(p, r).map(([u, v]) => [centre[0] + u * scale[0], centre[1] + v * scale[1]]);
+
+/** The noisy moons used by sections 05 and 09, with one fixed train/test split. */
+const MOONS = (() => {
+  const { X, y } = Core.datasets.make('moons', { n: 240, seed: 2, noise: 0.25 });
+  const split = Core.trainTestSplit(X, y, 0.35, Rand.createRng(12));
+  return { X, y, split, isTest: new Set(split.test) };
+})();
+
+/* ---------- 01 Intuition: drag a query, the k nearest vote ---------- */
+function initIntuition() {
+  const canvas = $('#int-map'), regionsBox = $('#int-regions');
+  const { X, y } = Core.datasets.make('moons', { n: 120, seed: 11, noise: 0.2 });
+  const RES = 64;
+  const model = memo(k => new Neighbors.KNN({ k }).fit(X, y));
+  const regions = memo(k => precompute((a, b) => model(k).predictProba([a, b])[1], { res: RES }));
+  let q = [0.5, 0.5];
+  const kSeg = bindSeg('int-k', () => render());
+
+  function render() {
+    const k = Number(kSeg.value), knn = model(k);
+    const f = Viz.frame(canvas), c = f.colors;
+    if (regionsBox.checked) Viz.drawRegions(f, regions(k), { res: RES });
+    const nb = knn.neighbors(q);
+    Viz.outline(f, ball(q, 2, nb[nb.length - 1].dist), c.muted, { dash: [5, 4], fill: 0.05 });
+    Viz.links(f, q, nb.map(n => X[n.index]), Viz.rgba(c.ink, 0.35));
+    Viz.drawPoints(f, X, y);
+    nb.forEach(n => Viz.ring(f, X[n.index], c.ink, 8, 1.8));
+    Viz.cross(f, q);
+
+    const counts = [0, 0];
+    nb.forEach(n => { counts[y[n.index]] += 1; });
+    const pred = knn.predictOne(q);
+    $('#int-votes').innerHTML = counts.map((n, cls) => `<span class="v${cls}" style="width:${(n / k) * 100}%"></span>`).join('');
+    $('#int-count').textContent = `${counts[0]} blue · ${counts[1]} orange`;
+    $('#int-pred').innerHTML = `<i style="background:${Viz.classColor(c, pred)}"></i>${CLASS_NAMES[pred]} <span class="hint">(${counts[pred]} of ${k} votes)</span>`;
+  }
+  trackPointer(canvas, p => { q = p; render(); }, { drag: true });
+  regionsBox.addEventListener('change', render);
+  App.onRedraw(render);
+  render();
+}
+
+/* ---------- 02 How kNN predicts: price a house from its neighbours ---------- */
+function initPredict() {
+  const canvas = $('#pred-map');
+  const { X, y } = Data.cityHouses();
+  const KM = 10; // the map is 10 km across
+  const lo = Math.min(...y), hi = Math.max(...y), averageAll = Core.mean(y);
+  const price = v => `€${Math.round(v)}k`;
+  let q = [0.25, 0.3];
+  const kRange = bindRange('pred-k', String, () => render());
+
+  function drawHouses(f) {
+    const { ctx, colors: c } = f;
+    X.forEach((p, i) => {
+      ctx.beginPath(); ctx.arc(f.sx(p[0]), f.sy(p[1]), 5, 0, Math.PI * 2);
+      ctx.fillStyle = Viz.rgba(c.accent, 0.15 + 0.85 * ((y[i] - lo) / (hi - lo)));
+      ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = Viz.rgba(c.accent, 0.8); ctx.stroke();
+    });
+  }
+  function renderTable(nb, value) {
+    const rows = nb.map((n, r) => `<tr><td>${r + 1}</td><td>${fix(n.dist * KM, 1)} km</td><td>${price(y[n.index])}</td></tr>`).join('');
+    $('#pred-table').innerHTML = `<thead><tr><th>Neighbour</th><th>Distance</th><th>Sold for</th></tr></thead><tbody>${rows}</tbody>`
+      + `<tfoot><tr><td colspan="2">Average of ${nb.length}</td><td>${price(value)}</td></tr></tfoot>`;
+  }
+  function render() {
+    const knn = new Neighbors.KNN({ k: kRange.value, task: 'regression' }).fit(X, y);
+    const nb = knn.neighbors(q), value = knn.predictOne(q);
+    const f = Viz.frame(canvas), c = f.colors;
+    Viz.links(f, q, nb.map(n => X[n.index]), Viz.rgba(c.ink, 0.45));
+    drawHouses(f);
+    nb.forEach(n => Viz.ring(f, X[n.index], c.ink, 8.5, 1.8));
+    Viz.cross(f, q);
+    $('#pred-value').textContent = price(value);
+    renderTable(nb, value);
+    const prices = nb.map(n => y[n.index]);
+    renderStats($('#pred-stats'), [
+      { k: 'Average of all houses', v: price(averageAll) },
+      { k: 'Neighbours sold for', v: `${price(Math.min(...prices))}–${price(Math.max(...prices))}` },
+    ]);
+  }
+  trackPointer(canvas, p => { q = p; render(); });
+  App.onRedraw(render);
+  render();
+}
+
+/* ---------- 03 Distance metrics: the Minkowski p dial ---------- */
+function initMetrics() {
+  const canvas = $('#met-map');
+  const X = Data.uniform({ n: 90, seed: 8 });
+  const PS = [1, 1.5, 2, 3, 4, 8, Infinity], K = 7;
+  const pLabel = p => (p === Infinity ? '∞' : String(p));
+  const metricName = p => ({ 1: 'Manhattan', 2: 'Euclidean', [Infinity]: 'Chebyshev' }[p] ?? `Minkowski, p = ${p}`);
+  const EXPLAIN = p => {
+    if (p === 1) return 'Manhattan: add up the horizontal and vertical gaps. Diagonal moves cost more, so the "circle" is a diamond.';
+    if (p === 2) return 'Euclidean: the straight-line distance. Every direction counts the same, so the "circle" is a circle.';
+    if (p === Infinity) return 'Chebyshev: only the biggest single gap counts, so the "circle" becomes a square (like a king\'s moves in chess).';
+    return p < 2 ? 'Between Manhattan and Euclidean: a rounded diamond.' : 'Between Euclidean and Chebyshev: a rounded square. The larger p is, the more the single biggest gap dominates.';
+  };
+  let q = [0.48, 0.52];
+  const pRange = bindRange('met-p', i => pLabel(PS[i]), () => render());
+
+  function render() {
+    const p = PS[pRange.value];
+    const r = Neighbors.rank(X, q, Distances.get('minkowski', p));
+    const near = r.order.slice(0, K), radius = r.dist[near[K - 1]];
+    const nearSet = new Set(near);
+    const dropped = Neighbors.rank(X, q, Distances.euclidean).order.slice(0, K).filter(i => !nearSet.has(i));
+    const f = Viz.frame(canvas), c = f.colors;
+    Viz.outline(f, ball(q, p, radius), c.accent, { fill: 0.1 });
+    X.forEach((pt, i) => Viz.dot(f, pt[0], pt[1], nearSet.has(i) ? { color: c.accent, r: 5 } : { color: Viz.rgba(c.muted, 0.55), r: 3.5 }));
+    dropped.forEach(i => Viz.ring(f, X[i], c.c1, 7, 2.2));
+    Viz.cross(f, q);
+    renderStats($('#met-stats'), [
+      { k: 'Metric', v: metricName(p) },
+      { k: '7th-neighbour distance', v: fix(radius, 3) },
+      { k: 'Changed vs Euclidean', v: `${dropped.length} of ${K}`, tone: dropped.length ? 'accent' : '' },
+    ]);
+    $('#met-explain').textContent = EXPLAIN(p);
+  }
+  trackPointer(canvas, pt => { q = pt; render(); }, { drag: true });
+  App.onRedraw(render);
+  render();
+}
+
+/* ---------- 04 Feature scaling: income in euros vs age in years ---------- */
+function initScaling() {
+  const canvas = $('#sc-map');
+  const { X, y } = Data.customers();
+  const split = Core.trainTestSplit(X, y, 0.3, Rand.createRng(9));
+  const isTest = new Set(split.test);
+  const K = 7, RES = 56, XR = [15000, 125000], YR = [17, 73];
+  // `scale` converts one unit of scaled distance back into raw units per feature, for drawing.
+  const SCALERS = {
+    raw: { transform: rows => rows.map(r => [...r]), scale: [1, 1] },
+    std: (() => { const s = Core.standardScaler(split.Xtrain); return { transform: s.transform, scale: s.stds }; })(),
+    minmax: (() => { const s = Core.minMaxScaler(split.Xtrain); return { transform: s.transform, scale: s.ranges }; })(),
+  };
+  const EXPLAIN = {
+    raw: 'On raw numbers a €1,000 income gap outweighs a 50-year age gap, so the neighbourhood is a thin vertical strip: similar income, any age. Age, the feature that decides buying, is all but ignored.',
+    std: 'Both features now have a standard deviation of 1, so a typical income gap and a typical age gap count equally. Neighbours have similar ages, and the boundary turns horizontal: buying depends on age.',
+    minmax: 'Both features squeezed into [0, 1]. Here the result is close to standardising; the two differ mainly when a feature has outliers.',
+  };
+  const setup = memo(mode => {
+    const s = SCALERS[mode];
+    const knn = new Neighbors.KNN({ k: K }).fit(s.transform(split.Xtrain), split.ytrain);
+    const acc = Core.accuracy(split.ytest, knn.predict(s.transform(split.Xtest)));
+    const regions = precompute((a, b) => knn.predictProba(s.transform([[a, b]])[0])[1], { res: RES, x: XR, y: YR });
+    return { s, knn, acc, regions };
+  });
+  /** The K nearest training customers to customer i (never i itself), in the scaled space. */
+  function neighboursOf(i, m) {
+    const r = m.knn.rank(m.s.transform([X[i]])[0]);
+    const pos = r.order.filter(t => split.train[t] !== i).slice(0, K);
+    return { idx: pos.map(t => split.train[t]), radius: r.dist[pos[K - 1]] };
+  }
+  let selected = split.test[0];
+  const modeSeg = bindSeg('sc-mode', () => render());
+
+  function render() {
+    const mode = modeSeg.value, m = setup(mode);
+    const f = Viz.axes(canvas, { x: XR, y: YR, xLabel: 'Income', yLabel: 'Age (years)', xFmt: v => `€${v / 1000}k` });
+    const c = f.colors, me = X[selected];
+    Viz.drawRegions(f, m.regions, { res: RES });
+    const nb = neighboursOf(selected, m);
+    Viz.outline(f, ball(me, 2, nb.radius, m.s.scale), c.ink, { dash: [5, 4], fill: 0.06 });
+    Viz.links(f, me, nb.idx.map(i => X[i]), Viz.rgba(c.ink, 0.5));
+    Viz.drawPoints(f, X, y, { hollow: i => isTest.has(i), r: 4 });
+    nb.idx.forEach(i => Viz.ring(f, X[i], c.ink, 7.5, 1.6));
+    Viz.ring(f, me, c.ink, 10, 2.6);
+    const gap = j => Core.mean(nb.idx.map(i => Math.abs(X[i][j] - me[j])));
+    renderStats($('#sc-stats'), [
+      { k: 'Test accuracy (k = 7)', v: pct(m.acc), tone: m.acc >= 0.8 ? 'good' : 'bad' },
+      { k: 'Neighbours: typical age gap', v: `${fix(gap(1), 1)} years` },
+      { k: 'Neighbours: typical income gap', v: `€${Math.round(gap(0)).toLocaleString('en')}` },
+    ]);
+    $('#sc-explain').textContent = EXPLAIN[mode];
+  }
+  canvas.addEventListener('pointerdown', e => {
+    const p = Viz.pointerToData(canvas, e), f = canvas._frame;
+    if (!p || !f) return;
+    const i = nearestOnScreen(f, X, p);
+    if (i >= 0) { selected = i; render(); }
+  });
+  App.onRedraw(render);
+  render();
+}
+
+/* ---------- 05 Choosing k: regions and the train/test curve ---------- */
+/**
+ * Running count of class-1 labels among the training points ordered by distance to x:
+ * cum[k] / k is the kNN vote for any k, so each point is ranked only once.
+ */
+function cumulativeVotes(X, y, x) {
+  const { order } = Neighbors.rank(X, x, Distances.euclidean);
+  const cum = new Uint16Array(order.length + 1);
+  order.forEach((i, m) => { cum[m + 1] = cum[m] + y[i]; });
+  return cum;
+}
+function initChoosingK() {
+  const canvas = $('#k-map'), chart = $('#k-chart');
+  const { X, y, split, isTest } = MOONS;
+  const RES = 60, KS = Array.from({ length: 51 }, (_, i) => 2 * i + 1); // odd k only: no tied votes
+  const votes = x => cumulativeVotes(split.Xtrain, split.ytrain, x);
+  const cellVotes = sampleGrid((a, b) => votes([a, b]), { res: RES });
+  const trainVotes = split.Xtrain.map(votes), testVotes = split.Xtest.map(votes);
+  const accuracyAt = (cums, labels, k) => Core.accuracy(labels, cums.map(cum => (2 * cum[k] > k ? 1 : 0)));
+  const curve = KS.map(k => ({ k, train: accuracyAt(trainVotes, split.ytrain, k), test: accuracyAt(testVotes, split.ytest, k) }));
+  const best = curve.reduce((a, b) => (b.test > a.test ? b : a));
+  const yLow = Math.floor((Math.min(...curve.map(p => p.test)) - 0.04) * 20) / 20;
+  const kRange = bindRange('k-k', i => String(KS[i]), () => render());
+
+  function verdict({ k, train, test }) {
+    if (k < best.k && train - test > 0.03) {
+      return ['over', 'Overfitting', `With k = ${k} the boundary wraps around single points, noise included: ${pct(train)} on the training data but ${pct(test)} on new points.`];
+    }
+    if (k > best.k && test < best.test - 0.04) {
+      return ['under', 'Underfitting', `With k = ${k} every vote averages over a large chunk of the data, so the boundary straightens out and cuts across the moons.`];
+    }
+    return ['sweet', 'About right', `Close to the best test score here (k = ${best.k}, ${pct(best.test)}): smooth enough to ignore noise, flexible enough to follow the curves.`];
+  }
+  function render() {
+    const point = curve[kRange.value], k = point.k;
+    const f = Viz.frame(canvas), c = f.colors;
+    Viz.drawRegions(f, gridLookup(cellVotes.map(cum => cum[k] / k), { res: RES }), { res: RES });
+    Viz.drawPoints(f, X, y, { hollow: i => isTest.has(i), r: 4 });
+    renderStats($('#k-stats'), [
+      { k: 'Train accuracy', v: pct(point.train) },
+      { k: 'Test accuracy', v: pct(point.test), tone: 'accent' },
+    ]);
+    const [cls, label, text] = verdict(point);
+    const v = $('#k-verdict');
+    v.className = `verdict ${cls}`; v.textContent = label;
+    $('#k-explain').textContent = text;
+    Viz.lineChart(chart, {
+      series: [
+        { points: curve.map(p => [p.k, p.train]), color: c.muted, dash: [5, 4], label: 'train' },
+        { points: curve.map(p => [p.k, p.test]), color: c.accent, label: 'test' },
+      ],
+      x: [1, KS[KS.length - 1]], y: [yLow, 1.01], yFmt: pct, xLabel: 'k (neighbours)',
+      vline: { x: k }, markers: [{ x: k, y: point.test, color: c.accent }],
+    });
+  }
+  App.onRedraw(render);
+  render();
+}
+
+/* ---------- 06 Weighting and smoothing: kNN, weighted kNN, kernel regression ---------- */
+function initSmoothing() {
+  const canvas = $('#sm-plot');
+  const { x: xs, y: ys } = Data.wave1D();
+  const X1 = xs.map(v => [v]);
+  const HS = [0.005, 0.01, 0.02, 0.03, 0.05, 0.08, 0.12, 0.2, 0.3, 0.5];
+  const yRange = Viz.extent([...ys, 0.1, 0.9], 0.1);
+  const truthGrid = Array.from({ length: 201 }, (_, i) => i / 200);
+  const rmse = (a, b) => Math.sqrt(Core.meanSquaredError(a, b));
+  const methodSeg = bindSeg('sm-method', () => { syncControls(); render(); });
+  const kRange = bindRange('sm-k', String, () => render());
+  const hRange = bindRange('sm-h', i => String(HS[i]), () => render());
+
+  function predictor(method) {
+    if (method === 'kernel') { const h = HS[hRange.value]; return x => Neighbors.kernelRegression(xs, ys, x, h); }
+    const knn = new Neighbors.KNN({ k: kRange.value, task: 'regression', weights: method }).fit(X1, ys);
+    return x => knn.predictOne([x]);
+  }
+  function explain(method) {
+    const k = kRange.value, h = HS[hRange.value];
+    if (method === 'distance') return 'Each neighbour votes with weight 1/distance. At a training point that distance is 0, so the point takes all the weight: the curve passes through every point and its error on them is 0, noise included.';
+    if (method === 'kernel') {
+      if (h <= 0.01) return 'A very narrow bump: each prediction listens to only one or two points, so the curve chases the noise.';
+      if (h >= 0.2) return 'A wide bump averages over much of the data and flattens the wave.';
+      return `Every point votes, weighted by a Gaussian bump of width ${h} around x. The weights fade smoothly with distance, so the curve is smooth too.`;
+    }
+    if (k === 1) return 'k = 1 copies the nearest point\'s value: a staircase that hits every noisy point.';
+    if (k >= 15) return `Averaging ${k} neighbours flattens the peaks and troughs of the wave.`;
+    return `Each x takes the plain average of its ${k} nearest points. The curve jumps whenever the set of neighbours changes, so it looks like stairs.`;
+  }
+  function syncControls() {
+    const kernel = methodSeg.value === 'kernel';
+    $('#sm-k-ctl').classList.toggle('off', kernel); $('#sm-k').disabled = kernel;
+    $('#sm-h-ctl').classList.toggle('off', !kernel); $('#sm-h').disabled = !kernel;
+  }
+  function render() {
+    const method = methodSeg.value, fn = predictor(method);
+    const f = Viz.axes(canvas, { x: UNIT, y: yRange, yTicks: [0, 0.25, 0.5, 0.75, 1].filter(t => t >= yRange[0] && t <= yRange[1]) });
+    Viz.curve(f, Data.wave, { color: f.colors.muted, dash: [6, 5], width: 1.6 });
+    Viz.scatter(f, xs, ys, { color: f.colors.c0, r: 3.5 });
+    Viz.curve(f, fn, { color: f.colors.accent, samples: 600 });
+    renderStats($('#sm-stats'), [
+      { k: 'Error on the points', v: fix(rmse(ys, xs.map(fn)), 3) },
+      { k: 'Error vs the true wave', v: fix(rmse(truthGrid.map(Data.wave), truthGrid.map(fn)), 3), tone: 'accent' },
+    ]);
+    $('#sm-explain').textContent = explain(method);
+  }
+  syncControls();
+  App.onRedraw(render);
+  render();
+}
+
+/* ---------- 07 Curse of dimensionality: distance spread and noise features ---------- */
+function initCurse() {
+  const DIMS = [1, 2, 3, 5, 10, 20, 50, 100, 500], BINS = 40;
+  const spread = memo(d => Curse.distanceSpread(d, { n: 500, seed: 1 }));
+  const share = v => (v < 0.01 ? '< 1%' : pct(v));
+  const dimRange = bindRange('cu-dim', i => String(DIMS[i]), () => renderSpread());
+
+  function renderSpread() {
+    const s = spread(DIMS[dimRange.value]);
+    const counts = new Array(BINS).fill(0);
+    s.distances.forEach(d => { counts[Math.min(BINS - 1, Math.floor((d / s.farthest) * BINS))] += 1; });
+    const f = Viz.axes($('#cu-hist'), { x: UNIT, y: [0, Math.max(...counts) * 1.12], xLabel: 'Distance as a share of the farthest point', yLabel: 'Points', xFmt: pct });
+    Viz.clip(f, () => {
+      f.ctx.fillStyle = Viz.rgba(f.colors.accent, 0.6);
+      counts.forEach((n, b) => {
+        const x0 = f.sx(b / BINS) + 1, x1 = f.sx((b + 1) / BINS) - 1;
+        f.ctx.fillRect(x0, f.sy(n), Math.max(1, x1 - x0), f.sy(0) - f.sy(n));
+      });
+    });
+    Viz.vline(f, s.ratio, { color: f.colors.c1, width: 2 });
+    renderStats($('#cu-stats'), [
+      { k: 'Nearest', v: fix(s.nearest, 2) },
+      { k: 'Farthest', v: fix(s.farthest, 2) },
+      { k: 'Nearest ÷ farthest', v: share(s.ratio), tone: 'accent' },
+    ]);
+  }
+
+  // Noise features: the same split, with the first m of 30 noise columns kept.
+  const MAX_NOISE = 30;
+  const base = Core.datasets.make('moons', { n: 300, seed: 3, noise: 0.15 });
+  const split = Core.trainTestSplit(Curse.withNoiseFeatures(base.X, MAX_NOISE, Rand.createRng(31)), base.y, 0.3, Rand.createRng(3));
+  const accuracyWith = m => {
+    const keep = rows => rows.map(r => r.slice(0, 2 + m));
+    const knn = new Neighbors.KNN({ k: 7 }).fit(keep(split.Xtrain), split.ytrain);
+    return Core.accuracy(split.ytest, knn.predict(keep(split.Xtest)));
+  };
+  const accs = Array.from({ length: MAX_NOISE + 1 }, (_, m) => accuracyWith(m));
+  const mRange = bindRange('cu-m', String, () => renderNoise());
+
+  function renderNoise() {
+    const m = mRange.value, c = Viz.colors();
+    Viz.lineChart($('#cu-noise'), {
+      series: [{ points: accs.map((a, i) => [i, a]), color: c.accent, label: 'test accuracy' }],
+      x: [0, MAX_NOISE], y: [Math.min(0.5, Math.min(...accs) - 0.05), 1], yFmt: pct, xLabel: 'noise features added',
+      vline: { x: m }, markers: [{ x: m, y: accs[m], color: c.accent }],
+    });
+    renderStats($('#cu-noise-stats'), [
+      { k: 'Useful / noise columns', v: `2 / ${m}` },
+      { k: 'Test accuracy', v: pct(accs[m]), tone: accs[m] < 0.85 ? 'bad' : 'good' },
+    ]);
+  }
+  App.onRedraw(() => { renderSpread(); renderNoise(); });
+  renderSpread();
+  renderNoise();
+}
+
+/* ---------- 08 Finding neighbours fast: a k-d tree search ---------- */
+function initSearch() {
+  const canvas = $('#kd-map'), splitsBox = $('#kd-splits');
+  const X = Data.uniform({ n: 200, seed: 5 });
+  const tree = new KDTree(X), splits = tree.splits([[0, 1], [0, 1]]);
+  let q = [0.62, 0.38];
+  const kSeg = bindSeg('kd-k', () => render());
+
+  /** Split lines fade and thin with depth, so the first cuts stand out. */
+  function drawSplits(f) {
+    Viz.clip(f, () => {
+      for (const s of splits) {
+        f.ctx.strokeStyle = Viz.rgba(f.colors.ink, Math.max(0.18, 0.75 - s.depth * 0.08));
+        f.ctx.lineWidth = Math.max(0.7, 2.6 - s.depth * 0.3);
+        f.ctx.beginPath();
+        if (s.axis === 0) { f.ctx.moveTo(f.sx(s.value), f.sy(s.bounds[1][0])); f.ctx.lineTo(f.sx(s.value), f.sy(s.bounds[1][1])); }
+        else { f.ctx.moveTo(f.sx(s.bounds[0][0]), f.sy(s.value)); f.ctx.lineTo(f.sx(s.bounds[0][1]), f.sy(s.value)); }
+        f.ctx.stroke();
+      }
+    });
+  }
+  function render() {
+    const k = Number(kSeg.value), { neighbors, checked } = tree.query(q, k);
+    const seen = new Set(checked);
+    const f = Viz.frame(canvas), c = f.colors;
+    if (splitsBox.checked) drawSplits(f);
+    Viz.outline(f, ball(q, 2, neighbors[neighbors.length - 1].dist), c.accent, { dash: [5, 4], fill: 0.08 });
+    X.forEach((p, i) => Viz.dot(f, p[0], p[1], seen.has(i) ? { color: c.c1, r: 4.2 } : { color: Viz.rgba(c.muted, 0.45), r: 3 }));
+    neighbors.forEach(n => Viz.ring(f, X[n.index], c.accent, 8, 2.4));
+    Viz.cross(f, q);
+    renderStats($('#kd-stats'), [
+      { k: 'Distances computed', v: `${checked.length} of ${X.length}`, tone: 'accent' },
+      { k: 'Skipped', v: pct(1 - checked.length / X.length) },
+    ]);
+    $('#kd-explain').textContent = `The search walked down the tree to the box holding the query, then opened a neighbouring box only when its split line was closer than the ${k === 1 ? 'best distance' : `${k}th-best distance`} found so far (the dashed circle). Brute force would have measured all ${X.length}.`;
+  }
+  trackPointer(canvas, p => { q = p; render(); });
+  splitsBox.addEventListener('change', render);
+  App.onRedraw(render);
+  render();
+}
+
+/* ---------- 09a Anomaly scores: distance to the k-th neighbour ---------- */
+function initAnomaly() {
+  const canvas = $('#an-map');
+  const { X, outlier } = Data.withOutliers();
+  const nOutliers = outlier.filter(Boolean).length, RES = 56;
+  const scores = memo(k => X.map((p, i) => Neighbors.kthNeighborDistance(X, p, k, { exclude: i })));
+  const surface = memo(k => precompute((a, b) => Neighbors.kthNeighborDistance(X, [a, b], k), { res: RES }));
+  const kRange = bindRange('an-k', String, () => render());
+
+  function render() {
+    const k = kRange.value, s = scores(k);
+    const flagged = Rand.range(X.length).sort((a, b) => s[b] - s[a]).slice(0, nOutliers);
+    const f = Viz.frame(canvas), c = f.colors;
+    Viz.heatmap(f, surface(k), { res: RES, highIsDark: true });
+    X.forEach(p => Viz.dot(f, p[0], p[1], { color: c.ink, r: 2.8 }));
+    flagged.forEach(i => Viz.ring(f, X[i], c.bad, 8, 2.4));
+    const caught = flagged.filter(i => outlier[i]).length;
+    renderStats($('#an-stats'), [
+      { k: 'Points flagged', v: String(nOutliers) },
+      { k: 'Real outliers among them', v: `${caught} of ${nOutliers}`, tone: caught === nOutliers ? 'good' : 'accent' },
+    ]);
+  }
+  App.onRedraw(render);
+  render();
+}
+
+/* ---------- 09b Three neighbour classifiers on the same data ---------- */
+function initFamily() {
+  const canvas = $('#fr-map');
+  const { X, y, split, isTest } = MOONS;
+  const RES = 60, RADIUS = 0.1;
+  const majority = Core.mean(split.ytrain) >= 0.5 ? 1 : 0;
+  const METHODS = {
+    knn() {
+      const m = new Neighbors.KNN({ k: 7 }).fit(split.Xtrain, split.ytrain);
+      return { prob: x => m.predictProba(x)[1], predict: x => m.predictOne(x) };
+    },
+    centroid() {
+      const m = new Neighbors.NearestCentroid().fit(split.Xtrain, split.ytrain);
+      return { prob: x => m.predictOne(x), predict: x => m.predictOne(x), centroids: m.centroids };
+    },
+    radius() {
+      // Share of class 1 within the radius, or null when nobody is that close.
+      const share = x => {
+        const idx = Neighbors.radiusNeighbors(split.Xtrain, x, RADIUS);
+        return idx.length ? Core.mean(idx.map(i => split.ytrain[i])) : null;
+      };
+      const predict = x => { const s = share(x); return s == null || s === 0.5 ? majority : Number(s > 0.5); };
+      return { prob: x => share(x) ?? 0.5, predict, lonely: split.Xtest.filter(x => share(x) == null).length };
+    },
+  };
+  const EXPLAIN = {
+    knn: 'Votes among the 7 nearest training points, so the boundary follows the curve of each moon.',
+    centroid: 'Each class shrinks to one average point (the crosses); the boundary is the straight line halfway between them. Fast and robust to noise, but it cannot follow the curved moons.',
+    radius: `Votes among every training point within ${RADIUS} instead of a fixed number. Dense areas get many voters and sparse areas few; washed-out patches have nobody within reach and need a fallback answer (here, the majority class).`,
+  };
+  const setup = memo(name => {
+    const m = METHODS[name]();
+    return { ...m, regions: precompute((a, b) => m.prob([a, b]), { res: RES }), acc: Core.accuracy(split.ytest, split.Xtest.map(m.predict)) };
+  });
+  const methodSeg = bindSeg('fr-method', () => render());
+
+  function render() {
+    const name = methodSeg.value, m = setup(name);
+    const f = Viz.frame(canvas), c = f.colors;
+    Viz.drawRegions(f, m.regions, { res: RES });
+    Viz.drawPoints(f, X, y, { hollow: i => isTest.has(i), r: 4 });
+    (m.centroids ?? []).forEach((p, cls) => Viz.cross(f, p, { color: Viz.classColor(c, cls), size: 10 }));
+    const stats = [{ k: 'Test accuracy', v: pct(m.acc), tone: 'accent' }];
+    if (m.lonely != null) stats.push({ k: 'Test points with no neighbour', v: `${m.lonely} of ${split.test.length}` });
+    renderStats($('#fr-stats'), stats);
+    $('#fr-explain').textContent = EXPLAIN[name];
+  }
+  App.onRedraw(render);
+  render();
+}
+
+/* ---------- 11 Quiz ---------- */
+const QUIZ = [
+  { q: 'What does a k-nearest-neighbours model do when you call fit()?', options: ['Learns one weight per feature', 'Stores the training data', 'Builds a decision tree', 'Finds the best k'], answer: 1, why: 'kNN is a lazy learner: fitting just stores the rows (or an index for searching them). All the work happens at prediction time.' },
+  { q: 'Customers are described by income in euros and age in years, with no scaling. Which feature dominates the distance?', options: ['Age', 'Income', 'Both equally', 'Neither: distance ignores units'], answer: 1, why: 'Income gaps are in the thousands and age gaps in the tens, so the distance is almost entirely income. Standardise the features first.' },
+  { q: 'What training accuracy does kNN with k = 1 get (with no duplicate points)?', options: ['About 50%', 'The same as on test data', '100%', 'It depends on the metric'], answer: 2, why: 'Every training point is its own nearest neighbour, so it is always predicted correctly. That says nothing about new data: k = 1 usually overfits.' },
+  { q: 'What happens to the decision boundary as k grows?', options: ['It gets more jagged', 'It gets smoother, until it ignores the data\'s shape', 'Nothing: k only affects speed', 'It becomes a straight line at k = 2'], answer: 1, why: 'More voters average out noise, so the boundary smooths: less variance, more bias. With k = n every point is predicted as the majority class.' },
+  { q: 'Under Manhattan distance (p = 1), what shape is the set of points at distance 1 from the origin?', options: ['A circle', 'A square aligned with the axes', 'A diamond', 'A line'], answer: 2, why: '|x| + |y| = 1 is a diamond. Euclidean gives a circle, and Chebyshev (p = ∞) an axis-aligned square.' },
+  { q: 'What is the cosine distance between the vectors (1, 2) and (3, 6)?', options: ['0', '1', '√20', 'It is undefined'], answer: 0, why: 'They point in exactly the same direction; cosine distance ignores length, so it is 0 even though the Euclidean distance is not.' },
+  { q: 'In 500 dimensions, how does the nearest random point\'s distance compare with the farthest\'s?', options: ['Far smaller, as in 2D', 'Almost the same', 'Exactly zero', 'Larger'], answer: 1, why: 'This is the curse of dimensionality: distances concentrate, so "nearest" barely differs from "farthest" and carries little information.' },
+  { q: 'You add 20 columns of random noise to a dataset. What happens to kNN?', options: ['Nothing: kNN ignores useless features', 'Accuracy drops, because noise adds to every distance', 'Accuracy rises', 'It becomes faster'], answer: 1, why: 'kNN weighs every feature equally in the distance, so irrelevant features drown out the useful ones. Select or compress features first.' },
+  { q: 'How does a k-d tree speed up the search for neighbours?', options: ['It approximates the answer', 'It skips regions that cannot contain anything closer than what it has already found', 'It uses fewer features', 'It samples the training data'], answer: 1, why: 'It descends to the query\'s box and only opens other boxes whose split line is nearer than the current best. The answer is exact; the saving fades in high dimensions.' },
+  { q: 'Why is an odd k usually chosen for a two-class problem?', options: ['Odd k trains faster', 'So a vote can never be tied', 'Even k is not allowed', 'It reduces memory use'], answer: 1, why: 'With two classes and an odd number of equal votes, one class always has a majority. With even k you need a tie-breaking rule.' },
+];
+function initDistanceQuiz() { initQuiz(App, QUIZ); }
+
+startGuide(App, [initIntuition, initPredict, initMetrics, initScaling, initChoosingK, initSmoothing, initCurse, initSearch, initAnomaly, initFamily, initDistanceQuiz]);
+</script>
+</body>
+</html>

@@ -157,7 +157,7 @@ export async function POST(
       .single();
     if (profileError) {
       logSafeError("goals/retry course access", profileError);
-      return NextResponse.json({ error: "Hugh couldn't check course access right now. Please try again." }, { status: 503 });
+      return NextResponse.json({ error: "Bola couldn't check course access right now. Please try again." }, { status: 503 });
     }
     if (!canUsePackLearn(profile)) {
       return NextResponse.json({ error: PACK_ACCESS_REFUSED }, { status: 403 });
@@ -262,14 +262,14 @@ async function recheckTopic(g: LearningGoal, userId: string): Promise<NextRespon
     const refusal = textBudgetResponse(err);
     if (refusal) return refusal;
     return NextResponse.json({
-      error: "Hugh couldn't check this topic right now. Please try rebuilding later.",
+      error: "Bola couldn't check this topic right now. Please try rebuilding later.",
     }, { status: 503 });
   }
   if (!mayProceed(topicVerdict)) {
     return NextResponse.json({
       error: topicVerdict.verdict === "needs_angle"
-        ? "This topic needs a clearer data angle. Start a new learning track so Hugh can ask what you mean."
-        : topicVerdict.message || "This topic sits outside Hugh's data and analytics focus.",
+        ? "This topic needs a clearer data angle. Start a new learning track so Bola can ask what you mean."
+        : topicVerdict.message || "This topic sits outside Bola's data and analytics focus.",
     }, { status: 422 });
   }
 

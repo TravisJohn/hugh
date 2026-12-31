@@ -138,7 +138,7 @@ export function toMessage(events: readonly CliEvent[], opts: ParseOptions): Anth
   const source = initApiKeySource(init);
   if (source !== PLAN_KEY_SOURCE) {
     throw new SubscriptionCallError("billed_to_key",
-      `Claude Code used "${source}" instead of the Claude plan. Nothing in Hugh's environment should provide a key.`);
+      `Claude Code used "${source}" instead of the Claude plan. Nothing in Bola's environment should provide a key.`);
   }
 
   const limits = events.map(planLimitOf).filter((l): l is PlanLimit => l !== null);

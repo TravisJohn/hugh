@@ -3,7 +3,7 @@
 
 @theme inline {
   --font-sans:  var(--font-inter);
-  --font-serif: var(--font-lora);
+  --font-display: var(--font-inter);
 
   --color-background:  #0F172A;
   --color-surface:     #1E293B;

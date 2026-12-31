@@ -13,7 +13,7 @@ export default function OffTrackNotice({ topic, onDismiss }: Props) {
       <AlertTriangle size={15} className="shrink-0 text-amber-400" />
       <p className="flex-1 text-amber-300">
         You&apos;re drifting off topic.{" "}
-        <span className="font-semibold">Hugh is focused on {topic}.</span>
+        <span className="font-semibold">Boa is focused on {topic}.</span>
       </p>
       <button
         onClick={onDismiss}

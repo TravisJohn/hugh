@@ -3,7 +3,7 @@ import { requireAdminPage } from "@/lib/auth/requireAdmin";
 // Auth depends on cookies — never statically optimize this page.
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Architecture · Hugh Admin" };
+export const metadata = { title: "Architecture · Bola Admin" };
 
 /**
  * Admin-gated host for the architecture dashboard. The visual UI is the same
@@ -18,7 +18,7 @@ export default async function ArchitecturePage() {
   return (
     <iframe
       src="/admin-architecture/dashboard.html?hosted=1"
-      title="Hugh architecture dashboard"
+      title="Bola architecture dashboard"
       style={{ position: "fixed", inset: 0, width: "100%", height: "100%", border: 0 }}
     />
   );

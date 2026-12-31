@@ -37,7 +37,7 @@ describe("claudeClient", () => {
     expect(mocks.sdk).not.toHaveBeenCalled();
   });
 
-  it("sends a plan call to Hugh's own Claude Code login, passing the caller's retry count", async () => {
+  it("sends a plan call to Bola's own Claude Code login, passing the caller's retry count", async () => {
     await claudeClient(local).messages.create(call, { maxRetries: 0 });
     expect(mocks.run).toHaveBeenCalledWith(call, 0, expect.objectContaining({
       command: "claude",

@@ -81,7 +81,7 @@ export default function NoteThread({
           {hideButton}
         </header>
         <div className="flex min-h-0 flex-1 items-center justify-center px-6 text-center">
-          <p className="text-sm text-slate-600">Select or add a screenshot to start a thread — your thoughts and Hugh&apos;s coaching for it appear here.</p>
+          <p className="text-sm text-slate-600">Select or add a screenshot to start a thread — your thoughts and Boa&apos;s coaching for it appear here.</p>
         </div>
       </aside>
     );
@@ -91,7 +91,7 @@ export default function NoteThread({
     <aside className="flex h-full w-full min-w-0 flex-col bg-[#0B1120]">
       <header className="flex shrink-0 items-center gap-2 border-b border-slate-800 px-4 py-2.5">
         <span className="min-w-0 flex-1 truncate text-xs font-semibold uppercase tracking-widest text-slate-500">
-          {view === "summary" ? "Running summary" : `${imageTitle ?? "Your thinking"} · Hugh`}
+          {view === "summary" ? "Running summary" : `${imageTitle ?? "Your thinking"} · Boa`}
         </span>
         {/* Summary toggle — top-right corner. Swaps the chat for a running summary. */}
         {view === "thread" ? (
@@ -163,7 +163,7 @@ export default function NoteThread({
             ) : messages.length === 0 ? (
               <div className="mt-6 text-center text-sm text-slate-600">
                 <p className="mb-1">Jot down what you chose and <em>why</em>.</p>
-                <p className="text-xs">Then hit <span className="text-violet-400">Coach</span> and Hugh will read the screenshot and check your reasoning.</p>
+                <p className="text-xs">Then hit <span className="text-violet-400">Coach</span> and Boa will read the screenshot and check your reasoning.</p>
               </div>
             ) : (
               messages.map((m) => <ChatBubble key={m.id} role={m.role} content={m.content} />)
@@ -171,7 +171,7 @@ export default function NoteThread({
 
             {coaching && (
               <div className="flex items-center gap-2 pl-1 text-xs text-violet-400">
-                <Loader2 size={14} className="animate-spin" /> Hugh is reading the screenshot and your thoughts…
+                <Loader2 size={14} className="animate-spin" /> Boa is reading the screenshot and your thoughts…
               </div>
             )}
           </div>
@@ -207,7 +207,7 @@ export default function NoteThread({
               </button>
             </div>
             <p className="mt-2 text-[11px] leading-relaxed text-slate-600">
-              Build your thoughts first, then ask Hugh for a Coach — he reads the
+              Build your thoughts first, then ask Boa for a Coach — she reads the
               screenshot together with everything you&apos;ve written here to spot the gap.
             </p>
           </div>

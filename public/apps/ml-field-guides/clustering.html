@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clusters, Found Not Given</title>
+<meta name="description" content="An interactive field guide to clustering: k-means, choosing k, hierarchical clustering, DBSCAN, Gaussian mixtures and how to judge the results.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ccircle cx='11' cy='12' r='2.4' fill='white'/%3E%3Ccircle cx='15' cy='9' r='2.4' fill='white'/%3E%3Ccircle cx='13' cy='15' r='2.4' fill='white'/%3E%3Crect x='17.5' y='17.5' width='4' height='4' fill='white'/%3E%3Crect x='22' y='20' width='4' height='4' fill='white'/%3E%3Crect x='19' y='23' width='4' height='4' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/guide.css">
+<style>
+/* Styles specific to the clustering guide; shared styles live in shared/base.css and shared/guide.css. */
+.phase { font:600 .95rem var(--serif); }
+.runs { display:grid; gap:4px; }
+.run { display:grid; grid-template-columns:52px 1fr 52px; gap:8px; align-items:center; font:12px var(--mono); color:var(--muted); }
+.run .track { height:10px; border-radius:99px; background:var(--surface-3); overflow:hidden; }
+.run .fill { height:100%; border-radius:99px; background:var(--muted); }
+.run.best .fill { background:var(--accent); }
+.run.best { color:var(--ink); }
+.swatches { display:flex; flex-wrap:wrap; gap:4px; }
+.swatches span { width:22px; height:22px; border-radius:6px; border:1px solid var(--line); }
+.picture-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.picture-pair canvas { aspect-ratio:8/5; image-rendering:pixelated; }
+@media (max-width: 560px) { .picture-pair { grid-template-columns:1fr; } }
+canvas.drag { touch-action:none; }
+canvas.tree { aspect-ratio:16/8; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="back-link" href="index.html">← All guides</a>
+    <a class="brand" href="#top">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><g fill="var(--accent-ink)"><circle cx="11" cy="12" r="2.4"/><circle cx="15" cy="9" r="2.4"/><circle cx="13" cy="15" r="2.4"/><rect x="17.5" y="17.5" width="4" height="4"/><rect x="22" y="20" width="4" height="4"/><rect x="19" y="23" width="4" height="4"/></g></svg>
+      <div><b>Clusters, found not given</b><span>An interactive field guide</span></div>
+    </a>
+    <div class="progress" aria-live="polite">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-text" id="progress-text">0 of 12 sections understood</div>
+    </div>
+    <nav aria-label="Sections"><ol id="nav-list"></ol></nav>
+    <div class="sidebar-foot">
+      <button class="btn menu-toggle" id="menu-toggle" type="button" aria-expanded="false">Sections</button>
+      <button class="btn" id="theme-toggle" type="button">Dark theme</button>
+    </div>
+  </aside>
+
+  <main id="top">
+    <!-- ============================== HERO ============================== -->
+    <header class="hero">
+      <div class="eyebrow">Machine learning · Clustering</div>
+      <h1>Clusters, <em>found</em> not given.</h1>
+      <p class="lead">Every model so far learned from answers someone had already written down. Clustering has no answers: it looks at the data alone and proposes groups. That makes it useful for exploring, segmenting customers or compressing images, and slippery to judge, because there is rarely one right grouping.</p>
+      <p class="muted small">About 50 minutes. Every section ends with a button you can press when an idea has clicked; your progress is shown in the sidebar and on the guides page.</p>
+      <div class="journey">
+        <a href="#intuition"><i>Part I · 01–05</i><b>k-means</b><span>The algorithm, its starting points, choosing k and where it breaks.</span></a>
+        <a href="#hierarchical"><i>Part II · 06–09</i><b>Beyond k-means</b><span>Hierarchical clustering, DBSCAN, mixtures and judging the results.</span></a>
+        <a href="#practice"><i>Part III · 10–12</i><b>Using it</b><span>Choosing a method, a quiz and what next.</span></a>
+      </div>
+    </header>
+
+    <!-- ============================== 01 INTUITION ============================== -->
+    <section class="section" id="intuition" data-nav="Intuition">
+      <div class="eyebrow">01 · Intuition</div>
+      <h2>Groups without labels</h2>
+      <p class="lead">Here are some customers plotted by two measurements, with no labels at all. Where are the groups? Try it yourself: click to drop a few group centres. Every point joins its nearest centre.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: drop your own centres</h3><p>Click up to 8 times. Tighter groups give a lower score.</p></div>
+        <div class="demo-grid">
+          <canvas class="square clickable" id="int-map" aria-label="Unlabelled points; click to add group centres"></canvas>
+          <div class="stack">
+            <div class="stats" id="int-stats"></div>
+            <div class="row"><button class="btn" id="int-auto" type="button">Let k-means try</button><button class="btn" id="int-clear" type="button">Clear</button></div>
+            <p class="hint" id="int-explain"></p>
+          </div>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card"><span class="tag">Notice 1</span><h4>Several answers are reasonable</h4><p>Two groups? Three? Both can be useful. Clustering proposes structure; you decide whether it means anything.</p></div>
+        <div class="card"><span class="tag">Notice 2</span><h4>A score to aim for</h4><p>The <b>inertia</b>, the total squared distance from each point to its centre, is lower for tight groups. k-means hunts for the lowest one.</p></div>
+        <div class="card"><span class="tag">Notice 3</span><h4>More groups always "fit" better</h4><p>Add centres and the inertia keeps falling, down to zero with one centre per point. So a low score alone can't tell you how many groups there are.</p></div>
+      </div>
+      <div class="callout"><b>The key idea</b><p>Clustering splits data into groups whose members are more similar to each other than to the rest, without being told what the groups are. "Similar" usually means close, so everything you learned about distances and scaling in the previous guide applies here too.</p></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 02 K-MEANS ============================== -->
+    <section class="section" id="kmeans" data-nav="k-means step by step">
+      <div class="eyebrow">02 · The algorithm</div>
+      <h2>k-means, one step at a time</h2>
+      <p class="lead">k-means repeats two simple moves. <b>Assign:</b> every point joins its nearest centre. <b>Update:</b> every centre moves to the average of its points. Each move can only lower the inertia, so it settles quickly.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: step through k-means</h3><p>The shaded areas show which centre is nearest to every spot.</p></div>
+        <div class="demo-grid">
+          <canvas class="square" id="km-map" aria-label="k-means centres and their clusters"></canvas>
+          <div class="stack">
+            <div><span class="label">Clusters (k)</span><div class="seg" id="km-k" style="margin-top:4px"><button type="button" data-value="2">2</button><button type="button" data-value="3">3</button><button type="button" data-value="4" class="on">4</button><button type="button" data-value="5">5</button><button type="button" data-value="6">6</button></div></div>
+            <div class="row"><button class="btn primary" id="km-step" type="button">Step</button><button class="btn" id="km-play" type="button">Play</button><button class="btn" id="km-restart" type="button">New start</button></div>
+            <div class="phase" id="km-phase" aria-live="polite"></div>
+            <div class="stats" id="km-stats"></div>
+          </div>
+        </div>
+        <canvas class="chart" id="km-chart" style="margin-top:12px" aria-label="Inertia after each assignment"></canvas>
+      </div>
+      <div class="formula">inertia = Σ (distance from each point to its own centre)²</div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>from sklearn.cluster import KMeans
+
+km = KMeans(n_clusters=4, n_init=10, random_state=0).fit(X)
+km.labels_            # the cluster of each point
+km.cluster_centers_   # the centres
+km.inertia_           # total squared distance to the centres</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 03 STARTS ============================== -->
+    <section class="section" id="starts" data-nav="Starting points">
+      <div class="eyebrow">03 · Local minima</div>
+      <h2>Where you start decides where you end</h2>
+      <p class="lead">k-means only ever goes downhill, so a bad start can leave it stuck: two centres sharing one blob while another blob is split. Two fixes are standard. <b>k-means++</b> spreads the starting centres out, and <b>several restarts</b> keep the best of many runs.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: roll the dice</h3><p>Rings mark where the centres started; crosses where they ended.</p></div>
+        <div class="demo-grid">
+          <canvas class="square" id="st-map" aria-label="Final k-means clusters from the chosen start"></canvas>
+          <div class="stack">
+            <div><span class="label">Starting centres</span><div class="seg" id="st-init" style="margin-top:4px"><button type="button" data-value="random" class="on">Random points</button><button type="button" data-value="kmeans++">k-means++</button></div></div>
+            <div><span class="label">Runs, keep the best</span><div class="seg" id="st-runs-n" style="margin-top:4px"><button type="button" data-value="1" class="on">1</button><button type="button" data-value="10">10</button></div></div>
+            <div class="row"><button class="btn primary" id="st-roll" type="button">New start</button></div>
+            <div><span class="verdict" id="st-verdict"></span></div>
+            <div class="runs" id="st-runs" aria-label="Final inertia of each run"></div>
+            <p class="hint" id="st-explain"></p>
+          </div>
+        </div>
+      </div>
+      <div class="callout"><b>Why k-means++ helps</b><p>It picks the first centre at random, then each next one from the data with a probability proportional to its squared distance from the centres chosen so far. Far-away regions are likely to get a centre of their own, so bad starts become rare. scikit-learn uses it by default, together with several runs (<code>n_init</code>).</p></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 04 CHOOSING K ============================== -->
+    <section class="section" id="choosing-k" data-nav="Choosing k">
+      <div class="eyebrow">04 · How many clusters?</div>
+      <h2>Choosing k: the elbow and the silhouette</h2>
+      <p class="lead">Inertia always falls as k grows, so you look for the <b>elbow</b>: the point where adding a cluster stops helping much. The <b>silhouette</b> asks each point whether it sits closer to its own cluster than to the next one, and averages the answers: higher is better.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: compare k</h3><p>Switch to the fuzzier data and the answer gets much less clear.</p></div>
+        <div class="row" style="justify-content:space-between; margin-bottom:10px">
+          <div class="seg" id="ck-data"><button type="button" data-value="clear" class="on">Clear blobs</button><button type="button" data-value="fuzzy">Fuzzy groups</button></div>
+          <div class="ctl" style="min-width:220px"><div class="ctl-head"><label for="ck-k">Clusters (k)</label><output for="ck-k"></output></div><input type="range" id="ck-k" min="2" max="8" step="1" value="3"></div>
+        </div>
+        <div class="demo-grid">
+          <canvas class="square" id="ck-map" aria-label="k-means clusters for the chosen k"></canvas>
+          <div class="stack">
+            <canvas class="chart" id="ck-elbow" aria-label="Inertia against k"></canvas>
+            <canvas class="chart" id="ck-sil" aria-label="Mean silhouette against k"></canvas>
+          </div>
+        </div>
+        <h4 style="margin:14px 0 4px">Silhouette of every point, grouped by cluster</h4>
+        <canvas class="chart" id="ck-silplot" aria-label="Silhouette value of every point, sorted within each cluster"></canvas>
+        <p class="hint" id="ck-explain"></p>
+      </div>
+      <div class="formula">silhouette(point) = (b − a) / max(a, b)<br><span class="small">a = mean distance to its own cluster, b = mean distance to the nearest other cluster</span></div>
+      <div class="cards">
+        <div class="card"><span class="tag">Near 1</span><h4>Well placed</h4><p>Much closer to its own cluster than to any other.</p></div>
+        <div class="card"><span class="tag">Near 0</span><h4>On a border</h4><p>About as close to the next cluster as to its own.</p></div>
+        <div class="card"><span class="tag">Below 0</span><h4>Probably misplaced</h4><p>Closer to another cluster than to its own. Many of these suggest the wrong k.</p></div>
+      </div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>from sklearn.metrics import silhouette_score
+
+for k in range(2, 9):
+    labels = KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(X)
+    print(k, silhouette_score(X, labels))</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 05 FAILURES ============================== -->
+    <section class="section" id="failures" data-nav="Where k-means fails">
+      <div class="eyebrow">05 · Assumptions</div>
+      <h2>Where k-means goes wrong</h2>
+      <p class="lead">Because every point joins its nearest centre, k-means always cuts space into straight-edged regions around round-ish groups of similar size. When the real groups look different, it confidently returns the wrong answer.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: five shapes k-means dislikes</h3><p>k-means is told the right number of groups every time.</p></div>
+        <div class="seg" id="fl-data" style="margin-bottom:10px"><button type="button" data-value="moons" class="on">Moons</button><button type="button" data-value="rings">Rings</button><button type="button" data-value="uneven">Uneven sizes</button><button type="button" data-value="stretched">Stretched</button><button type="button" data-value="unscaled">Unscaled</button></div>
+        <div class="demo-grid">
+          <canvas class="square" id="fl-map" aria-label="k-means result on a difficult dataset"></canvas>
+          <div class="stack">
+            <label class="check"><input type="checkbox" id="fl-truth"> Colour by the true groups instead</label>
+            <div class="stats" id="fl-stats"></div>
+            <p class="hint" id="fl-explain"></p>
+          </div>
+        </div>
+      </div>
+      <div class="callout"><b>Agreement with the truth</b><p>The score here is the <strong>adjusted Rand index</strong> (ARI): 1 means k-means grouped the points exactly as the true groups, 0 means no better than chance. You only get it when you already know the answer, as in these demos. Section 09 returns to it.</p></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 06 HIERARCHICAL ============================== -->
+    <section class="section" id="hierarchical" data-nav="Hierarchical clustering">
+      <div class="eyebrow">06 · A tree of groups</div>
+      <h2>Hierarchical clustering: merge, merge, merge</h2>
+      <p class="lead">Start with every point as its own group and repeatedly merge the two closest groups until one is left. The record of merges is a tree, the <b>dendrogram</b>; cutting it at some height gives the clusters. How "distance between groups" is measured, the <b>linkage</b>, changes everything.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: choose a linkage, then cut the tree</h3><p>Taller links in the tree joined groups that were further apart.</p></div>
+        <div class="row" style="justify-content:space-between; margin-bottom:10px">
+          <div class="seg" id="hc-data"><button type="button" data-value="blobs" class="on">Blobs</button><button type="button" data-value="moons">Moons</button></div>
+          <div class="seg" id="hc-link"><button type="button" data-value="single">Single</button><button type="button" data-value="complete">Complete</button><button type="button" data-value="average">Average</button><button type="button" data-value="ward" class="on">Ward</button></div>
+        </div>
+        <div class="demo-grid">
+          <canvas class="square" id="hc-map" aria-label="Points coloured by the clusters of the cut tree"></canvas>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="hc-k">Cut into clusters</label><output for="hc-k"></output></div><input type="range" id="hc-k" min="1" max="8" step="1" value="4"></div>
+            <div class="stats" id="hc-stats"></div>
+            <p class="hint" id="hc-explain"></p>
+          </div>
+        </div>
+        <canvas class="tree" id="hc-tree" style="margin-top:12px; width:100%" aria-label="Dendrogram with the cut height"></canvas>
+      </div>
+      <div class="table-scroll"><table class="compare">
+        <thead><tr><th>Linkage</th><th>Distance between two groups</th><th>Tends to give</th></tr></thead>
+        <tbody>
+          <tr><td>Single</td><td>Closest pair of points</td><td>Long chains; follows any shape, but one bridge of points joins everything</td></tr>
+          <tr><td>Complete</td><td>Farthest pair of points</td><td>Compact groups of similar diameter</td></tr>
+          <tr><td>Average</td><td>Mean over all pairs</td><td>A compromise between single and complete</td></tr>
+          <tr><td>Ward</td><td>How much merging raises the inertia</td><td>Round groups of similar size, like k-means (scikit-learn's default)</td></tr>
+        </tbody>
+      </table></div>
+      <div class="code-wrap"><span class="code-label">scikit-learn and SciPy</span><pre class="code"><code>from sklearn.cluster import AgglomerativeClustering
+from scipy.cluster.hierarchy import linkage, dendrogram
+
+labels = AgglomerativeClustering(n_clusters=4, linkage="ward").fit_predict(X)
+dendrogram(linkage(X, method="ward"))   # draw the tree with matplotlib</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 07 DBSCAN ============================== -->
+    <section class="section" id="dbscan" data-nav="DBSCAN">
+      <div class="eyebrow">07 · Density</div>
+      <h2>DBSCAN: clusters are crowded places</h2>
+      <p class="lead">DBSCAN doesn't ask for k. A point is a <b>core point</b> if at least <i>min samples</i> points lie within distance <b>eps</b> of it. Clusters grow outwards from core points; points on the edge are <b>border points</b>; points nobody reaches are <b>noise</b>.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: tune eps and min samples</h3><p>Click a point to see its eps circle. Crosses are noise; small marks are border points.</p></div>
+        <div class="seg" id="db-data" style="margin-bottom:10px"><button type="button" data-value="noisy" class="on">Blobs with noise</button><button type="button" data-value="moons">Moons</button></div>
+        <div class="demo-grid">
+          <canvas class="square clickable" id="db-map" aria-label="DBSCAN clusters, border points and noise"></canvas>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="db-eps">eps (reach)</label><output for="db-eps"></output></div><input type="range" id="db-eps" min="2" max="14" step="1" value="6"></div>
+            <div class="ctl"><div class="ctl-head"><label for="db-min">min samples</label><output for="db-min"></output></div><input type="range" id="db-min" min="2" max="12" step="1" value="5"></div>
+            <div class="stats" id="db-stats"></div>
+            <p class="hint" id="db-explain"></p>
+          </div>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card"><span class="tag">Strength</span><h4>Any shape, built-in outliers</h4><p>Follows moons and rings, and labels sparse points as noise instead of forcing them into a group.</p></div>
+        <div class="card"><span class="tag">Weakness</span><h4>One density fits all</h4><p>A single eps can't suit a tight cluster and a loose one at the same time. HDBSCAN relaxes this.</p></div>
+        <div class="card"><span class="tag">Choosing eps</span><h4>The k-distance plot</h4><p>Sort every point's distance to its <i>min samples</i>-th neighbour; eps goes near the bend. Scale the features first.</p></div>
+      </div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>from sklearn.cluster import DBSCAN
+
+db = DBSCAN(eps=0.06, min_samples=5).fit(X)
+db.labels_                  # -1 marks noise
+db.core_sample_indices_     # the core points</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 08 MIXTURES ============================== -->
+    <section class="section" id="mixtures" data-nav="Gaussian mixtures">
+      <div class="eyebrow">08 · Soft clustering</div>
+      <h2>Gaussian mixtures: clusters with a shape and a doubt</h2>
+      <p class="lead">A Gaussian mixture says the data came from k overlapping bell-shaped clouds, each with its own centre, spread, tilt and share of the points. Every point gets a <b>probability</b> of belonging to each cloud rather than a single hard label. The fitting procedure, <b>EM</b>, alternates two steps much like k-means.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: run EM step by step</h3><p>It starts from the k-means answer. Ellipses cover about 86% (inner) and 99% (outer) of each cloud; blended colours mean doubt.</p></div>
+        <div class="demo-grid">
+          <canvas class="square" id="gm-map" aria-label="Gaussian mixture ellipses and soft memberships"></canvas>
+          <div class="stack">
+            <div><span class="label">Clouds (k)</span><div class="seg" id="gm-k" style="margin-top:4px"><button type="button" data-value="2">2</button><button type="button" data-value="3" class="on">3</button><button type="button" data-value="4">4</button></div></div>
+            <div class="row"><button class="btn primary" id="gm-step" type="button">EM step</button><button class="btn" id="gm-run" type="button">Run to the end</button><button class="btn" id="gm-restart" type="button">Restart</button></div>
+            <label class="check"><input type="checkbox" id="gm-kmeans"> Shade k-means' answer behind it</label>
+            <div class="stats" id="gm-stats"></div>
+          </div>
+        </div>
+        <canvas class="chart" id="gm-chart" style="margin-top:12px" aria-label="Log-likelihood after each EM step"></canvas>
+      </div>
+      <div class="cards">
+        <div class="card"><span class="tag">E step</span><h4>Share out each point</h4><p>For every point, how likely is each cloud to have produced it? These shares are its soft memberships.</p></div>
+        <div class="card"><span class="tag">M step</span><h4>Refit each cloud</h4><p>Recompute each cloud's centre, spread and weight from the points, each counted by its share.</p></div>
+        <div class="card"><span class="tag">Link to k-means</span><h4>k-means is a rigid special case</h4><p>Force every cloud to be round, equally sized and every share to be all-or-nothing, and EM becomes k-means.</p></div>
+      </div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>from sklearn.mixture import GaussianMixture
+
+gm = GaussianMixture(n_components=3, covariance_type="full", random_state=0).fit(X)
+gm.predict_proba(X)   # soft memberships
+gm.bic(X)             # lower is better: one way to choose the number of clouds</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 09 JUDGING ============================== -->
+    <section class="section" id="judging" data-nav="Judging clusters">
+      <div class="eyebrow">09 · Evaluation</div>
+      <h2>Is this clustering any good?</h2>
+      <p class="lead">Without labels there is no accuracy. You can measure how tight and separated the groups are (<b>silhouette</b>), whether they come back when the data is resampled (<b>stability</b>) and, in a test where the true groups are known, how well they match (<b>adjusted Rand index</b>).</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: four methods, three scores</h3><p>Each method is told the true number of groups (DBSCAN finds its own). Watch the silhouette on the moons.</p></div>
+        <div class="row" style="justify-content:space-between; margin-bottom:10px">
+          <div class="seg" id="jd-data"><button type="button" data-value="blobs" class="on">Blobs</button><button type="button" data-value="moons">Moons</button><button type="button" data-value="stretched">Stretched</button></div>
+          <div class="seg" id="jd-method"><button type="button" data-value="kmeans" class="on">k-means</button><button type="button" data-value="ward">Ward</button><button type="button" data-value="dbscan">DBSCAN</button><button type="button" data-value="gmm">Mixture</button></div>
+        </div>
+        <div class="demo-grid">
+          <canvas class="square" id="jd-map" aria-label="Clusters found by the chosen method"></canvas>
+          <div class="stack">
+            <div class="stats" id="jd-stats"></div>
+            <p class="hint" id="jd-explain"></p>
+          </div>
+        </div>
+      </div>
+      <div class="table-scroll"><table class="compare">
+        <thead><tr><th>Score</th><th>Needs true labels?</th><th>Good for</th><th>Watch out</th></tr></thead>
+        <tbody>
+          <tr><td>Inertia</td><td>No</td><td>Comparing k-means runs and the elbow</td><td>Always falls as k grows</td></tr>
+          <tr><td>Silhouette</td><td>No</td><td>Choosing k for compact clusters</td><td>Favours round blobs; misjudges moons and rings</td></tr>
+          <tr><td>Stability</td><td>No</td><td>Checking the groups are real, not noise</td><td>A stable answer can still be a wrong one</td></tr>
+          <tr><td>Adjusted Rand index</td><td>Yes</td><td>Benchmarks and synthetic tests</td><td>Rarely available in real clustering work</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><b>The real test</b><p>In practice the most important check is whether the clusters are <em>useful</em>: do customer segments respond differently to offers, do the groups make sense to someone who knows the domain? Scores help you compare options; they can't tell you a grouping matters.</p></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 10 PRACTICE ============================== -->
+    <section class="section" id="practice" data-nav="In practice">
+      <div class="eyebrow">10 · In practice</div>
+      <h2>Choosing a clustering method</h2>
+      <p class="lead">Start with k-means: it is fast, simple and often good enough. Switch when the shapes, the noise or the need for probabilities say otherwise.</p>
+      <div class="table-scroll"><table class="compare">
+        <thead><tr><th></th><th>k-means</th><th>Hierarchical</th><th>DBSCAN</th><th>Gaussian mixture</th></tr></thead>
+        <tbody>
+          <tr><td>You choose</td><td>k</td><td>Linkage, where to cut</td><td>eps, min samples</td><td>k, covariance type</td></tr>
+          <tr><td>Cluster shapes</td><td>Round, similar size</td><td>Depends on linkage</td><td>Any shape</td><td>Ellipses of any tilt and size</td></tr>
+          <tr><td>Outliers</td><td>Forced into a cluster</td><td>Forced into a cluster</td><td>Labelled as noise</td><td>Low probabilities everywhere</td></tr>
+          <tr><td>Large data</td><td>Very fast</td><td>Slow (pairwise distances)</td><td>Fast with an index</td><td>Moderate</td></tr>
+          <tr><td>Output</td><td>Hard labels</td><td>Labels plus a tree</td><td>Labels plus noise</td><td>Probabilities</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: k-means as image compression</h3><p>Every pixel is a point in colour space (red, green, blue). Cluster them and repaint each pixel with its centre's colour.</p></div>
+        <div class="picture-pair">
+          <div class="stack"><span class="label">Original</span><canvas id="cc-original" aria-label="Generated landscape picture"></canvas></div>
+          <div class="stack"><span class="label" id="cc-label">Compressed</span><canvas id="cc-compressed" aria-label="The picture repainted with k colours"></canvas></div>
+        </div>
+        <div class="demo-grid" style="margin-top:12px">
+          <div class="ctl"><div class="ctl-head"><label for="cc-k">Colours (k)</label><output for="cc-k"></output></div><input type="range" id="cc-k" min="2" max="16" step="1" value="6"></div>
+          <div class="stack"><div class="swatches" id="cc-swatches" aria-label="The k colours found"></div><div class="stats" id="cc-stats"></div></div>
+        </div>
+      </div>
+
+      <div class="pros-cons">
+        <div class="card"><h4 class="pos">Good uses</h4><ul>
+          <li>Customer or product segmentation, then checking the segments with the business</li>
+          <li>Compressing colours, or summarising many points by a few centres</li>
+          <li>Exploring a new dataset before any modelling</li>
+          <li>Flagging unusual points (DBSCAN noise, low mixture probability)</li>
+        </ul></div>
+        <div class="card"><h4 class="neg">Common traps</h4><ul>
+          <li>Forgetting to scale features, so one unit dominates</li>
+          <li>Clustering dozens of raw features: distances blur (the curse of dimensionality)</li>
+          <li>Treating clusters as real categories without checking they mean anything</li>
+          <li>Picking k by inertia alone</li>
+        </ul></div>
+      </div>
+      <div class="code-wrap"><span class="code-label">A complete scikit-learn workflow</span><pre class="code"><code>from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
+from sklearn.metrics import silhouette_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+scores = {}
+for k in range(2, 9):
+    model = make_pipeline(StandardScaler(), PCA(n_components=0.9),
+                          KMeans(n_clusters=k, n_init=10, random_state=0))
+    labels = model.fit_predict(X)
+    scores[k] = silhouette_score(model[:-1].transform(X), labels)
+print(scores)   # then look at the clusters themselves before trusting any k</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 11 QUIZ ============================== -->
+    <section class="section" id="quiz" data-nav="Quiz">
+      <div class="eyebrow">11 · Self-check</div>
+      <h2>Ten quick questions</h2>
+      <p class="lead">Each answer comes with a short explanation. Your best score is saved.</p>
+      <div class="quiz-top"><div class="quiz-score" id="quiz-score"></div><button class="btn" id="quiz-reset" type="button">Start again</button></div>
+      <div id="quiz-list"></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 12 NEXT ============================== -->
+    <section class="section" id="next" data-nav="Next steps">
+      <div class="eyebrow">12 · Next steps</div>
+      <h2>Where to go from here</h2>
+      <p class="lead">You can now cluster data, choose k and recognise when k-means is the wrong tool. Here is a sensible order for going deeper.</p>
+      <ol class="roadmap">
+        <li><span class="num">1</span><div><h4>Practise on real data</h4><p>Segment a customer or wine dataset: scale, try k-means and a mixture, pick k with the silhouette and BIC, then describe each cluster in plain words.</p></div></li>
+        <li><span class="num">2</span><div><h4>Dimensionality reduction</h4><p>PCA before clustering many features, and t-SNE or UMAP to look at high-dimensional clusters in 2D.</p></div></li>
+        <li><span class="num">3</span><div><h4>HDBSCAN</h4><p>DBSCAN for clusters of different densities, with far less tuning.</p></div></li>
+        <li><span class="num">4</span><div><h4>Spectral clustering</h4><p>Clusters from a similarity graph: handles rings and moons with a k-means-like interface.</p></div></li>
+        <li><span class="num">5</span><div><h4>Clustering embeddings</h4><p>Group documents or images by clustering their embedding vectors, usually with cosine distance.</p></div></li>
+      </ol>
+
+      <h3>Good resources</h3>
+      <div class="cards">
+        <div class="card"><span class="tag">Docs</span><h4><a href="https://scikit-learn.org/stable/modules/clustering.html" target="_blank" rel="noopener">scikit-learn: Clustering</a></h4><p>Every method here, with a famous comparison chart across shapes.</p></div>
+        <div class="card"><span class="tag">Book (free)</span><h4><a href="https://www.statlearning.com" target="_blank" rel="noopener">An Introduction to Statistical Learning</a></h4><p>The unsupervised learning chapter covers k-means and hierarchical clustering clearly.</p></div>
+        <div class="card"><span class="tag">Docs</span><h4><a href="https://hdbscan.readthedocs.io" target="_blank" rel="noopener">HDBSCAN</a></h4><p>A readable explanation of density clustering and how HDBSCAN improves on DBSCAN.</p></div>
+        <div class="card"><span class="tag">Video</span><h4>StatQuest (YouTube)</h4><p>Short visual explanations of k-means, hierarchical clustering and EM.</p></div>
+      </div>
+
+      <details class="more" open>
+        <summary>Glossary</summary>
+        <dl class="glossary">
+          <div><dt>Adjusted Rand index</dt><dd>Agreement between two groupings, 1 for identical, about 0 for chance.</dd></div>
+          <div><dt>Border point</dt><dd>In DBSCAN, a point within reach of a core point but not dense enough itself.</dd></div>
+          <div><dt>Centroid</dt><dd>The average point of a cluster.</dd></div>
+          <div><dt>Core point</dt><dd>In DBSCAN, a point with at least min samples points within eps.</dd></div>
+          <div><dt>Dendrogram</dt><dd>The tree of merges made by hierarchical clustering.</dd></div>
+          <div><dt>Elbow</dt><dd>Where the inertia curve stops dropping steeply as k grows.</dd></div>
+          <div><dt>EM</dt><dd>Expectation-maximisation: alternately share out points and refit the clouds.</dd></div>
+          <div><dt>Inertia</dt><dd>Total squared distance from each point to its cluster centre.</dd></div>
+          <div><dt>k-means++</dt><dd>A way to choose spread-out starting centres for k-means.</dd></div>
+          <div><dt>Linkage</dt><dd>How hierarchical clustering measures the distance between two groups.</dd></div>
+          <div><dt>Noise point</dt><dd>In DBSCAN, a point that belongs to no cluster.</dd></div>
+          <div><dt>Silhouette</dt><dd>How much closer a point is to its own cluster than to the nearest other one.</dd></div>
+          <div><dt>Soft clustering</dt><dd>Giving each point a probability for every cluster instead of one label.</dd></div>
+          <div><dt>Unsupervised learning</dt><dd>Learning structure from data without target labels.</dd></div>
+        </dl>
+      </details>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <footer>Every method on this page (k-means and k-means++, hierarchical clustering with four linkages, DBSCAN, Gaussian mixtures fitted by EM, and the silhouette, Rand and stability scores) is implemented from scratch in plain JavaScript inside this file, so you can open the source and read the algorithms themselves.</footer>
+  </main>
+</div>
+
+<script src="shared/rand.js"></script>
+<script src="shared/ml-core.js"></script>
+<script src="shared/guide.js"></script>
+
+<!-- =====================================================================
+     ENGINE: k-means, hierarchical clustering, DBSCAN, Gaussian mixtures,
+     cluster scores and the demo datasets. Pure functions, no DOM:
+     tests/clustering.test.js runs this block in Node.
+     ===================================================================== -->
+<script id="engine">
+'use strict';
+
+const { sqEuclidean, euclidean } = Core.distances;
+/** Average of a list of points (all the same length). */
+function centroid(rows) {
+  if (!rows.length) throw new Error('Cannot average an empty set of points');
+  return rows[0].map((_, j) => Core.mean(rows.map(r => r[j])));
+}
+/** Rename labels to 0, 1, 2... in order of first appearance (negative labels, i.e. noise, are kept). */
+function relabel(labels) {
+  const map = new Map();
+  return labels.map(l => (l < 0 ? l : (map.has(l) ? map.get(l) : (map.set(l, map.size), map.size - 1))));
+}
+/**
+ * Which reference label each predicted cluster should wear, so two labelings of the same points
+ * can share colours. Pairs with the largest overlap are matched first; clusters left over get
+ * unused labels. Negative labels (noise) are left alone.
+ */
+function labelMap(pred, truth) {
+  if (pred.length !== truth.length) throw new Error('Both labelings must cover the same points');
+  const ids = [...new Set(pred.filter(l => l >= 0))], refs = [...new Set(truth.filter(l => l >= 0))];
+  const pairs = [];
+  for (const p of ids) for (const t of refs) pairs.push({ p, t, n: pred.filter((l, i) => l === p && truth[i] === t).length });
+  pairs.sort((a, b) => b.n - a.n);
+  const map = new Map(), used = new Set();
+  for (const { p, t, n } of pairs) if (n > 0 && !map.has(p) && !used.has(t)) { map.set(p, t); used.add(t); }
+  let next = 0;
+  for (const p of ids) {
+    if (map.has(p)) continue;
+    while (used.has(next)) next++;
+    map.set(p, next); used.add(next);
+  }
+  return map;
+}
+const alignLabels = (pred, truth) => { const map = labelMap(pred, truth); return pred.map(l => (l < 0 ? l : map.get(l))); };
+
+/* ---------- KMeans: assign to the nearest centre, move each centre to its points' average ---------- */
+const KMeans = (() => {
+  /** Index of the centre nearest to x, and the squared distance to it. */
+  function nearest(x, centres) {
+    let index = 0, d2 = Infinity;
+    centres.forEach((c, i) => { const d = sqEuclidean(x, c); if (d < d2) { d2 = d; index = i; } });
+    return { index, d2 };
+  }
+  const assign = (X, centres) => X.map(x => nearest(x, centres).index);
+  /** Total squared distance from each point to its own centre: what k-means minimises. */
+  const inertia = (X, centres, labels) => Core.sum(X.map((x, i) => sqEuclidean(x, centres[labels[i]])));
+
+  /**
+   * Move each centre to the average of its points. A centre that has lost all its points would
+   * otherwise be undefined; it is moved onto the point that is worst served by its current centre.
+   */
+  function update(X, labels, centres) {
+    const next = centres.map((_, c) => {
+      const rows = X.filter((_, i) => labels[i] === c);
+      return rows.length ? centroid(rows) : null;
+    });
+    const taken = new Set();
+    next.forEach((c, k) => {
+      if (c) return;
+      let worst = -1, worstD = -1;
+      X.forEach((x, i) => {
+        if (taken.has(i)) return;
+        const d = sqEuclidean(x, next[labels[i]] ?? centres[labels[i]]);
+        if (d > worstD) { worstD = d; worst = i; }
+      });
+      taken.add(worst);
+      next[k] = [...X[worst]];
+    });
+    return next;
+  }
+
+  function checkK(X, k) {
+    if (!Number.isInteger(k) || k < 1) throw new Error(`k must be a positive whole number, got ${k}`);
+    if (k > X.length) throw new Error(`Cannot make ${k} clusters from ${X.length} points`);
+  }
+  /**
+   * Starting centres. 'random': k distinct data points. 'kmeans++': the first is random, each
+   * next one is a data point picked with probability proportional to its squared distance
+   * from the nearest centre chosen so far, which spreads the starts out.
+   */
+  function initCentres(X, k, method, rng) {
+    checkK(X, k);
+    if (method === 'random') return Rand.sampleWithoutReplacement(X.length, k, rng).map(i => [...X[i]]);
+    if (method !== 'kmeans++') throw new Error(`Unknown initialisation "${method}"`);
+    const centres = [[...X[Math.floor(rng() * X.length)]]];
+    while (centres.length < k) {
+      const d2 = X.map(x => nearest(x, centres).d2), total = Core.sum(d2);
+      // All remaining points sit on chosen centres: any of them will do.
+      if (total === 0) { centres.push([...X[Math.floor(rng() * X.length)]]); continue; }
+      let r = rng() * total, i = 0;
+      while (r >= d2[i] && i < X.length - 1) { r -= d2[i]; i++; }
+      centres.push([...X[i]]);
+    }
+    return centres;
+  }
+
+  /** Lloyd's algorithm from given centres; history records each assignment with its inertia. */
+  function run(X, start, { maxIter = 100 } = {}) {
+    let centres = start.map(c => [...c]), labels = assign(X, centres);
+    const history = [{ centres, labels, inertia: inertia(X, centres, labels) }];
+    for (let it = 0; it < maxIter; it++) {
+      centres = update(X, labels, centres);
+      const next = assign(X, centres);
+      history.push({ centres, labels: next, inertia: inertia(X, centres, next) });
+      const changed = next.some((l, i) => l !== labels[i]);
+      labels = next;
+      if (!changed) break;
+    }
+    const last = history[history.length - 1];
+    return { centres: last.centres, labels: last.labels, inertia: last.inertia, iterations: history.length - 1, history };
+  }
+
+  /** The best of nInit runs (lowest inertia), each from its own starting centres drawn from one seeded stream. */
+  function fit(X, { k, init = 'kmeans++', nInit = 10, maxIter = 100, seed = 1 } = {}) {
+    checkK(X, k);
+    if (!Number.isInteger(nInit) || nInit < 1) throw new Error(`nInit must be at least 1, got ${nInit}`);
+    const rng = Rand.createRng(seed), runs = [];
+    for (let r = 0; r < nInit; r++) runs.push(run(X, initCentres(X, k, init, rng), { maxIter }));
+    const best = runs.reduce((a, b) => (b.inertia < a.inertia ? b : a));
+    return { ...best, runInertias: runs.map(r => r.inertia) };
+  }
+  return { nearest, assign, inertia, update, initCentres, run, fit };
+})();
+
+/* ---------- Hierarchical: merge the two closest groups until one is left ---------- */
+const Hierarchical = (() => {
+  /**
+   * Lance-Williams updates: the distance from the merged cluster (i + j) to another cluster k, from
+   * the old distances. Ward works on squared distances, so its heights match scipy's.
+   */
+  const UPDATE = {
+    single: (dik, djk) => Math.min(dik, djk),
+    complete: (dik, djk) => Math.max(dik, djk),
+    average: (dik, djk, dij, ni, nj) => (ni * dik + nj * djk) / (ni + nj),
+    ward: (dik, djk, dij, ni, nj, nk) => Math.sqrt(Math.max(0, ((ni + nk) * dik ** 2 + (nj + nk) * djk ** 2 - nk * dij ** 2) / (ni + nj + nk))),
+  };
+  const LINKAGES = Object.keys(UPDATE);
+
+  /**
+   * Agglomerative clustering. Points are clusters 0..n-1; merge m creates cluster n + m, like scipy.
+   * Returns merges [{ a, b, height, size }] in order. Naive O(n³), fine for demo-sized data.
+   */
+  function fit(X, linkage = 'ward') {
+    const rule = UPDATE[linkage];
+    if (!rule) throw new Error(`Unknown linkage "${linkage}"; use one of ${LINKAGES.join(', ')}`);
+    const n = X.length;
+    if (n < 2) throw new Error('Hierarchical clustering needs at least two points');
+    const D = Array.from({ length: n }, (_, i) => Float64Array.from({ length: n }, (_, j) => euclidean(X[i], X[j])));
+    const id = Rand.range(n), size = new Array(n).fill(1), active = new Array(n).fill(true), merges = [];
+    for (let m = 0; m < n - 1; m++) {
+      let bi = -1, bj = -1, best = Infinity;
+      for (let i = 0; i < n; i++) {
+        if (!active[i]) continue;
+        for (let j = i + 1; j < n; j++) if (active[j] && D[i][j] < best) { best = D[i][j]; bi = i; bj = j; }
+      }
+      for (let k = 0; k < n; k++) {
+        if (!active[k] || k === bi || k === bj) continue;
+        D[bi][k] = D[k][bi] = rule(D[bi][k], D[bj][k], best, size[bi], size[bj], size[k]);
+      }
+      const [a, b] = id[bi] < id[bj] ? [id[bi], id[bj]] : [id[bj], id[bi]];
+      size[bi] += size[bj];
+      merges.push({ a, b, height: best, size: size[bi] });
+      id[bi] = n + m;
+      active[bj] = false;
+    }
+    return merges;
+  }
+
+  /** Labels after applying the first `count` merges (union-find), renamed 0, 1, 2... by first point. */
+  function applyMerges(merges, n, count) {
+    const parent = Rand.range(n + merges.length);
+    const find = x => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+    for (let m = 0; m < count; m++) { parent[find(merges[m].a)] = n + m; parent[find(merges[m].b)] = n + m; }
+    return relabel(Rand.range(n).map(find));
+  }
+  /** Cut the tree into exactly k clusters. */
+  function cut(merges, n, k) {
+    if (!Number.isInteger(k) || k < 1 || k > n) throw new Error(`k must be between 1 and ${n}, got ${k}`);
+    return applyMerges(merges, n, n - k);
+  }
+  /** Cut the tree at a height: every merge at or below it is kept. */
+  const cutAt = (merges, n, height) => applyMerges(merges, n, merges.filter(m => m.height <= height).length);
+
+  /**
+   * Positions for drawing the dendrogram without crossing lines: leaves get x = 0..n-1 in
+   * tree order, each merge sits above the middle of its two children at its height.
+   */
+  function dendrogram(merges, n) {
+    const x = new Float64Array(n + merges.length), height = new Float64Array(n + merges.length), order = [];
+    const children = id => (id < n ? null : merges[id - n]);
+    const stack = [n + merges.length - 1];
+    while (stack.length) {
+      const idNow = stack.pop(), node = children(idNow);
+      if (node) stack.push(node.b, node.a); else order.push(idNow);
+    }
+    order.forEach((leaf, pos) => { x[leaf] = pos; });
+    merges.forEach((m, i) => { x[n + i] = (x[m.a] + x[m.b]) / 2; height[n + i] = m.height; });
+    return { order, x, height };
+  }
+  return { LINKAGES, fit, cut, cutAt, dendrogram };
+})();
+
+/* ---------- DBSCAN: clusters are dense regions, the rest is noise ---------- */
+/**
+ * A point is a core point if at least minSamples points (itself included) lie within eps.
+ * Clusters grow from core points through their neighbours; points reached but not core are
+ * border points; points nobody reaches are noise (label -1). As in scikit-learn.
+ */
+function dbscan(X, { eps, minSamples }) {
+  if (!(eps > 0)) throw new Error(`eps must be positive, got ${eps}`);
+  if (!Number.isInteger(minSamples) || minSamples < 1) throw new Error(`minSamples must be a positive whole number, got ${minSamples}`);
+  const n = X.length;
+  const neighbours = X.map(p => Rand.range(n).filter(j => euclidean(p, X[j]) <= eps));
+  const core = neighbours.map(nb => nb.length >= minSamples);
+  const labels = new Array(n).fill(-1);
+  let cluster = 0;
+  for (let i = 0; i < n; i++) {
+    if (!core[i] || labels[i] !== -1) continue;
+    labels[i] = cluster;
+    const queue = [i];
+    while (queue.length) {
+      const p = queue.shift();
+      if (!core[p]) continue;
+      for (const q of neighbours[p]) {
+        if (labels[q] !== -1) continue;
+        labels[q] = cluster;
+        queue.push(q);
+      }
+    }
+    cluster++;
+  }
+  const kind = labels.map((l, i) => (core[i] ? 'core' : l >= 0 ? 'border' : 'noise'));
+  return { labels, kind, clusters: cluster };
+}
+
+/* ---------- GMM: Gaussian mixtures fitted by EM (2D) ---------- */
+const GMM = (() => {
+  const det = ([[a, b], [c, d]]) => a * d - b * c;
+  const inverse = m => { const D = det(m); return [[m[1][1] / D, -m[0][1] / D], [-m[1][0] / D, m[0][0] / D]]; };
+  /** log of the 2D normal density at x. */
+  function logDensity(x, mean, cov) {
+    const dx = x[0] - mean[0], dy = x[1] - mean[1], inv = inverse(cov);
+    const q = dx * (inv[0][0] * dx + inv[0][1] * dy) + dy * (inv[1][0] * dx + inv[1][1] * dy);
+    return -0.5 * q - Math.log(2 * Math.PI) - 0.5 * Math.log(det(cov));
+  }
+  const logSumExp = v => { const m = Math.max(...v); return m + Math.log(Core.sum(v.map(t => Math.exp(t - m)))); };
+  function check2D(X) {
+    if (!X.length || X.some(x => x.length !== 2)) throw new Error('This Gaussian mixture is written for 2D points only');
+  }
+
+  /** E-step: each point's share in each component, and the total log-likelihood. */
+  function expect(X, model) {
+    let logLik = 0;
+    const resp = X.map(x => {
+      const logs = model.means.map((m, c) => Math.log(model.weights[c]) + logDensity(x, m, model.covs[c]));
+      const total = logSumExp(logs);
+      logLik += total;
+      return logs.map(l => Math.exp(l - total));
+    });
+    return { resp, logLik };
+  }
+  /** M-step: weights, means and covariances from the responsibilities. regCovar keeps covariances invertible. */
+  function maximise(X, resp, regCovar) {
+    const k = resp[0].length, n = X.length;
+    const weights = [], means = [], covs = [];
+    for (let c = 0; c < k; c++) {
+      const r = resp.map(row => row[c]), nc = Core.sum(r) || 1e-12;
+      const mean = [0, 1].map(j => Core.sum(X.map((x, i) => r[i] * x[j])) / nc);
+      const cov = [[0, 0], [0, 0]];
+      X.forEach((x, i) => {
+        const d = [x[0] - mean[0], x[1] - mean[1]];
+        for (const a of [0, 1]) for (const b of [0, 1]) cov[a][b] += (r[i] * d[a] * d[b]) / nc;
+      });
+      cov[0][0] += regCovar; cov[1][1] += regCovar;
+      weights.push(nc / n); means.push(mean); covs.push(cov);
+    }
+    return { weights, means, covs };
+  }
+
+  /** Start from a k-means solution: its clusters give the first means, covariances and weights. */
+  function init(X, k, { seed = 1, regCovar = 1e-6 } = {}) {
+    check2D(X);
+    const km = KMeans.fit(X, { k, seed, nInit: 3 });
+    const resp = km.labels.map(l => Array.from({ length: k }, (_, c) => (c === l ? 1 : 0)));
+    return maximise(X, resp, regCovar);
+  }
+  /** One EM iteration: returns the improved model and the log-likelihood of the model it started from. */
+  function step(X, model, { regCovar = 1e-6 } = {}) {
+    const { resp, logLik } = expect(X, model);
+    return { model: maximise(X, resp, regCovar), logLik };
+  }
+  function fit(X, { k, seed = 1, maxIter = 200, tol = 1e-6, regCovar = 1e-6 } = {}) {
+    let model = init(X, k, { seed, regCovar });
+    const logLik = [];
+    for (let it = 0; it < maxIter; it++) {
+      const s = step(X, model, { regCovar });
+      logLik.push(s.logLik);
+      model = s.model;
+      if (it > 0 && Math.abs(logLik[it] - logLik[it - 1]) < tol) break;
+    }
+    const { resp, logLik: final } = expect(X, model);
+    logLik.push(final);
+    const labels = resp.map(row => row.indexOf(Math.max(...row)));
+    return { ...model, resp, labels, logLik };
+  }
+  const predictProba = (model, x) => expect([x], model).resp[0];
+  /**
+   * Outline where the density has fallen to nStd standard deviations: an ellipse along the
+   * covariance's eigenvectors, with radii nStd * sqrt(eigenvalue).
+   */
+  function ellipse(mean, cov, nStd = 2, steps = 64) {
+    const [[a, b], [, d]] = cov;
+    const mid = (a + d) / 2, gap = Math.sqrt(((a - d) / 2) ** 2 + b * b);
+    const l1 = mid + gap, l2 = Math.max(0, mid - gap);
+    const angle = Math.abs(b) < 1e-15 ? (a >= d ? 0 : Math.PI / 2) : Math.atan2(l1 - a, b);
+    const r1 = nStd * Math.sqrt(l1), r2 = nStd * Math.sqrt(l2), cs = Math.cos(angle), sn = Math.sin(angle);
+    return Array.from({ length: steps + 1 }, (_, i) => {
+      const t = (i / steps) * 2 * Math.PI, u = r1 * Math.cos(t), v = r2 * Math.sin(t);
+      return [mean[0] + u * cs - v * sn, mean[1] + u * sn + v * cs];
+    });
+  }
+  return { logDensity, init, step, fit, predictProba, ellipse };
+})();
+
+/* ---------- Scores: judging a clustering with and without true labels ---------- */
+const Scores = (() => {
+  /** Within-cluster sum of squares, using each cluster's own average (noise, label -1, is ignored). */
+  function inertia(X, labels) {
+    const groups = new Map();
+    labels.forEach((l, i) => { if (l >= 0) groups.set(l, [...(groups.get(l) ?? []), X[i]]); });
+    let total = 0;
+    for (const rows of groups.values()) { const c = centroid(rows); total += Core.sum(rows.map(r => sqEuclidean(r, c))); }
+    return total;
+  }
+  /**
+   * Silhouette of each point: (b - a) / max(a, b), where a is its mean distance to its own cluster
+   * and b to the nearest other cluster. Near 1: well placed; near 0: on a border; negative: probably
+   * in the wrong cluster. Points alone in their cluster score 0, and noise (-1) gets null, as in scikit-learn.
+   */
+  function silhouette(X, labels) {
+    const ids = [...new Set(labels.filter(l => l >= 0))];
+    if (ids.length < 2) throw new Error('The silhouette needs at least two clusters');
+    const members = new Map(ids.map(id => [id, []]));
+    labels.forEach((l, i) => { if (l >= 0) members.get(l).push(i); });
+    const values = labels.map((l, i) => {
+      if (l < 0) return null;
+      if (members.get(l).length === 1) return 0;
+      const meanTo = id => Core.mean(members.get(id).filter(j => j !== i).map(j => euclidean(X[i], X[j])));
+      const a = meanTo(l);
+      const b = Math.min(...ids.filter(id => id !== l).map(meanTo));
+      return Math.max(a, b) === 0 ? 0 : (b - a) / Math.max(a, b);
+    });
+    const scored = values.filter(v => v != null);
+    return { values, mean: Core.mean(scored) };
+  }
+  /**
+   * Adjusted Rand index: how well two labelings agree about which pairs of points belong
+   * together, corrected so random labelings score about 0. 1 means identical up to renaming.
+   */
+  function adjustedRandIndex(a, b) {
+    if (a.length !== b.length) throw new Error('Both labelings must cover the same points');
+    const choose2 = v => (v * (v - 1)) / 2;
+    const table = new Map(), rows = new Map(), cols = new Map();
+    a.forEach((x, i) => {
+      const key = `${x}|${b[i]}`;
+      table.set(key, (table.get(key) ?? 0) + 1);
+      rows.set(x, (rows.get(x) ?? 0) + 1);
+      cols.set(b[i], (cols.get(b[i]) ?? 0) + 1);
+    });
+    const index = Core.sum([...table.values()].map(choose2));
+    const sumA = Core.sum([...rows.values()].map(choose2)), sumB = Core.sum([...cols.values()].map(choose2));
+    const expected = (sumA * sumB) / choose2(a.length), max = (sumA + sumB) / 2;
+    if (max === expected) return 1; // both labelings put everything in one group (or each point alone)
+    return (index - expected) / (max - expected);
+  }
+  /**
+   * Stability: cluster random subsamples and compare with clustering all the data, on the points
+   * they share. clusterFn(X) must return labels. Returns the mean adjusted Rand index (1 = perfectly stable).
+   */
+  function stability(X, clusterFn, { rounds = 10, fraction = 0.8, seed = 1 } = {}) {
+    const rng = Rand.createRng(seed), full = clusterFn(X);
+    const scores = [];
+    for (let r = 0; r < rounds; r++) {
+      const idx = Rand.sampleWithoutReplacement(X.length, Math.round(X.length * fraction), rng);
+      const sub = clusterFn(idx.map(i => X[i]));
+      scores.push(adjustedRandIndex(idx.map(i => full[i]), sub));
+    }
+    return { mean: Core.mean(scores), scores };
+  }
+  return { inertia, silhouette, adjustedRandIndex, stability };
+})();
+
+/* ---------- Data: seeded datasets for the demos ---------- */
+const Data = (() => {
+  const { createRng, gaussian } = Rand;
+  const clamp01 = v => Math.min(0.99, Math.max(0.01, v));
+  /**
+   * Gaussian blobs in the unit square. Each spec: { centre: [x, y], sx, sy, angle, n }; sy and
+   * angle stretch and tilt the blob. Returns points and the blob each came from.
+   */
+  function mixture(specs, seed = 1) {
+    const rng = createRng(seed), X = [], y = [];
+    specs.forEach(({ centre, sx, sy = sx, angle = 0, n }, c) => {
+      const cs = Math.cos(angle), sn = Math.sin(angle);
+      for (let i = 0; i < n; i++) {
+        const u = gaussian(rng) * sx, v = gaussian(rng) * sy;
+        X.push([clamp01(centre[0] + u * cs - v * sn), clamp01(centre[1] + u * sn + v * cs)]);
+        y.push(c);
+      }
+    });
+    return { X, y };
+  }
+  /** Four clear blobs: the textbook case k-means is made for. */
+  const fourBlobs = ({ seed = 1 } = {}) => mixture([
+    { centre: [0.25, 0.72], sx: 0.06, n: 45 }, { centre: [0.72, 0.76], sx: 0.06, n: 45 },
+    { centre: [0.3, 0.26], sx: 0.06, n: 45 }, { centre: [0.74, 0.3], sx: 0.06, n: 45 },
+  ], seed);
+  /** One big, wide group next to two small tight ones. */
+  const uneven = ({ seed = 2 } = {}) => mixture([
+    { centre: [0.36, 0.5], sx: 0.14, n: 150 }, { centre: [0.8, 0.78], sx: 0.035, n: 25 }, { centre: [0.8, 0.24], sx: 0.035, n: 25 },
+  ], seed);
+  /** Long tilted parallel groups: fine for a Gaussian mixture, hard for k-means. */
+  const stretched = ({ seed = 3 } = {}) => mixture([
+    { centre: [0.38, 0.42], sx: 0.2, sy: 0.025, angle: Math.PI / 4, n: 110 },
+    { centre: [0.6, 0.38], sx: 0.2, sy: 0.025, angle: Math.PI / 4, n: 110 },
+    { centre: [0.62, 0.8], sx: 0.05, n: 60 },
+  ], seed);
+  /** Three blobs plus scattered background noise, for DBSCAN. */
+  function noisyBlobs({ seed = 4, noise = 30 } = {}) {
+    const base = mixture([
+      { centre: [0.28, 0.7], sx: 0.05, n: 60 }, { centre: [0.7, 0.72], sx: 0.05, n: 60 }, { centre: [0.5, 0.28], sx: 0.06, n: 70 },
+    ], seed);
+    const rng = createRng(seed + 50);
+    for (let i = 0; i < noise; i++) { base.X.push([0.03 + rng() * 0.94, 0.03 + rng() * 0.94]); base.y.push(-1); }
+    return base;
+  }
+  /**
+   * A small generated landscape (sky, sun, sea, hills) as RGB pixels, row by row, for the
+   * colour-compression demo. Gradients and noise give it many distinct colours.
+   */
+  function picture({ width = 64, height = 40, seed = 6 } = {}) {
+    const rng = createRng(seed), pixels = [];
+    const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+    for (let row = 0; row < height; row++) {
+      for (let col = 0; col < width; col++) {
+        const x = col / (width - 1), y = row / (height - 1);
+        let rgb = mix([255, 170, 110], [70, 120, 200], 1 - y / 0.6); // sky: warm at the horizon, blue above
+        if (Math.hypot(x - 0.7, y - 0.42) < 0.12) rgb = mix([255, 236, 150], [255, 200, 90], Math.hypot(x - 0.7, y - 0.42) / 0.12);
+        if (y > 0.6) rgb = mix([40, 110, 160], [15, 50, 95], (y - 0.6) / 0.4); // sea
+        const hill = 0.62 - 0.22 * Math.exp(-(((x - 0.22) / 0.2) ** 2));
+        if (y > hill && x < 0.55) rgb = mix([70, 140, 60], [30, 80, 35], (y - hill) / 0.4);
+        pixels.push(rgb.map(v => Math.round(Math.min(255, Math.max(0, v + gaussian(rng) * 6)))));
+      }
+    }
+    return { width, height, pixels };
+  }
+  return { mixture, fourBlobs, uneven, stretched, noisyBlobs, picture };
+})();
+</script>
+
+<script id="app">
+'use strict';
+/* =====================================================================
+   APP: this guide's App instance and section controllers. Plots, marks, grids and
+   pointer helpers come from shared/guide.js.
+   ===================================================================== */
+const App = createApp({ progressKey: 'clustering.progress', quizKey: 'clustering.quizBest' });
+const UNIT = [0, 1];
+const ari = Scores.adjustedRandIndex;
+const LINKAGE_NAMES = { single: 'Single', complete: 'Complete', average: 'Average', ward: 'Ward' };
+
+/* ---------- Datasets, built once on first use ---------- */
+const BUILDERS = {
+  /** Three groups, two of them close together: two or three clusters are both defensible. */
+  intuition: () => Data.mixture([
+    { centre: [0.28, 0.68], sx: 0.07, n: 35 }, { centre: [0.47, 0.77], sx: 0.07, n: 35 }, { centre: [0.66, 0.3], sx: 0.09, n: 50 },
+  ], 11),
+  four: () => Data.fourBlobs(),
+  /** Overlapping groups, where neither the elbow nor the silhouette is decisive. */
+  fuzzy: () => Data.mixture([
+    { centre: [0.3, 0.66], sx: 0.11, n: 50 }, { centre: [0.62, 0.72], sx: 0.1, n: 50 },
+    { centre: [0.42, 0.3], sx: 0.12, n: 60 }, { centre: [0.78, 0.34], sx: 0.08, n: 30 },
+  ], 21),
+  moons: () => Core.datasets.moons({ n: 200, seed: 3, noise: 0.06 }),
+  rings: () => Core.datasets.circles({ n: 200, seed: 2, noise: 0.02 }),
+  uneven: () => Data.uneven(),
+  stretched: () => Data.stretched(),
+  noisy: () => Data.noisyBlobs(),
+  /** Two horizontal bands. x spans 0-100 but carries no group information; y spans about 6 and does. */
+  unscaled: () => {
+    const rng = Rand.createRng(8), X = [], y = [];
+    for (let i = 0; i < 160; i++) { const g = i % 2; X.push([rng() * 100, 2 + 2 * g + Rand.gaussian(rng) * 0.3]); y.push(g); }
+    return { X, y };
+  },
+  /** Smaller sets for the O(n³) hierarchical demo and a readable dendrogram. */
+  hcBlobs: () => { const d = Data.fourBlobs(); const keep = (_, i) => i % 3 === 0; return { X: d.X.filter(keep), y: d.y.filter(keep) }; },
+  hcMoons: () => Core.datasets.moons({ n: 70, seed: 3, noise: 0.05 }),
+};
+const dataset = memo(name => {
+  if (!BUILDERS[name]) throw new Error(`Unknown dataset "${name}"`);
+  return BUILDERS[name]();
+});
+
+/* ---------- Small drawing helpers used by several sections ---------- */
+/** Shade every spot by its nearest centre; `labelOf(c)` names the label centre c paints. */
+const shadeNearest = (f, centres, labelOf = c => c, alpha = 0.16) =>
+  Viz.drawLabelRegions(f, (x, y) => labelOf(KMeans.nearest([x, y], centres).index), { res: 72, alpha });
+/** A cross in each centre's cluster colour. */
+const drawCentres = (f, centres, labelOf = c => c) =>
+  centres.forEach((c, i) => Viz.cross(f, c, { color: Viz.clusterColor(f.colors, labelOf(i)), size: 7 }));
+/** Plain muted points, for data that has no clusters yet. */
+const drawUnassigned = (f, X) => Viz.scatter(f, X.map(p => p[0]), X.map(p => p[1]), { color: f.colors.muted, r: 3.5 });
+/** Whole-number ticks from lo to hi, at most about six of them. */
+function intTicks(lo, hi) {
+  const step = Math.max(1, Math.ceil((hi - lo) / 6)), out = [];
+  for (let v = lo; v <= hi; v += step) out.push(v);
+  return out;
+}
+/** Text with a surface-coloured outline so it stays readable over bars and lines. */
+function haloText(ctx, text, x, y, colors) {
+  ctx.lineWidth = 3; ctx.strokeStyle = colors.surface; ctx.lineJoin = 'round';
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = colors.ink; ctx.fillText(text, x, y);
+}
+const tone = (v, good, bad) => (v >= good ? 'good' : v < bad ? 'bad' : '');
+/** For a fitted k-means model: which aligned label each centre should wear. */
+function centreLabels(rawLabels, aligned, k) {
+  return Rand.range(k).map(c => { const i = rawLabels.indexOf(c); return i < 0 ? c : aligned[i]; });
+}
+
+/* ---------- 01 Intuition: drop your own centres ---------- */
+function initIntuition() {
+  const { X } = dataset('intuition');
+  const canvas = $('#int-map'), MAX = 8;
+  const best = memo(k => KMeans.fit(X, { k, seed: 3 }));
+  let centres = [];
+
+  function draw() {
+    const f = Viz.frame(canvas);
+    const k = centres.length, labels = k ? KMeans.assign(X, centres) : null;
+    if (k) { shadeNearest(f, centres); Viz.drawClusterPoints(f, X, labels, { r: 4 }); drawCentres(f, centres); }
+    else drawUnassigned(f, X);
+    const mine = k ? KMeans.inertia(X, centres, labels) : null, target = k ? best(k).inertia : null;
+    renderStats($('#int-stats'), [
+      { k: 'Your centres', v: String(k) },
+      { k: 'Your inertia', v: k ? fix(mine, 2) : 'none yet', tone: k && mine <= target * 1.02 ? 'good' : '' },
+      { k: 'k-means, same k', v: k ? fix(target, 2) : 'none yet', tone: 'accent' },
+    ]);
+    let text;
+    if (!k) text = 'No centres yet: click anywhere on the plot to drop one.';
+    else if (mine <= target * 1.02) text = `As good as k-means manages with ${k} centre${k > 1 ? 's' : ''}. Now try a different number: is the grouping still convincing?`;
+    else text = `k-means finds a ${pct(1 - target / mine)} lower inertia with the same ${k} centre${k > 1 ? 's' : ''}. Press "Let k-means try" to see where it puts them.`;
+    if (k === MAX) text += ' That is the maximum of 8 centres; Clear to start again.';
+    $('#int-explain').textContent = text;
+  }
+  trackPointer(canvas, p => { if (centres.length < MAX) { centres = [...centres, p]; draw(); } });
+  $('#int-auto').addEventListener('click', () => { centres = best(centres.length || 3).centres.map(c => [...c]); draw(); });
+  $('#int-clear').addEventListener('click', () => { centres = []; draw(); });
+  App.onRedraw(draw);
+  draw();
+}
+
+/* ---------- 02 k-means step by step ---------- */
+function initKMeansSteps() {
+  const { X } = dataset('four');
+  const canvas = $('#km-map'), chart = $('#km-chart'), playBtn = $('#km-play');
+  let seed = 1, s = null, timer = null;
+
+  const stop = () => { clearInterval(timer); timer = null; playBtn.textContent = 'Play'; };
+  function reset() {
+    stop();
+    const k = Number(kSeg.value);
+    const centres = KMeans.initCentres(X, k, 'random', Rand.createRng(seed * 31 + k));
+    s = { centres, labels: null, phase: 'start', inertias: [], moved: 0, converged: false, trails: centres.map(c => [c]) };
+    draw();
+  }
+  /** One move: assign the points, or (after an assignment) move the centres. */
+  function step() {
+    if (s.converged) return;
+    if (s.phase === 'assigned') {
+      s.centres = KMeans.update(X, s.labels, s.centres);
+      s.centres.forEach((c, i) => s.trails[i].push(c));
+      s.phase = 'updated';
+    } else {
+      const next = KMeans.assign(X, s.centres);
+      s.moved = s.labels ? next.filter((l, i) => l !== s.labels[i]).length : X.length;
+      s.converged = s.labels !== null && s.moved === 0;
+      s.labels = next;
+      s.inertias.push(KMeans.inertia(X, s.centres, next));
+      s.phase = 'assigned';
+    }
+    draw();
+  }
+  function phaseText() {
+    const rounds = s.inertias.length;
+    if (s.converged) return `Converged after ${rounds} rounds: no point changed cluster, so nothing will move again.`;
+    if (s.phase === 'start') return 'Start: k data points picked at random as centres. Step assigns every point to its nearest centre.';
+    if (s.phase === 'updated') return 'Update: every centre moved to the average of its points. Step reassigns the points.';
+    return rounds === 1 ? 'Assign: every point joined its nearest centre. Step moves each centre to the middle of its points.'
+      : `Assign: ${s.moved} point${s.moved === 1 ? '' : 's'} switched to a nearer centre. Step moves the centres again.`;
+  }
+  function draw() {
+    const f = Viz.frame(canvas);
+    shadeNearest(f, s.centres);
+    if (s.labels) Viz.drawClusterPoints(f, X, s.labels, { r: 4 }); else drawUnassigned(f, X);
+    s.trails.forEach((t, c) => { if (t.length > 1) Viz.polyline(f, t, { color: f.colors.ink, width: 1.4 }); });
+    drawCentres(f, s.centres);
+    $('#km-phase').textContent = phaseText();
+    const last = s.inertias[s.inertias.length - 1];
+    renderStats($('#km-stats'), [
+      { k: 'Round', v: String(s.inertias.length) },
+      { k: 'Inertia', v: last == null ? 'not yet' : fix(last, 2), tone: s.converged ? 'good' : '' },
+      { k: 'Points switched', v: s.labels ? String(s.moved) : 'not yet' },
+    ]);
+    const n = s.inertias.length, top = Math.max(1, ...s.inertias);
+    const c = Viz.colors();
+    Viz.lineChart(chart, {
+      series: [{ points: s.inertias.map((v, i) => [i + 1, v]), color: c.accent, label: 'Inertia after each assignment' }],
+      x: [1, Math.max(5, n)], y: [0, top * 1.08], xTicks: intTicks(1, Math.max(5, n)), xLabel: 'round', yFmt: v => String(v),
+      markers: n ? [{ x: n, y: s.inertias[n - 1], color: c.accent }] : [],
+    });
+  }
+  const kSeg = bindSeg('km-k', reset);
+  $('#km-step').addEventListener('click', () => { stop(); step(); });
+  playBtn.addEventListener('click', () => {
+    if (timer) { stop(); return; }
+    if (s.converged) { seed++; reset(); }
+    playBtn.textContent = 'Stop';
+    timer = setInterval(() => { step(); if (s.converged) stop(); }, 450);
+  });
+  $('#km-restart').addEventListener('click', () => { seed++; reset(); });
+  App.onRedraw(draw);
+  reset();
+}
+
+/* ---------- 03 Starting points: random starts, k-means++ and restarts ---------- */
+function initStarts() {
+  const { X } = dataset('four'), K = 4;
+  const canvas = $('#st-map');
+  const bestKnown = KMeans.fit(X, { k: K, nInit: 20, seed: 99 }).inertia;
+  // Seed 2 gives a stuck single random start, so the first thing a reader sees is the failure.
+  let seed = 2;
+
+  function draw() {
+    const init = initSeg.value, runs = Number(runsSeg.value);
+    const fit = KMeans.fit(X, { k: K, init, nInit: runs, seed });
+    const f = Viz.frame(canvas);
+    shadeNearest(f, fit.centres);
+    Viz.drawClusterPoints(f, X, fit.labels, { r: 4 });
+    for (let c = 0; c < K; c++) {
+      const path = fit.history.map(h => h.centres[c]);
+      Viz.polyline(f, path, { color: f.colors.ink, width: 1.4 });
+      Viz.ring(f, path[0], f.colors.ink, 7, 2);
+    }
+    drawCentres(f, fit.centres);
+
+    const stuck = v => v > bestKnown * 1.01;
+    const v = $('#st-verdict');
+    v.className = `verdict ${stuck(fit.inertia) ? 'over' : 'sweet'}`;
+    v.textContent = stuck(fit.inertia) ? `Stuck: inertia ${fix(fit.inertia, 2)}, the best is ${fix(bestKnown, 2)}` : `Found the best grouping: inertia ${fix(fit.inertia, 2)}`;
+
+    const top = Math.max(...fit.runInertias), bestRun = fit.runInertias.indexOf(fit.inertia);
+    $('#st-runs').innerHTML = fit.runInertias.map((r, i) =>
+      `<div class="run${i === bestRun ? ' best' : ''}"><span>Run ${i + 1}</span><div class="track"><div class="fill" style="width:${(r / top) * 100}%"></div></div><span>${fix(r, 2)}</span></div>`).join('');
+
+    const nStuck = fit.runInertias.filter(stuck).length;
+    let text;
+    if (runs > 1) text = `${nStuck} of ${runs} runs got stuck, but keeping the run with the lowest inertia hides them.`;
+    else if (init === 'random') text = 'One run from random data points. Press New start a few times: about one start in three leaves two centres sharing a blob.';
+    else text = 'One run from k-means++ starts. Because the starting centres are spread out, about nine starts in ten land on the best grouping.';
+    $('#st-explain').textContent = text;
+  }
+  const initSeg = bindSeg('st-init', draw);
+  const runsSeg = bindSeg('st-runs-n', draw);
+  $('#st-roll').addEventListener('click', () => { seed++; draw(); });
+  App.onRedraw(draw);
+  draw();
+}
+
+/* ---------- 04 Choosing k: elbow, mean silhouette and the silhouette plot ---------- */
+function initChoosingK() {
+  const KS = [1, 2, 3, 4, 5, 6, 7, 8];
+  const curves = memo(name => {
+    const { X } = dataset(name === 'clear' ? 'four' : 'fuzzy');
+    const fits = KS.map(k => KMeans.fit(X, { k, seed: 1 }));
+    const sils = KS.map((k, i) => (k < 2 ? null : Scores.silhouette(X, fits[i].labels)));
+    return { X, fits, sils };
+  });
+
+  function drawSilhouettePlot(canvas, sil, labels, k) {
+    const groups = Rand.range(k).map(c => sil.values.filter((v, i) => labels[i] === c).sort((a, b) => b - a));
+    const gap = Math.max(4, Math.round(labels.length * 0.03)), total = labels.length + gap * (k - 1);
+    const lo = Math.min(-0.2, Math.floor(Math.min(...sil.values) * 5) / 5);
+    const f = Viz.axes(canvas, { x: [0, total], y: [lo, 1], xTicks: [], yTicks: Viz.ticks(lo, 1, 5), yFmt: v => fix(v, 1), yLabel: 'silhouette' });
+    const { ctx, colors: c } = f;
+    let pos = 0;
+    groups.forEach((vals, g) => {
+      const col = Viz.clusterColor(c, g);
+      ctx.fillStyle = col;
+      vals.forEach((v, j) => {
+        const x0 = f.sx(pos + j), x1 = f.sx(pos + j + 1), y0 = f.sy(0), y1 = f.sy(v);
+        ctx.fillRect(x0, Math.min(y0, y1), Math.max(0.6, x1 - x0), Math.max(0.5, Math.abs(y1 - y0)));
+      });
+      // The cluster's marker under its bars, so groups are named by shape as well as colour.
+      Viz.shapePath(ctx, Viz.shapeFor(g), f.sx(pos + vals.length / 2), f.h - 11, 4);
+      ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = c.surface; ctx.stroke();
+      pos += vals.length + gap;
+    });
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(f.pad.l, f.sy(sil.mean)); ctx.lineTo(f.w - f.pad.r, f.sy(sil.mean)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = Viz.FONT; ctx.fillStyle = c.ink; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    haloText(ctx, `mean ${fix(sil.mean, 2)}`, f.w - f.pad.r - 2, f.sy(sil.mean) - 3, c);
+  }
+
+  function draw() {
+    const k = kRange.value, { X, fits, sils } = curves(dataSeg.value), fit = fits[k - 1], sil = sils[k - 1];
+    const f = Viz.frame($('#ck-map'));
+    shadeNearest(f, fit.centres);
+    Viz.drawClusterPoints(f, X, fit.labels, { r: 4 });
+    drawCentres(f, fit.centres);
+
+    const c = Viz.colors(), inertias = fits.map(ft => ft.inertia), means = sils.map(s => (s ? s.mean : null));
+    Viz.lineChart($('#ck-elbow'), {
+      series: [{ points: KS.map((kk, i) => [kk, inertias[i]]), color: c.accent, label: 'Inertia (lower = tighter)' }],
+      x: [1, 8], y: [0, Math.max(...inertias) * 1.08], xTicks: KS, xLabel: 'clusters (k)', yFmt: v => String(v),
+      markers: [{ x: k, y: inertias[k - 1], color: c.accent }],
+    });
+    const silLo = Math.min(0, ...means.filter(m => m != null));
+    Viz.lineChart($('#ck-sil'), {
+      series: [{ points: KS.slice(1).map(kk => [kk, means[kk - 1]]), color: c.accent, label: 'Mean silhouette (higher = better)' }],
+      x: [1, 8], y: [silLo, 1], xTicks: KS, yTicks: Viz.ticks(silLo, 1, 5), xLabel: 'clusters (k)', yFmt: v => fix(v, 2),
+      markers: [{ x: k, y: means[k - 1], color: c.accent }],
+    });
+    drawSilhouettePlot($('#ck-silplot'), sil, fit.labels, k);
+
+    const bestK = KS.slice(1).reduce((a, b) => (means[b - 1] > means[a - 1] ? b : a));
+    const cut = j => 1 - inertias[j] / inertias[j - 1]; // fraction of inertia removed by going from k = j to j + 1
+    const negatives = sil.values.filter(v => v < 0).length;
+    let text = `k = ${k}: mean silhouette ${fix(sil.mean, 2)}${k === bestK ? ', the highest of any k' : `; the highest is ${fix(means[bestK - 1], 2)} at k = ${bestK}`}. `;
+    text += `Going from ${k - 1} to ${k} clusters cut the inertia by ${pct(cut(k - 1))}`;
+    text += k < 8 ? `; going on to ${k + 1} would cut it by ${pct(cut(k))}.` : '.';
+    if (negatives) text += ` ${negatives} point${negatives === 1 ? ' has' : 's have'} a negative silhouette.`;
+    $('#ck-explain').textContent = text;
+  }
+  const dataSeg = bindSeg('ck-data', draw);
+  const kRange = bindRange('ck-k', v => String(v), draw);
+  App.onRedraw(draw);
+  draw();
+}
+
+/* ---------- 05 Where k-means fails ---------- */
+function initFailures() {
+  const CASES = {
+    moons: { k: 2, text: 'The moons curl into each other. Between two centres k-means can only draw one straight border, so it slices both moons in half.' },
+    rings: { k: 2, text: 'One ring sits inside the other and both have the same centre. Every straight cut is wrong, so k-means splits both rings down the middle.' },
+    uneven: { k: 3, text: 'The border between two centres sits halfway between them, so the big spread-out group loses its edge points to the small tight ones.' },
+    stretched: { k: 3, text: 'k-means prefers round groups, so it cuts the two long parallel groups across instead of along their length.' },
+    unscaled: { k: 2, axes: { x: [0, 100], y: [0, 6], xLabel: 'feature 1 (spans 0 to 100)', yLabel: 'feature 2 (spans about 6)' } },
+  };
+  const result = memo(name => {
+    const { X, y } = dataset(name), { k } = CASES[name];
+    const fit = KMeans.fit(X, { k, seed: 1 }), aligned = alignLabels(fit.labels, y);
+    const out = { X, y, fit, aligned, centreLabel: centreLabels(fit.labels, aligned, k), ari: ari(y, fit.labels) };
+    if (name === 'unscaled') out.scaledAri = ari(y, KMeans.fit(Core.standardScaler(X).transform(X), { k, seed: 1 }).labels);
+    return out;
+  });
+
+  function draw() {
+    const name = dataSeg.value, r = result(name), spec = CASES[name], showTruth = truthBox.checked;
+    const f = Viz.axes($('#fl-map'), spec.axes ?? { x: UNIT, y: UNIT });
+    Viz.clip(f, () => {
+      if (!showTruth) shadeNearest(f, r.fit.centres, c => r.centreLabel[c]);
+      Viz.drawClusterPoints(f, r.X, showTruth ? r.y : r.aligned, { r: 4 });
+      if (!showTruth) drawCentres(f, r.fit.centres, c => r.centreLabel[c]);
+    });
+    renderStats($('#fl-stats'), [
+      { k: 'Clusters asked for', v: String(spec.k) },
+      { k: 'Match with truth (ARI)', v: fix(r.ari, 2), tone: tone(r.ari, 0.9, 0.5) },
+    ]);
+    $('#fl-explain').textContent = name === 'unscaled'
+      ? `The groups differ only in feature 2, which spans about 6 units, while feature 1 spans 100. Distances are dominated by feature 1, so k-means splits left from right. Standardising both features first gives an ARI of ${fix(r.scaledAri, 2)}.`
+      : spec.text;
+  }
+  const dataSeg = bindSeg('fl-data', draw);
+  const truthBox = $('#fl-truth');
+  truthBox.addEventListener('change', draw);
+  App.onRedraw(draw);
+  draw();
+}
+
+/* ---------- 06 Hierarchical clustering and the dendrogram ---------- */
+function initHierarchical() {
+  const HINTS = {
+    single: 'Single linkage joins groups through their closest pair of points, so it can follow curved shapes, but it also peels off lone outliers as tiny clusters.',
+    complete: 'Complete linkage judges two groups by their farthest pair, which keeps clusters compact and of similar width.',
+    average: 'Average linkage uses the mean distance over all pairs: a compromise between single and complete.',
+    ward: 'Ward merges the pair of groups that raises the inertia least, which gives round, even groups much like k-means.',
+  };
+  const tree = memo(key => {
+    const [name, linkage] = key.split('|'), { X, y } = dataset(name === 'blobs' ? 'hcBlobs' : 'hcMoons');
+    return { X, y, merges: Hierarchical.fit(X, linkage) };
+  });
+
+  function drawTree(canvas, merges, n, labels, k) {
+    const { x, height } = Hierarchical.dendrogram(merges, n), top = merges[merges.length - 1].height;
+    const f = Viz.axes(canvas, { x: [-1, n], y: [0, top * 1.1], xTicks: [], yLabel: 'merge height', yFmt: v => fix(v, 2) });
+    const { ctx, colors: c } = f;
+    // The cluster a merge belongs to is the cluster of any leaf below it.
+    const leafOf = Int32Array.from({ length: n + merges.length }, (_, i) => i);
+    merges.forEach((m, i) => { leafOf[n + i] = leafOf[m.a]; });
+    const kept = n - k; // merges 0 .. kept-1 happen below the cut
+    ctx.lineWidth = 1.4;
+    merges.forEach((m, i) => {
+      ctx.strokeStyle = i < kept ? Viz.clusterColor(c, labels[leafOf[n + i]]) : c.muted;
+      ctx.beginPath();
+      ctx.moveTo(f.sx(x[m.a]), f.sy(height[m.a])); ctx.lineTo(f.sx(x[m.a]), f.sy(m.height));
+      ctx.lineTo(f.sx(x[m.b]), f.sy(m.height)); ctx.lineTo(f.sx(x[m.b]), f.sy(height[m.b]));
+      ctx.stroke();
+    });
+    for (let leaf = 0; leaf < n; leaf++) {
+      Viz.shapePath(ctx, Viz.shapeFor(labels[leaf]), f.sx(x[leaf]), f.sy(0) + 6, 2.6);
+      ctx.fillStyle = Viz.clusterColor(c, labels[leaf]); ctx.fill();
+    }
+    if (k > 1) {
+      const cutH = ((merges[kept - 1]?.height ?? 0) + merges[kept].height) / 2;
+      ctx.strokeStyle = c.ink; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(f.pad.l, f.sy(cutH)); ctx.lineTo(f.w - f.pad.r, f.sy(cutH)); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = Viz.FONT; ctx.fillStyle = c.ink; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+      haloText(ctx, `cut: ${k} clusters`, f.w - f.pad.r - 2, f.sy(cutH) - 3, c);
+      return cutH;
+    }
+    return top;
+  }
+
+  function draw() {
+    const linkage = linkSeg.value, k = kRange.value, { X, y, merges } = tree(`${dataSeg.value}|${linkage}`);
+    const labels = alignLabels(Hierarchical.cut(merges, X.length, k), y);
+    const f = Viz.frame($('#hc-map'));
+    Viz.drawClusterPoints(f, X, labels, { r: 4.5 });
+    const cutH = drawTree($('#hc-tree'), merges, X.length, labels, k);
+    const score = ari(y, labels);
+    const sizes = Rand.range(k).map(c => labels.filter(l => l === c).length);
+    const tiny = sizes.filter(s => s > 0 && s < 3).length;
+    renderStats($('#hc-stats'), [
+      { k: 'Clusters', v: String(k) },
+      { k: 'Cut height', v: fix(cutH, 3) },
+      { k: 'Match with truth (ARI)', v: fix(score, 2), tone: tone(score, 0.9, 0.5) },
+    ]);
+    let text = HINTS[linkage];
+    if (tiny) text += ` Here ${tiny} of the ${k} clusters hold fewer than 3 points.`;
+    $('#hc-explain').textContent = text;
+  }
+  const dataSeg = bindSeg('hc-data', draw);
+  const linkSeg = bindSeg('hc-link', draw);
+  const kRange = bindRange('hc-k', v => String(v), draw);
+  App.onRedraw(draw);
+  draw();
+}
+
+/* ---------- 07 DBSCAN ---------- */
+function initDbscan() {
+  const canvas = $('#db-map');
+  let selected = -1;
+  const current = () => dataset(dataSeg.value === 'noisy' ? 'noisy' : 'moons');
+
+  function draw() {
+    const { X, y } = current(), eps = epsRange.value / 100, minSamples = minRange.value;
+    const r = dbscan(X, { eps, minSamples }), labels = alignLabels(r.labels, y);
+    const f = Viz.frame(canvas), { ctx, colors: c } = f;
+    // The eps circle: a light fill under the points, its outline and the chosen point's ring above them.
+    const reach = () => {
+      const p = X[selected];
+      ctx.beginPath(); ctx.arc(f.sx(p[0]), f.sy(p[1]), f.sx(eps) - f.sx(0), 0, Math.PI * 2);
+    };
+    if (selected >= 0) { reach(); ctx.fillStyle = Viz.rgba(c.ink, 0.12); ctx.fill(); }
+    Viz.drawClusterPoints(f, X, labels, { r: 4.2, emphasis: i => (r.kind[i] === 'border' ? 0.6 : 1) });
+    if (selected >= 0) {
+      reach(); ctx.setLineDash([5, 4]); ctx.strokeStyle = c.ink; ctx.lineWidth = 1.8; ctx.stroke(); ctx.setLineDash([]);
+      Viz.ring(f, X[selected], c.ink, 7, 2);
+    }
+    const count = kind => r.kind.filter(k => k === kind).length, score = ari(y, r.labels);
+    renderStats($('#db-stats'), [
+      { k: 'Clusters found', v: String(r.clusters) },
+      { k: 'Core / border', v: `${count('core')} / ${count('border')}` },
+      { k: 'Noise points', v: String(count('noise')) },
+      { k: 'Match with truth (ARI)', v: fix(score, 2), tone: tone(score, 0.9, 0.5) },
+    ]);
+    let text;
+    if (selected >= 0) {
+      const near = X.filter(q => euclidean(q, X[selected]) <= eps).length, kind = r.kind[selected];
+      const what = { core: 'so it is a core point and its cluster grows through it', border: 'too few to be a core point, but a core point reaches it, so it is a border point', noise: 'too few to be a core point, and no core point reaches it, so it is noise' }[kind];
+      text = `This point has ${near} point${near === 1 ? '' : 's'} within eps, itself included (min samples is ${minSamples}): ${what}.`;
+    } else if (r.clusters === 0) text = 'No point has min samples neighbours within eps, so everything is noise. Raise eps or lower min samples.';
+    else if (count('noise') > X.length / 3) text = 'Over a third of the points are noise: eps is small for this density. Click a point to see its reach.';
+    else if (r.clusters === 1) text = 'eps is so large that everything touches everything: one big cluster. Lower eps to split it.';
+    else text = `${r.clusters} clusters and ${count('noise')} noise points. Click a point to see its eps circle.`;
+    $('#db-explain').textContent = text;
+  }
+  const reset = () => { selected = -1; draw(); };
+  const dataSeg = bindSeg('db-data', reset);
+  const epsRange = bindRange('db-eps', v => fix(v / 100, 2), draw);
+  const minRange = bindRange('db-min', v => String(v), draw);
+  canvas.addEventListener('pointerdown', e => {
+    const p = Viz.pointerToData(canvas, e);
+    if (!p) return;
+    selected = nearestOnScreen(canvas._frame, current().X, p);
+    draw();
+  });
+  App.onRedraw(draw);
+  draw();
+}
+
+/* ---------- 08 Gaussian mixtures fitted by EM ---------- */
+function initMixtures() {
+  const { X, y } = dataset('stretched');
+  const canvas = $('#gm-map'), chart = $('#gm-chart');
+  const kmeans = memo(k => KMeans.fit(X, { k, seed: 1 }));
+  let seed = 1, s = null;
+
+  // `next` is always one EM step ahead: its logLik is the current model's, so the chart has a value from step 0.
+  function reset() {
+    const model = GMM.init(X, Number(kSeg.value), { seed });
+    const next = GMM.step(X, model);
+    s = { model, next, logLik: [next.logLik], converged: false };
+    draw();
+  }
+  function step() {
+    if (s.converged) return;
+    s.model = s.next.model;
+    s.next = GMM.step(X, s.model);
+    s.logLik.push(s.next.logLik);
+    const n = s.logLik.length;
+    s.converged = Math.abs(s.logLik[n - 1] - s.logLik[n - 2]) < 1e-6;
+  }
+  function draw() {
+    const f = Viz.frame(canvas), { ctx, colors: c } = f, k = s.model.means.length;
+    if (kBox.checked) { const km = kmeans(k); shadeNearest(f, km.centres, i => i, 0.14); }
+    const rgb = Rand.range(k).map(i => Viz.hexToRgb(Viz.clusterColor(c, i)));
+    const resp = X.map(x => GMM.predictProba(s.model, x));
+    X.forEach((p, i) => {
+      // Blend the cluster colours by membership; the marker shape shows the most likely cluster.
+      const r = resp[i], top = r.indexOf(Math.max(...r));
+      const mix = [0, 1, 2].map(ch => Math.round(Core.sum(r.map((w, j) => w * rgb[j][ch]))));
+      Viz.shapePath(ctx, Viz.shapeFor(top), f.sx(p[0]), f.sy(p[1]), 4);
+      ctx.fillStyle = `rgb(${mix.join(',')})`; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = c.surface; ctx.stroke();
+    });
+    s.model.means.forEach((m, i) => {
+      const col = Viz.clusterColor(c, i);
+      Viz.outline(f, GMM.ellipse(m, s.model.covs[i], 2), col, { fill: 0.06 });
+      Viz.outline(f, GMM.ellipse(m, s.model.covs[i], 3), col, { dash: [5, 4], fill: 0 });
+      Viz.cross(f, m, { color: col, size: 6 });
+    });
+
+    const labels = resp.map(r => r.indexOf(Math.max(...r))), unsure = resp.filter(r => Math.max(...r) < 0.8).length;
+    const steps = s.logLik.length - 1, score = ari(y, labels);
+    renderStats($('#gm-stats'), [
+      { k: 'EM steps', v: s.converged ? `${steps} (converged)` : String(steps), tone: s.converged ? 'good' : '' },
+      { k: 'Log-likelihood', v: fix(s.logLik[steps], 1) },
+      { k: 'Unsure points (<80%)', v: String(unsure) },
+      { k: 'Match with truth (ARI)', v: fix(score, 2), tone: tone(score, 0.9, 0.5) },
+    ]);
+    const [lo, hi] = Viz.extent(s.logLik, 0.1);
+    Viz.lineChart(chart, {
+      series: [{ points: s.logLik.map((v, i) => [i, v]), color: c.accent, label: 'Log-likelihood (higher = better fit)' }],
+      x: [0, Math.max(5, steps)], y: [lo, hi], xTicks: intTicks(0, Math.max(5, steps)), xLabel: 'EM step', yFmt: v => String(v),
+      markers: [{ x: steps, y: s.logLik[steps], color: c.accent }],
+    });
+  }
+  const kSeg = bindSeg('gm-k', reset);
+  const kBox = $('#gm-kmeans');
+  kBox.addEventListener('change', draw);
+  $('#gm-step').addEventListener('click', () => { step(); draw(); });
+  $('#gm-run').addEventListener('click', () => { for (let i = 0; i < 300 && !s.converged; i++) step(); draw(); });
+  $('#gm-restart').addEventListener('click', () => { seed++; reset(); });
+  App.onRedraw(draw);
+  reset();
+}
+
+/* ---------- 09 Judging a clustering: silhouette, stability, adjusted Rand index ---------- */
+function initJudging() {
+  const DATA = { blobs: { name: 'four', k: 4, eps: 0.06 }, moons: { name: 'moons', k: 2, eps: 0.08 }, stretched: { name: 'stretched', k: 3, eps: 0.06 } };
+  const METHODS = {
+    kmeans: { label: 'k-means', run: (X, d) => KMeans.fit(X, { k: d.k, seed: 1 }).labels },
+    ward: { label: 'Ward', run: (X, d) => Hierarchical.cut(Hierarchical.fit(X, 'ward'), X.length, d.k) },
+    dbscan: { label: 'DBSCAN', run: (X, d) => dbscan(X, { eps: d.eps, minSamples: 5 }).labels },
+    gmm: { label: 'the mixture', run: (X, d) => GMM.fit(X, { k: d.k, seed: 1 }).labels },
+  };
+  const result = memo(key => {
+    const [dataName, method] = key.split('|'), d = DATA[dataName], { X, y } = dataset(d.name);
+    const labels = alignLabels(METHODS[method].run(X, d), y);
+    const groups = new Set(labels.filter(l => l >= 0)).size;
+    return { X, labels, groups, sil: groups >= 2 ? Scores.silhouette(X, labels).mean : null, ari: ari(y, labels) };
+  });
+  const stability = memo(key => {
+    const [dataName, method] = key.split('|'), d = DATA[dataName];
+    return Scores.stability(dataset(d.name).X, Z => METHODS[method].run(Z, d), { rounds: 5, seed: 1 }).mean;
+  });
+
+  function draw() {
+    const dataName = dataSeg.value, method = methodSeg.value, key = `${dataName}|${method}`, r = result(key);
+    const f = Viz.frame($('#jd-map'));
+    Viz.drawClusterPoints(f, r.X, r.labels, { r: 4 });
+    const stab = stability(key);
+    renderStats($('#jd-stats'), [
+      { k: 'Silhouette', v: r.sil == null ? 'needs 2+ clusters' : fix(r.sil, 2) },
+      { k: 'Stability', v: fix(stab, 2), tone: tone(stab, 0.9, 0.6) },
+      { k: 'Match with truth (ARI)', v: fix(r.ari, 2), tone: tone(r.ari, 0.9, 0.5) },
+    ]);
+    const all = Object.keys(METHODS).map(m => ({ m, ...result(`${dataName}|${m}`) }));
+    const bySil = all.filter(a => a.sil != null).reduce((a, b) => (b.sil > a.sil ? b : a));
+    const byAri = all.reduce((a, b) => (b.ari > a.ari ? b : a));
+    const name = m => METHODS[m].label;
+    $('#jd-explain').textContent = byAri.ari - bySil.ari > 0.05
+      ? `The highest silhouette here belongs to ${name(bySil.m)} (${fix(bySil.sil, 2)}), yet ${name(byAri.m)} matches the true groups far better (ARI ${fix(byAri.ari, 2)} against ${fix(bySil.ari, 2)}). The silhouette rewards compact, round groups, whatever the real shape is.`
+      : `On this data the scores agree: ${name(bySil.m)} has the highest silhouette (${fix(bySil.sil, 2)}) and also matches the true groups (ARI ${fix(bySil.ari, 2)}).`;
+  }
+  const dataSeg = bindSeg('jd-data', draw);
+  const methodSeg = bindSeg('jd-method', draw);
+  App.onRedraw(draw);
+  draw();
+}
+
+/* ---------- 10 In practice: k-means as colour compression ---------- */
+function initCompression() {
+  const pic = Data.picture(), n = pic.pixels.length;
+  const fit = memo(k => KMeans.fit(pic.pixels, { k, nInit: 1, maxIter: 40, seed: 1 }));
+  const buffer = document.createElement('canvas');
+
+  /** Paint the picture into a canvas pixel for pixel, scaled up without smoothing. */
+  function paint(canvas, rgbOf) {
+    const f = Viz.frame(canvas, { pad: 0 });
+    buffer.width = pic.width; buffer.height = pic.height;
+    const bctx = buffer.getContext('2d'), img = bctx.createImageData(pic.width, pic.height);
+    for (let i = 0; i < n; i++) {
+      const rgb = rgbOf(i);
+      img.data[i * 4] = rgb[0]; img.data[i * 4 + 1] = rgb[1]; img.data[i * 4 + 2] = rgb[2]; img.data[i * 4 + 3] = 255;
+    }
+    bctx.putImageData(img, 0, 0);
+    f.ctx.save();
+    f.ctx.imageSmoothingEnabled = false;
+    f.ctx.drawImage(buffer, 0, 0, f.w, f.h);
+    f.ctx.restore();
+  }
+  function draw() {
+    const k = kRange.value, model = fit(k);
+    const palette = model.centres.map(c => c.map(Math.round));
+    paint($('#cc-original'), i => pic.pixels[i]);
+    paint($('#cc-compressed'), i => palette[model.labels[i]]);
+    $('#cc-label').textContent = `Compressed: ${k} colours`;
+    $('#cc-swatches').innerHTML = palette.map(c => `<span style="background:rgb(${c.join(',')})" title="rgb(${c.join(', ')})"></span>`).join('');
+    const bits = Math.ceil(Math.log2(k));
+    renderStats($('#cc-stats'), [
+      { k: 'Bits per pixel', v: `${bits} instead of 24`, tone: 'accent' },
+      { k: 'Smaller by', v: `${fix(24 / bits, 1)}×` },
+      { k: 'Typical colour error', v: fix(Math.sqrt(model.inertia / n), 1) },
+    ]);
+  }
+  const kRange = bindRange('cc-k', v => String(v), draw);
+  App.onRedraw(draw);
+  draw();
+}
+
+/* ---------- 11 Quiz ---------- */
+function initClusteringQuiz() {
+  initQuiz(App, [
+    { q: 'What does k-means try to make as small as possible?',
+      options: ['The number of clusters', 'The total squared distance from each point to its cluster centre', 'The distance between the centres', 'The number of points in the biggest cluster'],
+      answer: 1, why: 'That total is the inertia. Both of its steps, assigning points and moving centres, can only lower it.' },
+    { q: 'Why does scikit-learn run k-means several times (n_init) by default?',
+      options: ['To average the centres of all the runs', 'Because one run only looks at part of the data', 'Because a run can get stuck depending on its starting centres, so it keeps the run with the lowest inertia', 'To choose k automatically'],
+      answer: 2, why: 'k-means only goes downhill from where it starts. Several starts make it unlikely that every one of them gets stuck.' },
+    { q: 'Why can\'t you choose k by picking the lowest inertia?',
+      options: ['Inertia always falls as k grows, reaching 0 with one cluster per point', 'Inertia is random', 'Inertia is only defined for k = 2', 'Lower inertia means worse clusters'],
+      answer: 0, why: 'More centres always fit tighter. Look for the elbow, where the gains flatten, or use the silhouette.' },
+    { q: 'A point has a silhouette of −0.3. What does that suggest?',
+      options: ['It is an outlier that should be deleted', 'It sits very well inside its cluster', 'It is, on average, closer to another cluster than to its own', 'Its cluster has too few points'],
+      answer: 2, why: 'The silhouette compares the mean distance to its own cluster (a) with the nearest other cluster (b). Negative means b < a.' },
+    { q: 'Which method can separate two interlocking half-moons?',
+      options: ['k-means with k = 2', 'DBSCAN', 'Ward hierarchical clustering', 'Any of them, if you scale the data first'],
+      answer: 1, why: 'DBSCAN follows chains of dense points, so it traces curved shapes. k-means and Ward both prefer round groups split by straight borders.' },
+    { q: 'In DBSCAN, a point with too few neighbours to be a core point, but within eps of a core point, is…',
+      options: ['Noise', 'A border point: it joins that core point\'s cluster', 'A new cluster of its own', 'Removed from the data'],
+      answer: 1, why: 'Border points belong to a cluster but cannot extend it. Points no core point reaches are noise.' },
+    { q: 'Your features are income in dollars and age in years. What should you do before k-means?',
+      options: ['Nothing: k-means handles units', 'Remove the age feature', 'Use more clusters', 'Scale the features, for example standardise them'],
+      answer: 3, why: 'Distances would be dominated by income, whose numbers are thousands of times larger, so age would barely count.' },
+    { q: 'What does a Gaussian mixture give you that k-means does not?',
+      options: ['Faster fitting', 'A probability of each cluster for every point, and clusters that can be stretched, tilted ellipses', 'Automatic choice of k with no settings', 'Guaranteed best solution'],
+      answer: 1, why: 'Each cloud has its own covariance, and EM returns soft memberships rather than hard labels.' },
+    { q: 'In a dendrogram, what happens if you cut lower down?',
+      options: ['You get more, smaller clusters', 'You get fewer, bigger clusters', 'The linkage changes', 'Nothing: the cut height only affects the drawing'],
+      answer: 0, why: 'A lower cut undoes the highest merges, the ones that joined the most distant groups, leaving more clusters.' },
+    { q: 'When can you use the adjusted Rand index to judge a clustering?',
+      options: ['Always: it needs only the data', 'Only for k-means', 'When you know the true groups, as in a benchmark or a synthetic test', 'Only when the clusters are round'],
+      answer: 2, why: 'It compares two labelings. In real clustering work you rarely have the true one, so you lean on silhouette, stability and usefulness.' },
+  ]);
+}
+
+startGuide(App, [initIntuition, initKMeansSteps, initStarts, initChoosingK, initFailures, initHierarchical, initDbscan, initMixtures, initJudging, initCompression, initClusteringQuiz]);
+</script>
+</body>
+</html>

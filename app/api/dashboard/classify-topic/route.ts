@@ -49,6 +49,6 @@ export async function POST(request: NextRequest) {
     const verdict = await judgeTopicDomain(checked.topic, userId, previousAttempts);
     return NextResponse.json(verdict);
   } catch {
-    return NextResponse.json({ error: "Hugh couldn't check this topic right now. Please try again." }, { status: 503 });
+    return NextResponse.json({ error: "Bola couldn't check this topic right now. Please try again." }, { status: 503 });
   }
 }

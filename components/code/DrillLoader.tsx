@@ -57,7 +57,7 @@ export default function DrillLoader({ pack, topic, context, focus }: { pack?: st
             <Wand2 size={22} />
           </span>
           <div className="flex items-center gap-2 text-sm font-medium text-slate-300">
-            <Loader2 size={15} className="animate-spin" /> Hugh is building your drill…
+            <Loader2 size={15} className="animate-spin" /> Bola is building your drill…
           </div>
           {topic && (
             <p className="max-w-sm text-xs text-slate-500">

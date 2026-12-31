@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/icon1.svg" type="image/svg+xml">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b121b"><meta name="description" content="Don't memorise the maths. Discover why it works. A playable gradient descent lesson.">
+  <title>MathLab — Find the low point</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar"><a class="brand" href="../index.html" aria-label="MathLab home"><span class="brand-icon" aria-hidden="true">∿</span>math<span>lab</span></a><span class="top-caption">A LITTLE CURIOSITY GOES A LONG WAY</span><button class="text-button" id="restart">Restart lesson</button></header>
+  <main>
+    <div class="intro"><div><p class="eyebrow"><span class="tiny-line"></span> THE GRADIENT PLAYGROUND <span class="muted">/</span> GUIDED DISCOVERY</p><h1>Small steps. <em>Big discoveries.</em></h1><p class="subtitle">Can you teach a point to find the bottom of a valley?</p></div><div class="lesson-meta"><span>ONE IDEA, MADE VISIBLE</span><strong>Gradient descent</strong><span>5 min · No calculus needed</span></div></div>
+    <nav class="journey" aria-label="Lesson progress"><ol id="progress"></ol><span id="stage-count">1 of 4</span></nav>
+    <div class="lab-layout">
+      <section class="workspace" aria-labelledby="graph-title">
+        <div class="workspace-top"><div><p class="eyebrow">LIVE EXPERIMENT</p><h2 id="graph-title">Find the low point</h2></div><span class="state-badge" id="state-badge">Ready to explore</span></div>
+        <div class="metrics"><div><span>Current loss <span class="info-tip" title="Loss measures how wrong a model is. Lower is better.">?</span></span><strong id="loss-value">12.960</strong></div><div><span>Position <i>x</i></span><strong id="position-value">3.60</strong></div><div><span>Steps taken</span><strong id="step-value">0</strong></div><div class="target-metric"><span>Your target</span><strong>loss &lt; 0.02</strong></div></div>
+        <div class="graph-wrap"><div class="axis-title">LOSS <span>· lower is better</span></div><svg id="graph" viewBox="0 0 800 390" role="img" aria-label="Interactive bowl-shaped loss curve. Drag the orange point or use the starting position slider."><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#68dfcc" stop-opacity=".13"/><stop offset="1" stop-color="#68dfcc" stop-opacity="0"/></linearGradient><filter id="glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="6"/></filter><clipPath id="plot-clip"><rect x="58" y="25" width="690" height="300"/></clipPath></defs><g id="grid"></g><g clip-path="url(#plot-clip)"><path id="curve-fill" fill="url(#fill)"/><path id="curve" fill="none" stroke="#79e2d2" stroke-width="3"/><g id="trail"></g><line id="tangent" stroke="#fbb077" stroke-width="1.5" stroke-dasharray="6 5" opacity=".6"/><line id="drop-line" stroke="#fbb077" stroke-dasharray="4 6" opacity=".28"/><circle id="orb-glow" r="17" fill="#ffac70" filter="url(#glow)" opacity=".55"/><circle id="orb" r="9" fill="#ffb781" stroke="#ffe0c8" stroke-width="2"/></g><g id="minimum"><circle cx="403" cy="325" r="5" fill="#7ae4cc"/><text x="403" y="355" text-anchor="middle" fill="#92d7c8" font-size="14">the minimum</text></g><g id="point-label"><rect width="92" height="29" rx="7" fill="#28313b" stroke="#53606d"/><text x="46" y="19" text-anchor="middle" fill="#ffe0c8" font-size="13">your model</text></g><text x="745" y="380" text-anchor="end" fill="#9faeba" font-size="13">PARAMETER · x</text></svg><div class="graph-hint" id="graph-hint"><span class="hand-icon" aria-hidden="true">↔</span> Drag the point to explore a different starting place</div></div>
+        <div class="graph-footer"><div class="legend"><span><i class="line-key"></i>Loss curve</span><span><i class="dot-key"></i>Your steps</span></div><label class="switch-label"><input type="checkbox" id="show-slope" checked> Show slope</label></div>
+        <div class="position-control"><label for="position">Starting position <output id="position-output">3.60</output></label><input id="position" type="range" min="-5" max="5" step="0.05" value="3.6"><p id="position-help">Moving the point starts a fresh experiment.</p></div>
+        <div class="observation" aria-live="polite" id="observation"><span class="observation-symbol">✦</span><p>One rule: each step looks at the slope here, then moves in the opposite direction.</p></div>
+      </section>
+      <aside class="lesson-panel" aria-labelledby="lesson-title">
+        <div class="lesson-content"><p class="eyebrow" id="stage-kicker">FIRST, A HUNCH</p><h2 id="lesson-title">Which way is downhill?</h2><p id="lesson-copy"></p><div id="prompt-area"></div></div>
+        <div class="controls"><div class="rate-heading"><label for="rate">Learning rate <span>α</span></label><output id="rate-value">0.15</output></div><p class="control-help">How boldly should the point move?</p><input id="rate" type="range" min="0.02" max="1.2" step="0.01" value="0.15"><div class="range-labels"><span>Small steps</span><span>Giant leaps</span></div><div class="presets" aria-label="Try a learning rate"><button data-rate="0.05">Cautious</button><button data-rate="0.30">Balanced</button><button data-rate="1.10">Bold</button></div><div class="control-actions"><button id="step" class="primary"><span class="step-icon" aria-hidden="true">▸</span> Take a step</button><button id="reset" class="secondary" title="Reset this experiment">Reset</button></div><p class="step-hint" id="step-hint">Make a prediction, then test it.</p></div>
+        <div class="stage-feedback" id="stage-feedback" aria-live="polite"></div><button class="continue-button" id="continue" hidden>Explore the learning rate</button>
+        <details id="math-details"><summary><span><span class="math-icon">ƒ</span> The maths behind the motion</span><span class="plus" aria-hidden="true">+</span></summary><div class="math-body"><p>Our valley has a simple rule:</p><div class="equation">L(x) = x²</div><p>Loss is the height of the point. The slope at any position is <strong>2x</strong>. Gradient descent moves against that slope:</p><div class="equation">new x = x − α × 2x</div><p><strong>α (alpha)</strong> is your learning rate. It scales the move. A steeper slope also makes the move bigger.</p><div class="calculation" id="calculation"></div><p>In a real model, x could be a regression weight and loss measures prediction error. Training repeats this update to find a better weight.</p><p class="math-note">For this particular valley: 0 &lt; α &lt; 1 converges, α = 1 bounces forever, and α &gt; 1 moves farther away (unless x is already 0). Other loss curves have different safe rates.</p></div></details>
+      </aside>
+    </div>
+    <footer><span>mathlab <span class="muted">/</span> Don't memorise the maths. Discover why it works.</span><span>Made for experimenting.</span></footer>
+  </main>
+</div>
+<script src="math.js"></script><script src="app.js"></script>
+</body></html>

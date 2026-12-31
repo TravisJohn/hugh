@@ -145,6 +145,10 @@ describe("focusedLearningSystemPrompt", () => {
     const prompt = focusedLearningSystemPrompt("Spark");
     expect(prompt).toContain('"the topic" means whatever is inside <learner_topic>');
   });
+
+  it("assumes nothing about the learner's job: Bola is for anyone", () => {
+    expect(focusedLearningSystemPrompt("Outlier detection")).not.toMatch(/account(ing|ant)/i);
+  });
 });
 
 describe("parseTopicRefinement", () => {

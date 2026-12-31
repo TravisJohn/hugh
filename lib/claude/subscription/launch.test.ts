@@ -60,7 +60,7 @@ describe("planDevEnv", () => {
 });
 
 describe("parseLoginStatus", () => {
-  it("reads the fields Hugh needs from claude auth status --json, and nothing more", () => {
+  it("reads the fields Bola needs from claude auth status --json, and nothing more", () => {
     const stdout = JSON.stringify({ ...signedIn, apiProvider: "firstParty", email: "someone@example.com" });
     expect(parseLoginStatus(stdout)).toEqual(signedIn);
   });
@@ -72,7 +72,7 @@ describe("parseLoginStatus", () => {
 });
 
 describe("loginProblem", () => {
-  it("accepts a plan login in Hugh's own folder", () => {
+  it("accepts a plan login in Bola's own folder", () => {
     expect(loginProblem(signedIn, DIR)).toBeNull();
   });
 
@@ -81,7 +81,7 @@ describe("loginProblem", () => {
   });
 
   it("says when Claude Code looked in a different folder, since that reads exactly like signed out", () => {
-    expect(loginProblem({ ...signedIn, configDirectory: "C:\\Users\\owner\\.claude" }, DIR)).toMatch(/not Hugh's login folder/);
+    expect(loginProblem({ ...signedIn, configDirectory: "C:\\Users\\owner\\.claude" }, DIR)).toMatch(/not Bola's login folder/);
   });
 
   it("sends a signed-out login to the login command", () => {
