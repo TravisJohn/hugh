@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { SIGN_UP_OPEN, SIGN_UP_SOON } from "@/lib/auth/signUp";
 import { PRODUCT } from "@/lib/brand/edition";
 import Wordmark from "@/components/brand/Wordmark";
 import MascotChatter from "@/components/landing/MascotChatter";
@@ -22,13 +23,16 @@ export default async function LandingPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
           <Wordmark className="text-xl" />
           <div className="flex shrink-0 items-center gap-4 text-sm sm:gap-5">
+            {!SIGN_UP_OPEN && <span className="text-slate-400">{SIGN_UP_SOON}</span>}
             <Link href="/login" className={NAV_LINK}>Sign in</Link>
-            <Link
-              href="/signup"
-              className="flex min-h-11 items-center rounded-lg bg-[#2563EB] px-5 font-semibold text-white transition-colors hover:bg-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sky-300"
-            >
-              Sign up
-            </Link>
+            {SIGN_UP_OPEN && (
+              <Link
+                href="/signup"
+                className="flex min-h-11 items-center rounded-lg bg-[#2563EB] px-5 font-semibold text-white transition-colors hover:bg-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sky-300"
+              >
+                Sign up
+              </Link>
+            )}
           </div>
         </div>
       </header>

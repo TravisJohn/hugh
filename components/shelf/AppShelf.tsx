@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { SIGN_UP_OPEN } from "@/lib/auth/signUp";
 import { SHELF, type ShelfApp } from "@/lib/shelf/apps";
 
 // `relative` keeps each card's hidden screen-reader text inside it. Without that, the text
@@ -24,7 +25,7 @@ function Card({ app, signedIn, eager }: { app: ShelfApp; signedIn: boolean; eage
         <span className="flex items-center justify-between gap-3">
           <span className="text-lg font-semibold text-white">{app.name}</span>
           {!own && <ArrowUpRight size={18} aria-hidden="true" className="shrink-0 text-slate-500 transition-colors group-hover:text-sky-300" />}
-          {own && !signedIn && <span className="shrink-0 rounded-full border border-[#2A3F66] px-2.5 py-0.5 text-xs text-slate-300">Free account</span>}
+          {own && !signedIn && <span className="shrink-0 rounded-full border border-[#2A3F66] px-2.5 py-0.5 text-xs text-slate-300">{SIGN_UP_OPEN ? "Free account" : "Opening soon"}</span>}
         </span>
         <span className="text-[15px] leading-snug text-slate-400">{app.blurb}</span>
         {!own && <span className="sr-only">Opens in a new tab.</span>}

@@ -79,6 +79,13 @@ describe("sign-up links", () => {
     }
   });
 
+  it("disappear wherever they are while sign-up is closed (lib/auth/signUp.ts)", () => {
+    const ungated = ["app", "components"]
+      .flatMap(componentFilesUnder)
+      .filter((file) => read(file).split(SIGN_UP_HREF).slice(0, -1).some((before) => !/SIGN_UP_OPEN (?:&&|\?) \(\s*<Link\s*$/.test(before)));
+    expect(ungated).toEqual([]);
+  });
+
   it("are read past an onClick arrow and an icon to the label itself", () => {
     const withIcon = `<Link
         href="/signup"

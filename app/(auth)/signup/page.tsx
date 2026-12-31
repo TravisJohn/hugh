@@ -5,9 +5,40 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff, Mail } from "lucide-react";
+import { SIGN_UP_OPEN, SIGN_UP_SOON } from "@/lib/auth/signUp";
 import { createClient } from "@/lib/supabase/client";
 
+/** Shown to anyone who still has the link while sign-up is closed. */
+function SignupClosed() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#0A0F1E] px-4">
+      <div className="w-full max-w-md text-center">
+        <Link href="/" className="mb-8 inline-block">
+          <Wordmark className="text-2xl" />
+        </Link>
+        <div className="rounded-2xl border border-white/5 bg-slate-900/80 p-10 shadow-2xl">
+          <h1 className="text-xl font-bold text-white">{SIGN_UP_SOON}</h1>
+          <p className="mt-3 text-sm leading-relaxed text-slate-400">
+            You can&apos;t make a new account just yet. Most of the apps don&apos;t need one, so have a go at those.
+          </p>
+          <Link href="/" className="mt-7 inline-flex rounded-xl bg-sky-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-sky-400">
+            See the apps
+          </Link>
+          <p className="mt-6 text-sm text-slate-500">
+            Already have an account?{" "}
+            <Link href="/login" className="font-medium text-sky-400 transition-colors hover:text-sky-300">Sign in</Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function SignupPage() {
+  return SIGN_UP_OPEN ? <SignupForm /> : <SignupClosed />;
+}
+
+function SignupForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

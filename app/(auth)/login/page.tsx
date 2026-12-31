@@ -5,6 +5,7 @@ import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
+import { SIGN_UP_OPEN, SIGN_UP_SOON } from "@/lib/auth/signUp";
 import { createClient } from "@/lib/supabase/client";
 import { safeInternalPath } from "@/utils/safe-redirect";
 
@@ -131,12 +132,14 @@ function LoginForm() {
 
           <p className="mt-6 text-center text-sm text-slate-500">
             Don&apos;t have an account?{" "}
-            <Link
-              href="/signup"
-              className="font-medium text-sky-400 transition-colors hover:text-sky-300"
-            >
-              Sign up
-            </Link>
+            {SIGN_UP_OPEN ? (
+              <Link
+                href="/signup"
+                className="font-medium text-sky-400 transition-colors hover:text-sky-300"
+              >
+                Sign up
+              </Link>
+            ) : `${SIGN_UP_SOON}.`}
           </p>
         </div>
       </div>

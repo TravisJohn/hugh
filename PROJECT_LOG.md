@@ -9758,3 +9758,14 @@ Bola went live with 19 apps, and Travis saw two scrollbars side by side on `/hom
 hidden "Opens in a new tab" text was positioned against the page, not its card, so it escaped the
 scrolling shelf and stretched the page behind it. The cards are now `relative`, with a test.
 Measured before and after at four sizes: two scrollbars, then one.
+
+## 2026-12-31 - A new address, and sign-up closed for now
+
+- **Bola is at https://heybola.vercel.app**, chosen by Travis. bola.app belongs to someone else.
+  heyhugh.vercel.app still serves the same site. Supabase's sign-in settings point to the new
+  address and still allow the old ones.
+- **New people could not finish signing up.** An account needs a confirmation email, and without
+  an email service of our own Supabase sends those only to its own team. Travis chose to leave the
+  email service for later, so the front page, the sign-in page, the shelf and /signup now say
+  accounts are opening soon. Signing in is unchanged.
+- `SIGN_UP_OPEN` in `lib/auth/signUp.ts` reopens all four. Its comment lists what to do first.
