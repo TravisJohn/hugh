@@ -78,7 +78,7 @@ export default function TopicRequestBox() {
       {state.kind === "sent" && (
         <p className="mt-2 flex items-center gap-1.5 text-xs text-emerald-300">
           <Check size={12} />
-          Saved &ldquo;{state.text}&rdquo;. It doesn&apos;t start a course; it tells Bola what to build next.
+          Saved &ldquo;{state.text}&rdquo;. It won&apos;t open now; it tells Bola what to make next.
         </p>
       )}
       {state.kind === "error" && <p className="mt-2 text-xs text-red-300">{state.message}</p>}

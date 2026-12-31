@@ -70,10 +70,10 @@ export type LoadedPack =
 
 /** Learner-facing copy for each refusal. Each says what happened, not "try again later". */
 export const PACK_REFUSAL_MESSAGE: Record<PackRefusal, string> = {
-  "unknown":      "That course isn't in Bola's catalog.",
-  "invalid":      "This course's syllabus failed its checks, so Bola won't teach from it until it is fixed.",
-  "below-status": "This course's syllabus hasn't passed its source check, so Bola won't teach from it yet.",
-  "no-cards":     "This course has no cards laid out yet, so there is no track to build.",
+  "unknown":      "That topic isn't in Bola.",
+  "invalid":      "This topic failed its checks, so Bola won't open it until it is fixed.",
+  "below-status": "This topic hasn't passed its source check, so Bola won't open it yet.",
+  "no-cards":     "This topic has nothing in it yet, so there is nothing to open.",
 };
 
 /** Every refusal is a fault in the catalog, not in the request, except an unknown id. */

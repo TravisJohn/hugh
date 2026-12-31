@@ -61,7 +61,8 @@ export default function PrivacyPage() {
           <p><strong className="text-slate-300">What you write.</strong> The topics you choose,
             your answers to the questions Bola asks before building a track, your learning
             diary, your notes, your messages to the tutor, and any subject you ask Bola to
-            add to its courses.</p>
+            add. Your answers to the five questions about how you work, which are the latest
+            ones you gave and never their history.</p>
           <p><strong className="text-slate-300">What you upload.</strong> If those features are
             switched on for your account: screenshots you add to Notes, and documents such as
             CVs or job descriptions. They are off by default and are not available to most
@@ -122,7 +123,7 @@ export default function PrivacyPage() {
             removes all of it.
           </p>
           <p>
-            Three things do expire. If you upload a document to build a course and never
+            Three things do expire. If you upload a document to build from and never
             approve the topic Bola suggests, the text extracted from it is deleted
             after {RETENTION_DAYS.pendingDocumentExtractions} days. A review quiz — its
             questions, its answer key and the answers you picked — is deleted
@@ -143,14 +144,14 @@ export default function PrivacyPage() {
               your account settings
             </Link>. It removes your tracks, milestones and diary, your notes and any
             uploaded screenshots, anything tracked in Monitor including uploaded documents,
-            your subject requests, and your usage history. Files you uploaded are removed from storage, not merely
+            your subject requests, your answers about how you work, and your usage history. Files you uploaded are removed from storage, not merely
             unlinked. It cannot be undone.
           </p>
           <p>
             <strong className="text-slate-300">One thing is kept, de-identified.</strong> We
             retain a technical record that a curriculum was generated — how long it took,
             which model, how many milestones, and whether it succeeded. It is used to tell
-            whether Bola is getting better or worse at building courses. Your topic and the
+            whether Bola is getting better or worse at building them. Your topic and the
             generated content are erased from it, and it is no longer linked to you or your
             email.
           </p>

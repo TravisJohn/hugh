@@ -81,6 +81,10 @@ jobs:
         run: docker exec "${{ job.services.postgres.id }}" createdb -U postgres hugh_061_topic_requests_test
       - name: Test that topic requests are server-written and leave with the account
         run: docker exec "${{ job.services.postgres.id }}" psql -U postgres -d hugh_061_topic_requests_test -f /tmp/hugh-s1/tests/061_topic_requests.sql
+      - name: Create disposable meter-answers database
+        run: docker exec "${{ job.services.postgres.id }}" createdb -U postgres hugh_065_meter_answers_test
+      - name: Test that meter answers are server-only and leave with the account
+        run: docker exec "${{ job.services.postgres.id }}" psql -U postgres -d hugh_065_meter_answers_test -f /tmp/hugh-s1/tests/065_meter_answers.sql
       - name: Create disposable usage-release database
         run: docker exec "${{ job.services.postgres.id }}" createdb -U postgres hugh_062_usage_release_test
       - name: Test that a logged call gives back its own reservation, under a real race

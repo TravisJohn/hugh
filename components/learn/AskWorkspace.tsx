@@ -10,6 +10,8 @@ interface Props {
   goalId:          string;
   milestoneId?:    string;
   milestoneTitle?: string;
+  /** Where saving a session leads, when that isn't the board. */
+  returnTo?:       string;
 }
 
 /**
@@ -17,7 +19,7 @@ interface Props {
  * The checklist is a self-assessment the learner ticks off manually — it does
  * not depend on the chat, so the two panes are independent.
  */
-export default function AskWorkspace({ topic, goalId, milestoneId, milestoneTitle }: Props) {
+export default function AskWorkspace({ topic, goalId, milestoneId, milestoneTitle, returnTo }: Props) {
   // Bridge between the two independent panes: the rail calls this to drop a
   // learning point into the chat composer, which registers the handler.
   const insertRef = useRef<((text: string) => void) | null>(null);
@@ -40,6 +42,7 @@ export default function AskWorkspace({ topic, goalId, milestoneId, milestoneTitl
         milestoneId={milestoneId}
         milestoneTitle={milestoneTitle}
         insertRef={insertRef}
+        returnTo={returnTo}
       />
 
       {milestoneId && milestoneTitle && (

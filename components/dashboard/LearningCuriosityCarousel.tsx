@@ -413,7 +413,7 @@ export default function LearningCuriosityCarousel({ courseIds, onChooseCourse }:
         Start with a little curiosity.
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-slate-400">
-        Watch an idea unfold, then open its course.
+        Watch an idea unfold, then open its topic.
       </p>
 
       <div className="mt-5" aria-live={autoPlaying ? "off" : "polite"} aria-atomic="true">
@@ -504,7 +504,7 @@ export default function LearningCuriosityCarousel({ courseIds, onChooseCourse }:
       </div>
 
       <p className="mt-4 text-xs leading-relaxed text-slate-500">
-        {slides.length} of Bola&apos;s courses, one idea each. Every course is in the list.
+        {slides.length} of Bola&apos;s topics, one idea each. Every topic is in the list.
       </p>
     </div>
   );

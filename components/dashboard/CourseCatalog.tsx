@@ -31,19 +31,13 @@ const DURATIONS = [
   { label: "3 months", days: 90 },
 ] as const;
 
-/** At most two publishers by name, so a row stays one line. */
-function publisherLine(publishers: readonly string[]): string {
-  if (publishers.length <= 2) return publishers.join(" and ");
-  return `${publishers.slice(0, 2).join(", ")} and ${publishers.length - 2} more`;
-}
-
 export default function CourseCatalog({ groups, selection, onSelect, onGoalCreated }: Props) {
   const open = groups.find(g => g.group.id === selection.groupId) ?? null;
 
   return (
     <section>
       <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300/80">
-        Courses
+        Topics
       </p>
       {open
         ? <GroupView group={open} selectedPackId={selection.packId} onSelect={onSelect} onGoalCreated={onGoalCreated} />
@@ -55,14 +49,14 @@ export default function CourseCatalog({ groups, selection, onSelect, onGoalCreat
 function GroupList({ groups, onSelect }: { groups: CatalogGroup[]; onSelect: Props["onSelect"] }) {
   return (
     <>
-      <h2 className="text-2xl font-semibold tracking-tight text-slate-100">Choose a course</h2>
+      <h2 className="text-2xl font-semibold tracking-tight text-slate-100">Browse topics</h2>
       <p className="mt-2 text-sm leading-relaxed text-slate-400">
-        Every course follows a source-checked syllabus. Pick a group to see its courses.
+        Open anything, in any order. Pick a group to see what&apos;s in it.
       </p>
       {groups.length === 0 ? (
         // An empty list can only mean an empty catalog: a broken course is
         // listed as broken, never dropped (lib/packs/catalog.ts).
-        <p className="mt-5 text-sm text-slate-500">No courses are available right now.</p>
+        <p className="mt-5 text-sm text-slate-500">No topics are available right now.</p>
       ) : (
         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {groups.map(({ group, listings }) => (
@@ -79,8 +73,8 @@ function GroupList({ groups, onSelect }: { groups: CatalogGroup[]; onSelect: Pro
               <span className="mt-1 text-xs leading-relaxed text-slate-400">{group.blurb}</span>
               <span className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
                 {group.path && <Route size={11} className="text-emerald-300/80" />}
-                {listings.length} {listings.length === 1 ? "course" : "courses"}
-                {group.path && " · a path, in order"}
+                {listings.length} {listings.length === 1 ? "topic" : "topics"}
+                {group.path && " · each builds on the last"}
               </span>
             </button>
           ))}
@@ -156,7 +150,7 @@ function CourseRow({ listing, step, selected, onToggle, onGoalCreated }: {
       });
       const data = await res.json().catch(() => ({})) as { goal?: LearningGoal; error?: string };
       if (!res.ok || !data.goal) {
-        setError(data.error ?? "Bola could not start this course. Nothing was saved — try again.");
+        setError(data.error ?? "Bola could not open this topic. Nothing was saved — try again.");
         return;
       }
       onGoalCreated(data.goal);
@@ -187,7 +181,7 @@ function CourseRow({ listing, step, selected, onToggle, onGoalCreated }: {
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-slate-100">{course.subject}</span>
           <span className="block truncate text-xs text-slate-400">
-            {course.cardCount} cards · checked against {publisherLine(course.publishers)}
+            {course.cardCount} short cards
           </span>
         </span>
         <ChevronRight size={15} className={`shrink-0 text-slate-500 transition-transform ${selected ? "rotate-90" : ""}`} />
@@ -218,7 +212,7 @@ function CourseRow({ listing, step, selected, onToggle, onGoalCreated }: {
               className="ml-auto flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-emerald-500 disabled:opacity-60"
             >
               {starting && <Loader2 size={12} className="animate-spin" />}
-              {error ? "Try again" : "Start course"}
+              {error ? "Try again" : "Start"}
             </button>
           </div>
           {error && <p className="mt-2 text-xs text-red-300">{error}</p>}
@@ -233,7 +227,7 @@ function BrokenCourse({ packId, problem }: { packId: string; problem: string }) 
     <div className="flex items-start gap-3 rounded-2xl border border-red-500/30 bg-red-500/5 px-4 py-2.5">
       <AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" />
       <div>
-        <p className="text-sm font-semibold text-slate-200">{packId} can&apos;t be started</p>
+        <p className="text-sm font-semibold text-slate-200">{packId} can&apos;t be opened</p>
         <p className="mt-0.5 text-xs text-slate-400">{problem}</p>
       </div>
     </div>

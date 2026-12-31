@@ -9715,3 +9715,25 @@ staying in accounting and worries AI will replace them.
 
 Not checked: a real Ask reply with the new instructions, and mastery with a real account.
 Waiting on Travis: two or three sentences about their time in accounting.
+
+## 2026-12-31 - The meter and the shelf (step 1 of PRD-meter.md)
+
+Travis: learning should not follow an order, a schedule or a syllabus. `/home` now asks five
+questions about how someone works, places them between traditional and modern, and suggests
+up to six things to try. Built on `feat/meter-shelf`, separate from PR 51.
+
+- **No AI in it.** Questions, meter and suggestions are fixed rules in `lib/meter/`.
+- **One card opens on its own.** `/open/...` reuses the learner's board, or builds one through
+  the existing track build the first time. No fourth build path.
+- **It remembers:** "Tried" when a card is opened, "Done" for a finished case, "Proved" after
+  mastery. Proving is an optional link once a session is saved, on a computer only.
+- **"See everything"** (`/home/everything`) holds the old grid.
+- **School words are gone from every screen,** and Boa is told not to say them. A test holds it.
+- **Picks differ from the plan's first list.** The Fraud Spike is rated hard, so it is held back
+  from the traditional end. The Summer Slump, Pick a fair sample, When the average misleads and
+  What "accurate" can hide were added so everyone gets six.
+- **Migration 065** adds `meter_answers`. NOT applied yet. Without it `/home` says the answers
+  could not be read and still works. 063 and 064 belong to unmerged branches.
+
+Checked with example data at four screen sizes, and the failure paths by script. Not checked:
+the pages signed in with a real account, or a real reply from Boa.

@@ -412,7 +412,7 @@ export default function KanbanBoard({
               <div>
                 <p className="flex items-center gap-1.5 text-sm font-semibold text-amber-300">
                   <Medal size={15} className="text-amber-400" />
-                  {growth === 1 ? "Course mastered!" : "Mastered!"}
+                  {growth === 1 ? "All mastered!" : "Mastered!"}
                 </p>
                 {toastTitle && (
                   <p className="mt-0.5 max-w-[220px] truncate text-xs text-amber-500/70">{toastTitle}</p>

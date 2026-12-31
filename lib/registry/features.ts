@@ -120,6 +120,22 @@ export interface FeatureDefinition {
  */
 export const FEATURES: readonly FeatureDefinition[] = [
   {
+    id:    "meter",
+    label: "Meter and shelf",
+    kind:  "learner",
+    blurb: "Five questions about how someone works, then up to six things to try. Opens one card at a time.",
+    routes: ["/home", "/open/[packId]/[conceptId]"],
+    apiRoutes: ["meter"],
+    libDirs:       ["meter"],
+    componentDirs: ["meter"],
+    tables: ["meter_answers", "milestones", "learning_goals", "milestone_entries", "case_attempts", "code_drill_attempts"],
+    usageFeatures: [],
+    activityFeatures: [],
+    operations: [],
+    spendsTokens: false,
+    tests: 3,
+  },
+  {
     id:    "learn",
     label: "Learn",
     kind:  "learner",
@@ -157,7 +173,7 @@ export const FEATURES: readonly FeatureDefinition[] = [
       "track.summary", "topic.gate", "answers.forget",
     ],
     spendsTokens: true,
-    tests: 35,
+    tests: 36,
   },
   {
     id:    "ask",
@@ -452,9 +468,9 @@ export const FEATURES: readonly FeatureDefinition[] = [
     id:    "shell",
     label: "App shell",
     kind:  "internal",
-    blurb: "Landing page, sign-in, the activity grid, and the gate pages.",
+    blurb: "Landing page, sign-in, the See everything grid, and the gate pages.",
     routes: [
-      "/", "/home", "/(auth)/login", "/(auth)/signup",
+      "/", "/home/everything", "/(auth)/login", "/(auth)/signup",
       "/pending", "/blocked", "/privacy",
     ],
     apiRoutes: ["auth/self-approve"],

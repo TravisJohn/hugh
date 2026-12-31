@@ -20,6 +20,9 @@ export default async function StudyAskPage({ params, searchParams }: Props) {
   const sp          = await searchParams;
   const urlMilestone   = typeof sp.milestone   === "string" ? sp.milestone.trim()   : null;
   const urlMilestoneId = typeof sp.milestoneId === "string" ? sp.milestoneId.trim() : null;
+  // Opened on its own from the shelf (lib/tracker/openCard.ts), so there is no
+  // board or wider subject on screen, and the way back is the shelf.
+  const fromShelf      = sp.from === "shelf";
 
   const supabase = await createClient();
   const { user } = await verifyUserAccess(supabase);
@@ -61,7 +64,7 @@ export default async function StudyAskPage({ params, searchParams }: Props) {
   }
 
   const initial   = (user.email ?? "").split("@")[0]?.[0]?.toUpperCase() ?? "?";
-  const chatTopic = focusTitle ? `${g.topic}: ${focusTitle}` : g.topic;
+  const chatTopic = !focusTitle ? g.topic : fromShelf ? focusTitle : `${g.topic}: ${focusTitle}`;
 
   return (
     <>
@@ -75,12 +78,12 @@ export default async function StudyAskPage({ params, searchParams }: Props) {
           <div className="animate-breathe-delayed absolute bottom-0 right-0 h-[600px] w-[600px] translate-x-1/3 translate-y-1/3 rounded-full bg-sky-500/8 blur-3xl" />
         </div>
 
-        {/* Header — back goes to the tracker board */}
+        {/* Header — back goes where the learner came from */}
         <header className="relative flex shrink-0 items-center justify-between border-b border-slate-800 px-3 py-2 sm:px-6 sm:py-3">
           <div className="flex items-center gap-3">
             <Link
-              href={`/study/${goalId}/track`}
-              aria-label="Back to the track board"
+              href={fromShelf ? "/home" : `/study/${goalId}/track`}
+              aria-label={fromShelf ? "Back to your suggestions" : "Back to the track board"}
               className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:text-slate-200 hover:bg-slate-800 transition-colors"
             >
               <ArrowLeft size={16} />
@@ -107,7 +110,7 @@ export default async function StudyAskPage({ params, searchParams }: Props) {
             <span className="rounded-full bg-violet-900/50 px-2.5 py-0.5 text-xs font-semibold text-violet-300 truncate max-w-xs">
               {focusTitle}
             </span>
-            {urlMilestone && (
+            {urlMilestone && !fromShelf && (
               <Link
                 href={`/study/${goalId}/ask`}
                 className="ml-auto shrink-0 text-xs text-slate-600 hover:text-slate-400 transition-colors flex items-center gap-1"
@@ -125,6 +128,7 @@ export default async function StudyAskPage({ params, searchParams }: Props) {
           goalId={goalId}
           milestoneId={focusId ?? undefined}
           milestoneTitle={focusTitle ?? undefined}
+          returnTo={fromShelf ? "/home" : undefined}
         />
 
       </div>

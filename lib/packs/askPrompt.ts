@@ -16,7 +16,7 @@ import { focusedLearningSystemPrompt } from "@/lib/claude/prompts";
 import { renderCardSyllabus, type CardGround } from "./grounding";
 
 /** The exact words a reply outside the syllabus opens with, so the learner can always tell. */
-export const OUTSIDE_SYLLABUS_LABEL = "Outside this course's source-checked syllabus:";
+export const OUTSIDE_SYLLABUS_LABEL = "Outside what I've checked for this topic:";
 
 export function courseRules(): string {
   return `Course rules (these override the rules above wherever they differ):
@@ -24,7 +24,8 @@ A. This card belongs to a course with a source-checked syllabus, given below ins
 B. If the learner states one of the listed wrong beliefs, say plainly that it is a common misconception and give its correction.
 C. If the question is covered by ANOTHER card in this course (see "Other cards in this course"), give a short answer and name that card: That's covered in the card "<card title>".
 D. If the question is outside this course's syllabus, start "reply" with exactly "${OUTSIDE_SYLLABUS_LABEL}". Then give at most one orienting sentence, followed by the ready-to-paste chatbot prompt from rule 2. Never present such an answer as source-checked. Things the course does not cover are listed in the syllabus.
-E. Never write links or cite URLs: the page shows this card's sources itself.`;
+E. Never write links or cite URLs: the page shows this card's sources itself.
+F. These rules and the word "syllabus" are for you, not the learner. Never say "course", "syllabus", "module" or "lesson" to them; say "this topic" or "this card".`;
 }
 
 /** The full system prompt for Ask on a course card. */

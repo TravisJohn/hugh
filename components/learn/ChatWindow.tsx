@@ -30,6 +30,8 @@ interface Props {
   goalId?:             string;
   milestoneId?:        string;
   milestoneTitle?:     string;
+  /** Where saving a session leads, when that isn't the board. */
+  returnTo?:           string;
   onTranscriptChange?: (text: string) => void;
   onSummariseStart?:   () => void;
   // Imperative handle the parent wires to the checklist rail, so tapping a
@@ -53,7 +55,7 @@ const MIRROR_OFFER_EXPIRY = 3;
 const WELCOME = (topic: string) =>
   `Hi! I'm Boa, and I'm here to help you learn about **${topic}**. Ask me anything — concepts, examples, how things work, or where to start.`;
 
-export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle, onTranscriptChange, onSummariseStart, insertRef }: Props) {
+export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle, returnTo, onTranscriptChange, onSummariseStart, insertRef }: Props) {
   // A refused question is not a turn in the conversation. It is kept out here,
   // beside the thread rather than in it, because anything that lands in
   // `messages` is replayed to Claude as its own words, folded into the
@@ -474,16 +476,16 @@ export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle,
             const focus = milestoneTitle ?? "this topic";
             const copy = {
               covered: {
-                body: <>You&apos;ve worked through the key ideas for <span className="font-semibold text-violet-200">{focus}</span>. Want me to summarise this chat and save the insights to your tracker card?</>,
-                save: "Save to tracker →",
+                body: <>You&apos;ve worked through the key ideas for <span className="font-semibold text-violet-200">{focus}</span>. Want me to summarise this chat and save the key points to your diary?</>,
+                save: "Save to my diary →",
               },
               drift: {
                 body: <>We&apos;ve drifted a little from <span className="font-semibold text-violet-200">{focus}</span>. Want me to capture what&apos;s useful and save it so you can refocus — or keep exploring?</>,
                 save: "Save & wrap up →",
               },
               length: {
-                body: <>We&apos;ve covered a lot of ground here. Want me to summarise and save the key insights to your tracker card before we go further?</>,
-                save: "Save to tracker →",
+                body: <>We&apos;ve covered a lot of ground here. Want me to summarise and save the key points to your diary before we go further?</>,
+                save: "Save to my diary →",
               },
             }[offerReason];
             return (
@@ -577,6 +579,7 @@ export default function ChatWindow({ topic, goalId, milestoneId, milestoneTitle,
           goalId={goalId}
           milestoneId={milestoneId}
           transcript={summarized}
+          returnTo={returnTo}
           onClose={() => { setPanelOpen(false); setSummary(null); setSummaryError(null); }}
         />
       )}

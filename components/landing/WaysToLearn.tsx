@@ -3,7 +3,7 @@ import askShot from "@/public/landing/ask.webp";
 import caseShot from "@/public/landing/case.webp";
 import drillShot from "@/public/landing/drill.webp";
 import proveShot from "@/public/landing/prove.webp";
-import { COURSE_COUNT } from "@/lib/brand/chatter";
+import { TOPIC_COUNT } from "@/lib/brand/chatter";
 
 interface Way {
   title: string;
@@ -17,12 +17,12 @@ interface Way {
 /**
  * The ways to learn that are live today (PRD-bola.md). The pictures are the
  * app's own screens with example words in them, and the page says so. Nothing
- * here may suggest a course or case about accounting itself: none exists yet.
+ * here may suggest a topic or case about accounting itself: none exists yet.
  */
 const WAYS: readonly Way[] = [
   {
     title:  "Talk it through with Boa",
-    blurb:  `Pick one of ${COURSE_COUNT} courses and ask away. She explains data and AI in plain language, with examples from work you know. Every syllabus is checked against real sources.`,
+    blurb:  `Pick one of ${TOPIC_COUNT} topics and ask away. She explains data and AI in plain language, with examples from work you know.`,
     accent: "text-sky-300",
     shot:   askShot,
     alt:    "A chat with Boa about whether to delete an unusually large expense claim. She says to find out how it got there first.",

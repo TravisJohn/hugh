@@ -33,7 +33,7 @@ the product.** Its voice (`/api/tts`, `lib/personas.ts`, `useAudioPlayer`,
 
 `/learn` — a second, standalone "Focused Learning" chat with its own topic
 picker — was deleted on 2026-08-31 for the same reason. Nothing in the app
-linked to it (the `/home` grid points at `/home/learn`), so it was reachable
+linked to it (the activity grid points at `/home/learn`), so it was reachable
 only by typing the URL, and a session saved from it created a `tracks` row with
 no `goal_id` — which the board page can never find, because it looks a track up
 BY its goal. Do not reintroduce a chat surface outside `/study/[goalId]/ask`.
@@ -42,8 +42,10 @@ BY its goal. Do not reintroduce a chat surface outside `/study/[goalId]/ask`.
 ### The surfaces
 | Route | What it is |
 |---|---|
-| `/home` | Activity grid — the logged-in landing page |
-| `/home/learn` → `/study/[goalId]` | Choose a course (one group at a time), then the goal's Kanban track |
+| `/home` | The meter and the shelf: five questions the first time, then up to six things to try. The logged-in landing page |
+| `/open/[packId]/[conceptId]` | Opens one card straight to Boa, building its board quietly the first time |
+| `/home/everything` | See everything — the grid of every surface |
+| `/home/learn` → `/study/[goalId]` | Browse topics (one group at a time), then the goal's Kanban track |
 | `/study/[goalId]/ask` | Ask Hugh — tutor chat, diary, focus timer |
 | `/review/[milestoneId]` | Diary-grounded review quiz |
 | `/mastery/[milestoneId]` | Prove mastery out loud (scripted, or Realtime voice behind a flag) |
@@ -193,7 +195,8 @@ app/                        # Pages and API routes only — no business logic he
   api/                      # admin · architecture · auth · cases · cloud · code
                             # dashboard · learn · notes · tracker · tts
   (auth)/                   # login, signup
-  home/                     # activity grid + /home/learn topic picker
+  home/                     # meter + shelf, /home/everything grid, /home/learn topics
+  open/                     # opens one card from the shelf
   study/[goalId]/           # track board, ask page
   review/ · mastery/        # milestone review quiz, prove-mastery
   code/ · cases/ · cloud/ · notes/ · admin/
@@ -323,6 +326,13 @@ component or a route that imports `server-only`. See `lib/notes/layout.ts`,
   `packId:conceptId`. Grounding keys off it, so no learner grant ever includes
   it. Never ground a card in `learning_goals.pack_id`: learners can write
   `learning_goals`, so that column is display only.
+- **The meter suggests, it never blocks** (PRD-meter.md). `lib/meter/` holds the
+  questions, the scoring and the hand-picked shelf: fixed rules, no model call.
+  Answers live in `meter_answers` (migration 065), server-only, latest only.
+  A new shelf item goes in `PICKS`, and a test checks it opens something real.
+  Something still being made goes in `COMING`, never in `PICKS`.
+- **Learners never read "course" or "syllabus".** The code uses those words for
+  what a pack is; a screen says "topic" (`lib/brand/schoolWords.test.ts`).
 - **A course card is judged against its syllabus.** `lib/packs/grounding.ts`
   is the one place a card's pack is read. Ask (`learn/chat`, given the
   card's `milestoneId`), scripted mastery, the Realtime reflection, the diary

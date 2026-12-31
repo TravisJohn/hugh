@@ -133,8 +133,8 @@ function parse(kind: TextRoute, value: unknown): TextBodies[TextRoute] {
       // A course start carries no free text at all: a catalog id and a date.
       if ("packId" in b) {
         fields(b, ["packId", "end_date"]);
-        const packId = string(b.packId, "Course", 64);
-        if (!PACK_ID.test(packId)) throw new TextInputError("Course must be a catalog id.");
+        const packId = string(b.packId, "Topic", 64);
+        if (!PACK_ID.test(packId)) throw new TextInputError("Topic must be a catalog id.");
         return { packId, end_date: endDate(b) };
       }
       fields(b, ["topic", "answers", "end_date"]);

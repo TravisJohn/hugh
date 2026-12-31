@@ -29,10 +29,12 @@ interface Props {
   milestoneId?: string;
   /** The session itself, stored alongside the entry so it can be re-read. */
   transcript?:  TranscriptMessage[];
+  /** Where to go once saved, when that isn't the board. */
+  returnTo?:    string;
   onClose:      () => void;
 }
 
-export default function SummaryPanel({ topic, data, error, loading, goalId, milestoneId, transcript, onClose }: Props) {
+export default function SummaryPanel({ topic, data, error, loading, goalId, milestoneId, transcript, returnTo, onClose }: Props) {
   const router = useRouter();
   const [saving, setSaving]       = useState(false);
   const [saved, setSaved]         = useState(false);
@@ -94,9 +96,11 @@ export default function SummaryPanel({ topic, data, error, loading, goalId, mile
       }
       setSaved(true);
 
-      // Navigate back to the tracker and pulse the updated card
+      // Back to where they came from: the shelf, or the board with the card pulsing.
       const pulseId = result.milestoneId ?? milestoneId;
-      if (goalId && pulseId) {
+      if (returnTo) {
+        setTimeout(() => router.push(returnTo), 800);
+      } else if (goalId && pulseId) {
         setTimeout(() => router.push(`/study/${goalId}/track?pulse=${pulseId}`), 800);
       }
     } catch {
@@ -188,11 +192,11 @@ export default function SummaryPanel({ topic, data, error, loading, goalId, mile
             }`}
           >
             {saved ? (
-              <><CheckCircle2 size={15} /> Saved — returning to tracker…</>
+              <><CheckCircle2 size={15} /> Saved. Taking you back…</>
             ) : saving ? (
               <><Loader2 size={15} className="animate-spin" /> Saving…</>
             ) : (
-              <><BookMarked size={15} /> Save to Tracker</>
+              <><BookMarked size={15} /> Save to my diary</>
             )}
           </button>
           {!saved && (

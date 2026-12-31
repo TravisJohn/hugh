@@ -18,4 +18,4 @@ export function canUsePackLearn(profile: PackLearnProfile | null | undefined): b
 }
 
 /** What a refused account is told, the same from every route that starts or rebuilds a course. */
-export const PACK_ACCESS_REFUSED = "This account can't start a course right now.";
+export const PACK_ACCESS_REFUSED = "This account can't open new topics right now.";

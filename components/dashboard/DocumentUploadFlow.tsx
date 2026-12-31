@@ -278,7 +278,7 @@ export default function DocumentUploadFlow({ endDate, initialFile, onGoalCreated
 
         <div>
           <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-slate-600">
-            Course topic (from your document — edit if needed)
+            Topic (from your document — edit if needed)
           </p>
           <input
             type="text"
@@ -304,7 +304,7 @@ export default function DocumentUploadFlow({ endDate, initialFile, onGoalCreated
 
         {truncated && (
           <p className="text-xs text-amber-400/80">
-            Your document was long — Bola used the first portion of it to scope this course.
+            Your document was long — Bola used the first portion of it to choose this topic.
           </p>
         )}
 
@@ -360,7 +360,7 @@ export default function DocumentUploadFlow({ endDate, initialFile, onGoalCreated
           <>
             <Upload size={22} className="text-slate-500" />
             <span className="text-sm text-slate-300">Upload a PDF, DOCX, or HTML file</span>
-            <span className="text-xs text-slate-600">A job description, syllabus, or textbook chapter works well</span>
+            <span className="text-xs text-slate-600">A job description or a textbook chapter works well</span>
           </>
         )}
         <input

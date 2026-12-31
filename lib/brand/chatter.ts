@@ -5,7 +5,7 @@
 //
 // Every line must be true today, for someone who has just signed up: Notes is off
 // for new accounts, so she does not offer it. Do not let her promise accounting
-// courses, or anything else that has not shipped, and keep COURSE_COUNT equal to the catalog
+// topics, or anything else that has not shipped, and keep TOPIC_COUNT equal to the catalog
 // (a test holds it).
 
 import { MASCOT_NAME, PRODUCT } from "./edition";
@@ -23,7 +23,7 @@ export interface Line {
   big?: boolean;
 }
 
-export const COURSE_COUNT = 16;
+export const TOPIC_COUNT = 16;
 
 /** The most a bubble holds without outgrowing the space kept for it. */
 export const MAX_CHARS: Record<Tone, number> = { say: 105, shout: 30, whisper: 80, think: 80, code: 32 };
@@ -32,8 +32,8 @@ export const MAX_BIG_CHARS = 30;
 export const CHATTER: readonly Line[] = [
   { tone: "say",     mood: "hello",       big: true, text: `Hey, my name is ${MASCOT_NAME}!` },
   { tone: "say",     mood: "starstruck",  text: `Welcome to ${PRODUCT}! I'm so excited to learn data and AI with you.` },
-  { tone: "shout",   mood: "celebrating", big: true, text: `${COURSE_COUNT} courses!` },
-  { tone: "say",     mood: "idle",        text: "Statistics, forecasting, how AI models learn. Every syllabus is checked against real sources." },
+  { tone: "shout",   mood: "celebrating", big: true, text: `${TOPIC_COUNT} topics!` },
+  { tone: "say",     mood: "idle",        text: "Statistics, forecasting, how AI models learn. Take them in any order you like." },
   { tone: "think",   mood: "thinking",    text: "Hmm... what does a p\u2011value actually tell you?" },
   { tone: "say",     mood: "hello",       text: "Ask me! We chat it through until it clicks. That's sort of my whole thing." },
   { tone: "whisper", mood: "sideEye",     text: "psst... there are no silly questions in here" },
@@ -43,7 +43,7 @@ export const CHATTER: readonly Line[] = [
   { tone: "say",     mood: "hello",       text: "Oh, that's a business case. You make the call, then see what an expert would do." },
   { tone: "whisper", mood: "puppyEyes",   text: "now explain it back to me? in your own words? pretty please?" },
   { tone: "say",     mood: "smug",        text: "That's how you prove you've got it. Nodding along doesn't count!" },
-  { tone: "say",     mood: "celebrating", text: "Master a card and my little plant grows. Finish the course and it flowers!" },
+  { tone: "say",     mood: "celebrating", text: "Master a card and my little plant grows. Master them all and it flowers!" },
   { tone: "think",   mood: "puzzled",     text: "What on earth is Redshift? Oh, I've got a cloud guide for that." },
   { tone: "say",     mood: "awkward",     text: "Debits and credits? You've got those. I'm here for the data bit." },
   { tone: "whisper", mood: "asleep",      text: "there's a focus timer too... on your break, I nap... zzz" },
@@ -65,7 +65,7 @@ export const POKED: Record<FunnyFace, Line> = {
 
 /** All she has to say, for a screen reader: the moving bubble is hidden from it. */
 export const INTRODUCTION =
-  `Hey, my name is ${MASCOT_NAME}! Welcome to ${PRODUCT}. Choose from ${COURSE_COUNT} source-checked courses, ` +
+  `Hey, my name is ${MASCOT_NAME}! Welcome to ${PRODUCT}. Choose from ${TOPIC_COUNT} topics, ` +
   "ask me anything about them, practise with timed Python and SQL drills, and work through business cases.";
 
 const TYPE_MS: Record<Tone, number> = { say: 34, shout: 48, whisper: 52, think: 44, code: 58 };

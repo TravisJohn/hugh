@@ -24,7 +24,7 @@ const GROUPS = [
   {
     id:     "stats-foundations",
     label:  "Statistics foundations",
-    blurb:  "Seven courses in order, from describing data to testing what it shows.",
+    blurb:  "From describing data to testing what it shows.",
     path:   true,
     region: "stats",
   },

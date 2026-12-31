@@ -17,7 +17,7 @@ const fredoka = Fredoka({
 });
 
 const DESCRIPTION =
-  "A growing set of light learning apps for accountants who want to get comfortable with data and AI. Talk it through with Boa, on source-checked courses, and prove it in your own words.";
+  "A growing set of light learning apps for accountants who want to get comfortable with data and AI. Pick what looks useful, talk it through with Boa, and prove it in your own words.";
 
 export const metadata: Metadata = {
   title: `${EDITION.name}: learn data and AI by conversation`,

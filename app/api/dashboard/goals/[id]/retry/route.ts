@@ -157,7 +157,7 @@ export async function POST(
       .single();
     if (profileError) {
       logSafeError("goals/retry course access", profileError);
-      return NextResponse.json({ error: "Bola couldn't check course access right now. Please try again." }, { status: 503 });
+      return NextResponse.json({ error: "Bola couldn't check your account right now. Please try again." }, { status: 503 });
     }
     if (!canUsePackLearn(profile)) {
       return NextResponse.json({ error: PACK_ACCESS_REFUSED }, { status: 403 });

@@ -179,7 +179,7 @@ export default function DashboardPanel({ initialGoals, groups, initialSelection 
 
       {goals.length === 0 && (
         <p className="text-sm text-slate-700 italic">
-          Your library is empty — start a course above.
+          Your library is empty. Open a topic above.
         </p>
       )}
       </div>

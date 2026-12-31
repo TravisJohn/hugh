@@ -1,7 +1,8 @@
 // ── How long Hugh keeps things that are not the learner's own work ──────────
 //
 // The policy (decided 2026-09-17): what a learner made — diary, tracks, notes,
-// Monitor documents, and the 5-whys answers in `goal_answers` — is kept until
+// Monitor documents, the 5-whys answers in `goal_answers`, and the latest meter
+// answers in `meter_answers` — is kept until
 // they delete it. Only material that was temporary by design, or that records
 // what the system did rather than what the learner wrote, expires.
 //
