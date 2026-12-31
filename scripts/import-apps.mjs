@@ -3,7 +3,8 @@
 //   npm run apps:import              every app
 //   npm run apps:import -- dosage    just the ones named
 //
-// Each app lives in its own folder beside this repository (or in APPS_SOURCE) and
+// Each app lives in its own folder beside this repository, or in a folder APPS_SOURCE
+// names (several are separated as in PATH: ";" on Windows, ":" elsewhere). That folder
 // stays the one place it is edited; public/apps/ is a built copy, never edited by hand.
 // It only reads those folders. This repository is public, so whatever is copied here is
 // published: leave out private pages, and anything Travis may not redistribute.
@@ -11,21 +12,24 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { delimiter, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const OUT = join(ROOT, "public", "apps");
 
-/** The folder holding the apps: APPS_SOURCE, or the nearest one above this repository that has them. */
-function findSource() {
-  if (process.env.APPS_SOURCE) return resolve(process.env.APPS_SOURCE);
+/** The folders holding the apps: APPS_SOURCE, or the nearest one above this repository that has them. */
+function findSources() {
+  if (process.env.APPS_SOURCE) return process.env.APPS_SOURCE.split(delimiter).filter(Boolean).map(dir => resolve(dir));
   for (let dir = dirname(resolve(ROOT)); dir !== dirname(dir); dir = dirname(dir)) {
-    if (existsSync(join(dir, "Math Primers"))) return dir;
+    if (existsSync(join(dir, "Math Primers"))) return [dir];
   }
   throw new Error("Can't find the apps. Set APPS_SOURCE to the folder that holds them.");
 }
-const SOURCE = findSource();
+const SOURCES = findSources();
+
+/** Where an app's own folder is, or undefined if none of the source folders has it. */
+const sourceOf = folder => SOURCES.map(dir => join(dir, folder)).find(path => existsSync(path));
 
 const files = dir => readdirSync(dir, { recursive: true })
   .map(name => join(dir, String(name)))
@@ -43,21 +47,22 @@ function edit(path, changes) {
 }
 
 function vite(folder) {
-  return (id, out) => {
-    const from = join(SOURCE, folder);
+  return Object.assign((id, out) => {
+    const from = sourceOf(folder);
     execFileSync(process.execPath, [
       join(from, "node_modules", "vite", "bin", "vite.js"), "build",
       `--base=/apps/${id}/`, "--outDir", out, "--emptyOutDir", "--logLevel", "error",
     ], { cwd: from, stdio: "inherit" });
-  };
+  }, { folder });
 }
 
 function copy(folder, names) {
-  return (_id, out) => {
+  return Object.assign((_id, out) => {
+    const source = sourceOf(folder);
     mkdirSync(out, { recursive: true });
-    if (!names) return cpSync(join(SOURCE, folder), out, { recursive: true });
-    for (const [from, to = from] of names) cpSync(join(SOURCE, folder, from), join(out, to), { recursive: true });
-  };
+    if (!names) return cpSync(source, out, { recursive: true });
+    for (const [from, to = from] of names) cpSync(join(source, from), join(out, to), { recursive: true });
+  }, { folder });
 }
 
 /**
@@ -66,7 +71,7 @@ function copy(folder, names) {
  */
 function duckdbFromCdn(folder) {
   return async (id, out) => {
-    const { version } = JSON.parse(readFileSync(join(SOURCE, folder, "node_modules/@duckdb/duckdb-wasm/package.json"), "utf8"));
+    const { version } = JSON.parse(readFileSync(join(sourceOf(folder), "node_modules/@duckdb/duckdb-wasm/package.json"), "utf8"));
     const sha = bytes => createHash("sha256").update(bytes).digest("hex");
     for (const wasm of files(out).filter(path => path.endsWith(".wasm"))) {
       const name = relative(join(out, "assets"), wasm);
@@ -160,6 +165,14 @@ if (unknown.length > 0) throw new Error(`No such app: ${unknown.join(", ")}. Kno
 
 for (const id of asked.length > 0 ? asked : Object.keys(APPS)) {
   const out = join(OUT, id);
+  const { folder } = APPS[id][0];
+  if (!sourceOf(folder)) {
+    // Checked before anything is deleted, so an app kept elsewhere never loses its copy.
+    const missing = `${id}: "${folder}" is not in ${SOURCES.join(" or ")}. Add the folder that holds it to APPS_SOURCE.`;
+    if (asked.length > 0) throw new Error(missing);
+    console.warn(`${missing} Its copy was left as it is.`);
+    continue;
+  }
   rmSync(out, { recursive: true, force: true });
   try {
     for (const step of APPS[id]) await step(id, out);

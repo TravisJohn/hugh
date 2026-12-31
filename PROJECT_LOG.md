@@ -9738,3 +9738,16 @@ above. The accounting idea is a separate, parked app.
 Checked: every card, each copied app at laptop and phone size, and the Python and SQL engines
 starting. Not checked: signed-in pages with a real account, or Sleep Voyager on a real phone.
 Known: Code Ninja's Pattern Reps page is too wide for a phone; that is fixed in its own folder.
+
+## 2026-12-31 - Four more apps on the shelf
+
+Built with Codex and approved by Travis. The shelf goes from 15 apps to 19.
+
+- **MathLab** brings five experiments together under one card. Each lesson links back to its menu.
+- **Agentic Discipline** walks through seven AI design problems. **AWS Toolkit** simulates data
+  pipelines using sample retail data. **Interactive Graphs** is the sales clock and checkout
+  experiment only; the other Loop Lab files are left out.
+- All four run in the browser without an account or any new outside service.
+- **The importer takes more than one source folder.** Two of the new apps are kept apart from the
+  rest, and a plain `npm run apps:import` deleted MathLab's copy and stopped. APPS_SOURCE can now
+  list several folders, and an app whose source is not found keeps the copy it has.
