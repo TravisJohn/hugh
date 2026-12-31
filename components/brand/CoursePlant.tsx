@@ -1,6 +1,6 @@
-// ── CoursePlant — a course's progress, as the plant from Hugh's tray ─────────
+// ── CoursePlant — a course's progress, as the plant from her coils ───────────
 
-import { courseGrowth } from "@/lib/brand/hugh";
+import { courseGrowth } from "@/lib/brand/mascot";
 import { PlantDrawing, Pot } from "./PlantDrawing";
 
 interface Props {

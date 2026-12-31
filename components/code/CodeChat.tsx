@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { DrillLang } from "@/types/code";
 import { X, Send, Loader2, Code2, Type, Pin, Check } from "lucide-react";
 import CmEditor from "./CmEditor";
-import HughMascot from "@/components/brand/HughMascot";
+import Mascot from "@/components/brand/Mascot";
 
 /** The drill card the chat is grounded on — used for context + as the pin target. */
 export interface ChatCard { id: string; task: string; solution: string }
@@ -141,7 +141,7 @@ export default function CodeChat({
         <div className="fixed bottom-24 right-5 z-[60] flex h-[520px] w-[92vw] max-w-[380px] flex-col overflow-hidden rounded-2xl border border-slate-700 bg-[#0d1424] shadow-2xl">
           <div className="flex shrink-0 items-center justify-between border-b border-slate-800 px-4 py-2.5">
             <div className="flex items-center gap-2">
-              <HughMascot size={26} framing="icon" mood={loading ? "thinking" : "idle"} />
+              <Mascot size={26} framing="icon" mood={loading ? "thinking" : "idle"} />
               <span className="text-sm font-semibold text-slate-100">Hugh</span>
               <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-500">coding helper</span>
             </div>
@@ -155,7 +155,7 @@ export default function CodeChat({
               <div key={i} className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}>
                 <div className={`flex w-full ${m.role === "user" ? "justify-end" : "justify-start gap-2"}`}>
                   {m.role === "assistant" && (
-                    <HughMascot size={26} framing="icon" still className="mt-0.5 shrink-0" />
+                    <Mascot size={26} framing="icon" still className="mt-0.5 shrink-0" />
                   )}
                   <div className={`max-w-[82%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${
                     m.role === "user"
@@ -256,7 +256,7 @@ export default function CodeChat({
         {isOpen ? (
           <X size={22} className="text-slate-300" />
         ) : (
-          <HughMascot size={44} framing="head" />
+          <Mascot size={44} framing="head" />
         )}
       </button>
     </>

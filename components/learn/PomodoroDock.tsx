@@ -7,6 +7,7 @@ import { formatMmSs } from "@/hooks/usePomodoro";
 import { isSilentRoute, isAskRoute } from "@/lib/pomodoro/routes";
 import { playChime } from "@/lib/pomodoro/chime";
 import { usePomodoroContext } from "./PomodoroProvider";
+import Mascot from "@/components/brand/Mascot";
 import PomodoroMusicControl from "./PomodoroMusicControl";
 
 // Persisted drag position for the floating countdown (null = default corner).
@@ -104,7 +105,9 @@ export default function PomodoroDock() {
             >
               <GripVertical size={14} />
             </button>
-            <span aria-hidden className="text-base leading-none">{phase === "focus" ? "🍅" : "☕"}</span>
+            {phase === "focus"
+              ? <span aria-hidden className="text-base leading-none">🍅</span>
+              : <Mascot size={26} framing="icon" mood="asleep" />}
             <span className={`min-w-[3.1rem] text-center font-mono text-sm font-semibold tabular-nums ${
               paused ? "text-slate-400" : phase === "focus" ? "text-rose-200" : "text-sky-200"
             }`}>

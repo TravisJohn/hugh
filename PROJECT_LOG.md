@@ -9629,3 +9629,30 @@ account.
 `parked/gentleman-mascot`, and the live version before the rebrand as
 `stable-2026-12-31`. The moods, small sizes, plant and Learn placements are meant to
 be reused for the snake.
+
+## 2026-12-31 - The snake mascot, for the rebrand
+
+The product's new name is not final. The mascot is a blue boa in a coral bow tie, from
+a picture Travis made and chose. This change is the mascot only: every page still says
+Hugh.
+
+- **Traced into code, in separate parts.** `mascotPaths.ts` holds the outlines,
+  `lib/brand/mascot.ts` the poses as tested data, `MascotFigure` draws them and
+  `Mascot` adds CSS motion. She replaces the Gentleman, who was never live, and
+  reuses his placements in Learn. The files say "mascot" and not a name, so the
+  final name will not mean renaming them.
+- **Six everyday moods and nine funny faces.** She thinks while Ask answers, cheers a
+  passed card, is starstruck by a finished course and dizzy when a build fails, and
+  naps in the timer during a focus break. Poke her on the landing page or the course
+  picker and she pulls a face (`PlayfulMascot`).
+- **Glasses replace the ring** as the "your work is being observed" signal. Travis
+  asked for them. They are worn in the watching mood only and never for fun, and a
+  test holds that. The observer itself is still not built.
+- **The plant** sits on her coils and still means mastered cards only.
+- Faces tease about habits, never about a wrong answer. Side-eye, puppy eyes, smug
+  and awkward are reachable only by poking for now: the moments they are meant for
+  (a week away, a card left half done) are not detected yet.
+
+No AI calls and no database change. Checked: the real landing page, board, chat and
+build panels in a browser, at desktop and phone sizes, with made-up cards. Not
+checked: the signed-in pages with a real account, and the nap inside a running timer.

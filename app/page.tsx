@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import FeatureCards from "@/components/landing/FeatureCards";
-import HughMascot from "@/components/brand/HughMascot";
+import PlayfulMascot from "@/components/brand/PlayfulMascot";
 import PointerGaze from "@/components/brand/PointerGaze";
 
 export default async function LandingPage() {
@@ -52,7 +52,7 @@ export default async function LandingPage() {
           <div className="relative">
             <div className="absolute inset-0 rounded-full bg-sky-400/10 blur-2xl scale-150" />
             <PointerGaze className="relative">
-              <HughMascot size={240} mood="noticed" label="Hugh" className="drop-shadow-2xl" />
+              <PlayfulMascot size={240} resting="hello" className="drop-shadow-2xl" />
             </PointerGaze>
           </div>
 

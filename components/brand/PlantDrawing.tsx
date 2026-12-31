@@ -1,9 +1,9 @@
 // ── The plant that grows with a course ──────────────────────────────────────
 //
-// Drawn upward from (0, 0), the rim of its pot. Hugh carries it on his tray, and
-// CoursePlant shows it on its own. Its stages are decided in lib/brand/hugh.ts.
+// Drawn upward from (0, 0), the rim of its pot. She keeps it on her coils, and
+// CoursePlant shows it on its own. Its stages are decided in lib/brand/mascot.ts.
 
-import { plantFor } from "@/lib/brand/hugh";
+import { plantFor } from "@/lib/brand/mascot";
 
 const STEM = "#34B56A";
 const LEAF = { light: "#5EDB8B", dark: "#46C878" } as const;

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Loader2, AlertTriangle, RotateCcw, ArrowLeft } from "lucide-react";
 import { useTrackStatusWatch } from "@/hooks/useTrackStatusWatch";
 import { type BuildState } from "@/lib/tracker/buildState";
-import HughMascot from "@/components/brand/HughMascot";
+import Mascot from "@/components/brand/Mascot";
 
 interface Props {
   goalId:       string;
@@ -63,7 +63,7 @@ export default function TrackBuildPanel({ goalId, initialState, emptyBoard }: Pr
     <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
       {building ? (
         <>
-          <HughMascot size={160} mood="thinking" growth={0} />
+          <Mascot size={160} mood="thinking" growth={0} />
           <p className="flex items-center gap-2 text-base font-semibold text-slate-300">
             <Loader2 size={16} className="animate-spin text-sky-400" />
             Building your track
@@ -75,7 +75,7 @@ export default function TrackBuildPanel({ goalId, initialState, emptyBoard }: Pr
         </>
       ) : (
         <>
-          <HughMascot size={160} mood="puzzled" growth={0} />
+          <Mascot size={160} mood="dizzy" growth={0} />
           <p className="flex items-center gap-2 text-base font-semibold text-slate-300">
             <AlertTriangle size={18} className="shrink-0 text-red-400" />
             {emptyBoard ? "This track has no milestones" : "Track build failed"}

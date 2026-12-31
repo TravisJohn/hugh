@@ -486,13 +486,13 @@ export const INFRA_LIB_DIRS: readonly string[] = [
   "observability", // the outcomes store (the console is a feature; the store is not)
   "pomodoro",      // focus timer, shared by Ask Hugh, Notes and the code drills
   "registry",      // this module
-  "brand",         // Hugh's geometry and moods; every surface can show his face
+  "brand",         // the mascot's poses and faces; every surface can show her
 ] as const;
 
 /** Same idea for `components/`. */
 export const INFRA_COMPONENT_DIRS: readonly string[] = [
   "ui",
-  "brand", // HughMascot
+  "brand", // Mascot
 ] as const;
 
 /**

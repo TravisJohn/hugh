@@ -5,7 +5,7 @@ import { verifyUserAccess } from "@/lib/supabase/verify-access";
 import SignOutButton from "@/components/landing/SignOutButton";
 import HeaderUsage from "@/components/usage/HeaderUsage";
 import DashboardPanel from "@/components/dashboard/DashboardPanel";
-import HughMascot from "@/components/brand/HughMascot";
+import PlayfulMascot from "@/components/brand/PlayfulMascot";
 import PointerGaze from "@/components/brand/PointerGaze";
 import { type LearningGoal } from "@/types";
 import { checkSessionQuota, FREE_SESSION_LIMIT } from "@/lib/quota";
@@ -60,10 +60,10 @@ export default async function LearnDashboardPage({ searchParams }: {
         <div className="relative">
           <div className="absolute inset-0 rounded-full bg-sky-400/15 blur-2xl scale-150" />
           <PointerGaze className="relative">
-            <HughMascot size={240} className="drop-shadow-2xl" />
+            <PlayfulMascot size={240} className="drop-shadow-2xl" />
           </PointerGaze>
         </div>
-        {/* The drawing doesn't carry his name, so say it. */}
+        {/* The drawing doesn't carry the name, so say it. */}
         <span className="mt-4 font-serif text-4xl font-semibold tracking-tight text-white">
           Hugh.
         </span>

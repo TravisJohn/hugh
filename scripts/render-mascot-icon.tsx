@@ -1,32 +1,32 @@
-// ── Render Hugh's tab icons from his own drawing ────────────────────────────
+// ── Render the tab icons from the mascot's drawing ──────────────────────────
 //
 // Writes app/icon1.svg (most browsers) and app/icon2.png (a 512px copy for
 // browsers that will not show an SVG icon). Next numbers the files so it
-// links both. Run after changing lib/brand/hugh.ts or HughFigure.tsx:
+// links both. Run after changing lib/brand/mascot.ts or MascotFigure.tsx:
 //
 //     npm run brand:icon
 //
-// components/brand/HughFigure.test.tsx fails while app/icon1.svg is out of date.
+// components/brand/MascotFigure.test.tsx fails while app/icon1.svg is out of date.
 
 import fs from "fs";
 import path from "path";
 import sharp from "sharp";
-import { HUGH_FRAMES } from "../lib/brand/hugh";
-import { hughIconSvg } from "../components/brand/hughIcon";
+import { MASCOT_FRAMES } from "../lib/brand/mascot";
+import { mascotIconSvg } from "../components/brand/mascotIcon";
 
 const PNG_SIZE = 512;
 const APP_DIR = path.join(__dirname, "..", "app");
 
 async function main(): Promise<void> {
-  const svg = hughIconSvg();
+  const svg = mascotIconSvg();
   const svgPath = path.join(APP_DIR, "icon1.svg");
   const pngPath = path.join(APP_DIR, "icon2.png");
 
   fs.writeFileSync(svgPath, svg);
 
   // sharp rasterises an SVG at 72 dpi by default, so raise the density to
-  // render at full size rather than upscale (and blur) a 128px image.
-  await sharp(Buffer.from(svg), { density: (72 * PNG_SIZE) / HUGH_FRAMES.icon.size })
+  // render at full size rather than upscale (and blur) a 600px one.
+  await sharp(Buffer.from(svg), { density: (72 * PNG_SIZE) / MASCOT_FRAMES.icon.size })
     .resize(PNG_SIZE, PNG_SIZE)
     .png()
     .toFile(pngPath);

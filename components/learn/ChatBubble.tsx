@@ -6,7 +6,7 @@ import remarkGfm from "remark-gfm";
 import type { Components } from "react-markdown";
 import { Copy, Check } from "lucide-react";
 import { hasFencedCode } from "@/lib/askcode/format";
-import HughMascot from "@/components/brand/HughMascot";
+import Mascot from "@/components/brand/Mascot";
 
 interface Props {
   role:    "user" | "assistant";
@@ -101,7 +101,7 @@ export default function ChatBubble({ role, content }: Props) {
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       {!isUser && (
-        <HughMascot size={32} framing="icon" still label="Hugh" className="mr-2 shrink-0" />
+        <Mascot size={32} framing="icon" still label="Hugh" className="mr-2 shrink-0" />
       )}
       <div
         className={`min-w-0 break-words rounded-2xl px-4 py-3 text-sm leading-relaxed

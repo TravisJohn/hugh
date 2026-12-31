@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Pause, Play, Square } from "lucide-react";
 import { formatMmSs, type PomodoroApi } from "@/hooks/usePomodoro";
+import Mascot from "@/components/brand/Mascot";
 import PomodoroMusicControl from "./PomodoroMusicControl";
 
 interface Props {
@@ -36,7 +37,9 @@ export default function PomodoroControl({ pomo }: Props) {
         </button>
       ) : (
         <div className={`flex items-center gap-1 rounded-lg px-2 py-1 ${phase === "focus" ? "bg-rose-600/15" : "bg-sky-600/15"}`}>
-          <span aria-hidden className="text-sm leading-none">{phase === "focus" ? "🍅" : "☕"}</span>
+          {phase === "focus"
+            ? <span aria-hidden className="text-sm leading-none">🍅</span>
+            : <Mascot size={24} framing="icon" mood="asleep" />}
           <span className={`min-w-[3.1rem] text-center font-mono text-xs font-semibold tabular-nums ${phase === "focus" ? "text-rose-200" : "text-sky-200"}`}>
             {formatMmSs(remainingMs)}
           </span>

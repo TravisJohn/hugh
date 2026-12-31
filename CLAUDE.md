@@ -177,7 +177,7 @@ app/                        # Pages and API routes only — no business logic he
   code/ · cases/ · cloud/ · notes/ · admin/
   monitor/                  # Monitor — Skills · Applications · Usage (tabs, ?view=)
 components/                 # one folder per surface, plus ui/ primitives and
-                            # brand/ (HughMascot, Hugh himself)
+                            # brand/ (Mascot, the blue boa)
 lib/
   supabase/                 # client.ts (browser), server.ts (routes), service.ts
   claude/                   # prompts and parsers
@@ -185,7 +185,7 @@ lib/
   pricing.ts                # per-model rates (pure, tested)
   usage.ts                  # logging, quota gates (server-only)
   margin/                   # the margin: pure rules (tested) + server read
-  brand/                    # Hugh's geometry, moods and plant (pure, tested)
+  brand/                    # the mascot's poses, faces and plant (pure, tested)
   tracker/ · learn/ · code/ · cases/ · case-lab/ · cloud/ · notes/ ·
   mastery/ · documents/ · askcode/ · pomodoro/ · architecture/ · monitor/
 hooks/                      # useInterview, useNotes, usePomodoro, …

@@ -23,7 +23,7 @@
     "cloud:check": "tsx scripts/cloud-meta.ts --check",
     "packs:check": "tsx scripts/validate-pack.ts",
     "replay": "tsx scripts/replay-generations.ts",
-    "brand:icon": "tsx scripts/render-hugh-icon.tsx"
+    "brand:icon": "tsx scripts/render-mascot-icon.tsx"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.104.1",
