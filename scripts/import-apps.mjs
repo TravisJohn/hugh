@@ -131,6 +131,13 @@ function fromTopOfSite(id, out) {
   }
 }
 
+/** Standalone pages without a tab icon would otherwise request the missing /favicon.ico. */
+function shelfIcon(_id, out) {
+  for (const page of files(out).filter(path => path.endsWith(".html"))) {
+    edit(page, [["<head>", '<head>\n<link rel="icon" href="/icon1.svg" type="image/svg+xml">']]);
+  }
+}
+
 const APPS = {
   "ml-recall":        [copy("AWS Flashcards/public"), awsDeckOnly],
   "code-ninja":       [vite("Code Ninja"), publicNinja],
@@ -139,6 +146,10 @@ const APPS = {
   "how-things-work":  [vite("HTW")],
   "sleep-voyager":    [vite("Sleep Voyager")],
   "math-primers":     [copy("Math Primers", [["Math-Primers.html", "index.html"]])],
+  "mathlab":          [copy("MathLab/dist", [["index.html"], ["foundations"], ["vectors"], ["regression"], ["gradient"], ["backprop-stories"]]), shelfIcon],
+  "agentic-discipline": [copy("Agentic Discipline/dist", [["index.html"]]), shelfIcon],
+  "aws-toolkit":      [copy("toolkit/toolkit-aws/dist", [["index.html"]]), shelfIcon],
+  "interactive-graphs": [copy("Smexeos/Loop-Lab", [["Interactive-Graphs.html", "index.html"]]), shelfIcon],
   "ml-field-guides":  [copy("Concepts", [["index.html"], ["clustering.html"], ["distance.html"], ["linear.html"], ["trees.html"], ["shared"]])],
   "dosage":           [copy("Dosage/public"), fromTopOfSite],
 };

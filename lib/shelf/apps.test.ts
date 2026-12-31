@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { SHELF } from "./apps";
@@ -19,6 +19,16 @@ describe("the shelf", () => {
   it("leaves no copied app off the shelf, where it would be public but unlisted", () => {
     const listed = SHELF.filter(app => app.kind === "hosted").map(app => app.id).sort();
     expect(readdirSync(join(PUBLIC, "apps")).sort()).toEqual(listed);
+  });
+
+  it("opens all five MathLab lessons and links each one back to the menu", () => {
+    const root = join(PUBLIC, "apps", "mathlab");
+    const menu = readFileSync(join(root, "index.html"), "utf8");
+    for (const lesson of ["foundations", "vectors", "regression", "gradient", "backprop-stories"]) {
+      expect(menu).toContain(`href="${lesson}/index.html"`);
+      const page = readFileSync(join(root, lesson, "index.html"), "utf8");
+      expect(page).toContain('href="../index.html"');
+    }
   });
 
   it("opens Bola's own screens here and other addresses securely", () => {
