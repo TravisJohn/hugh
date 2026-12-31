@@ -1,0 +1,1 @@
+var e=`https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.33.1-dev57.0/dist/duckdb-mvp.wasm`;export{e as default};

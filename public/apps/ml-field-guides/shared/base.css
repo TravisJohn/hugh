@@ -1,0 +1,62 @@
+/* ML Field Guides: theme tokens and base styles shared by every page (landing page and guides). */
+/* ===================== Theme tokens ===================== */
+:root {
+  --bg:#f6f5f0; --surface:#ffffff; --surface-2:#f0eee7; --surface-3:#e6e3d9;
+  --ink:#1c1d1a; --muted:#66665f; --line:#e1ded4;
+  --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#d9eeea;
+  --c0:#2f6fdb; --c1:#e3850b; --c0-soft:#dde7fb; --c1-soft:#fcecd5;
+  --good:#15803d; --good-soft:#dcf2e2; --bad:#c2410c; --bad-soft:#fbe3d6;
+  /* Cluster colours in a fixed order, validated for colour-vision deficiency. Scatter plots
+     also give each cluster its own marker shape, because beyond three clusters colour alone isn't enough. */
+  --k0:#2a78d6; --k1:#eb6834; --k2:#1baf7a; --k3:#eda100; --k4:#e87ba4; --k5:#008300; --k6:#6250d6; --k7:#e34948;
+  --code-bg:#1d221f; --code-ink:#e6e8e2;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(20,20,10,.04),0 6px 24px rgba(20,20,10,.05);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#111311; --surface:#191c1a; --surface-2:#222623; --surface-3:#2c312d;
+    --ink:#ebeae4; --muted:#a2a199; --line:#30352f;
+    --accent:#2cc4b0; --accent-ink:#04201b; --accent-soft:#14352f;
+    --c0:#5b9bf5; --c1:#f5a524; --c0-soft:#1a2c48; --c1-soft:#3b2b10;
+    --good:#4ade80; --good-soft:#15301f; --bad:#fb923c; --bad-soft:#3a2214;
+    --k0:#3987e5; --k1:#d95926; --k2:#199e70; --k3:#c98500; --k4:#d55181; --k5:#008300; --k6:#9085e9; --k7:#e66767;
+    --code-bg:#0b0d0b; --code-ink:#e6e8e2;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 24px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#111311; --surface:#191c1a; --surface-2:#222623; --surface-3:#2c312d;
+  --ink:#ebeae4; --muted:#a2a199; --line:#30352f;
+  --accent:#2cc4b0; --accent-ink:#04201b; --accent-soft:#14352f;
+  --c0:#5b9bf5; --c1:#f5a524; --c0-soft:#1a2c48; --c1-soft:#3b2b10;
+  --good:#4ade80; --good-soft:#15301f; --bad:#fb923c; --bad-soft:#3a2214;
+  --k0:#3987e5; --k1:#d95926; --k2:#199e70; --k3:#c98500; --k4:#d55181; --k5:#008300; --k6:#9085e9; --k7:#e66767;
+  --code-bg:#0b0d0b; --code-ink:#e6e8e2;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 24px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+
+/* ===================== Base ===================== */
+*,*::before,*::after { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:16px; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 var(--sans); -webkit-font-smoothing:antialiased; }
+a { color:var(--accent); }
+h1,h2,h3 { font-family:var(--serif); font-weight:600; line-height:1.15; letter-spacing:-.01em; margin:0; }
+p { margin:0 0 1em; }
+code { font-family:var(--mono); font-size:.9em; background:var(--surface-2); padding:.1em .35em; border-radius:5px; }
+.prose { max-width:70ch; }
+.lead { font-size:1.08rem; max-width:68ch; }
+.muted { color:var(--muted); }
+.small { font-size:.875rem; }
+kbd { font:600 .8em var(--mono); border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:0 .35em; }
+.eyebrow { font:600 .76rem var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--accent); }
+.btn { border:1px solid var(--line); background:var(--surface); color:var(--ink); padding:7px 13px; border-radius:10px; font:600 .84rem var(--sans); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+.btn:hover { border-color:var(--accent); }
+.btn.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+.btn:disabled { opacity:.45; cursor:not-allowed; }

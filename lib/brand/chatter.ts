@@ -3,11 +3,12 @@
 // She talks non-stop about what the app does. Wording and timing only: no AI
 // call, nothing recorded. components/landing/MascotChatter.tsx plays it.
 //
-// Every line must be true today, for someone who has just signed up: Notes is off
-// for new accounts, so she does not offer it. Do not let her promise accounting
-// courses, or anything else that has not shipped, and keep COURSE_COUNT equal to the catalog
-// (a test holds it).
+// Every line must be true today, for someone who has just arrived: Notes is off
+// for new accounts, so she does not offer it. Do not let her promise anything that
+// has not shipped. She counts the apps from the shelf itself, and a test holds
+// COURSE_COUNT to the catalog.
 
+import { SHELF } from "@/lib/shelf/apps";
 import { MASCOT_NAME, PRODUCT } from "./edition";
 import type { FunnyFace, MascotMood } from "./mascot";
 
@@ -31,22 +32,21 @@ export const MAX_BIG_CHARS = 30;
 
 export const CHATTER: readonly Line[] = [
   { tone: "say",     mood: "hello",       big: true, text: `Hey, my name is ${MASCOT_NAME}!` },
-  { tone: "say",     mood: "starstruck",  text: `Welcome to ${PRODUCT}! I'm so excited to learn data and AI with you.` },
-  { tone: "shout",   mood: "celebrating", big: true, text: `${COURSE_COUNT} courses!` },
-  { tone: "say",     mood: "idle",        text: "Statistics, forecasting, how AI models learn. Every syllabus is checked against real sources." },
-  { tone: "think",   mood: "thinking",    text: "Hmm... what does a p\u2011value actually tell you?" },
-  { tone: "say",     mood: "hello",       text: "Ask me! We chat it through until it clicks. That's sort of my whole thing." },
-  { tone: "whisper", mood: "sideEye",     text: "psst... there are no silly questions in here" },
-  { tone: "code",    mood: "smug",        text: 'print("hello, accountant!")' },
-  { tone: "say",     mood: "idle",        text: "Timed Python and SQL drills, right in your browser. Your fingers will remember." },
+  { tone: "say",     mood: "starstruck",  text: `Welcome to ${PRODUCT}! It's a bunch of learning apps, all in one place. Pick one!` },
+  { tone: "shout",   mood: "celebrating", big: true, text: `${SHELF.length} apps!` },
+  { tone: "say",     mood: "idle",        text: "Watch an engine run, take it apart, and pick any piece to see what it does." },
+  { tone: "code",    mood: "smug",        text: "git commit -m 'lit a star'" },
+  { tone: "say",     mood: "hello",       text: "That's Git Galaxy. You type real Git commands, and every commit lights up a star." },
+  { tone: "think",   mood: "thinking",    text: "Hmm... why is learning like walking downhill?" },
+  { tone: "say",     mood: "idle",        text: "Math Primers shows you. Six short lessons on the maths behind machine learning." },
+  { tone: "whisper", mood: "sideEye",     text: "psst... most of them don't even need an account" },
+  { tone: "say",     mood: "hello",       text: `I'm in one too! ${COURSE_COUNT} courses, and we chat each one through until it clicks.` },
   { tone: "shout",   mood: "shocked",     text: "Who approved this?!" },
-  { tone: "say",     mood: "hello",       text: "Oh, that's a business case. You make the call, then see what an expert would do." },
-  { tone: "whisper", mood: "puppyEyes",   text: "now explain it back to me? in your own words? pretty please?" },
-  { tone: "say",     mood: "smug",        text: "That's how you prove you've got it. Nodding along doesn't count!" },
-  { tone: "say",     mood: "celebrating", text: "Master a card and my little plant grows. Finish the course and it flowers!" },
+  { tone: "say",     mood: "idle",        text: "Oh, that's The Case Room. You make the call, then see what an expert would do." },
+  { tone: "whisper", mood: "puppyEyes",   text: "I also have dbt drills... please somebody play the dbt drills" },
+  { tone: "say",     mood: "celebrating", text: "Code Ninja starts with one little line. Then you grow a whole tree!" },
   { tone: "think",   mood: "puzzled",     text: "What on earth is Redshift? Oh, I've got a cloud guide for that." },
-  { tone: "say",     mood: "awkward",     text: "Debits and credits? You've got those. I'm here for the data bit." },
-  { tone: "whisper", mood: "asleep",      text: "there's a focus timer too... on your break, I nap... zzz" },
+  { tone: "whisper", mood: "asleep",      text: "and there's a sleepy one with stars for bedtime... zzz" },
   { tone: "shout",   mood: "tongueOut",   text: "Go on, poke me!" },
 ];
 
@@ -65,8 +65,8 @@ export const POKED: Record<FunnyFace, Line> = {
 
 /** All she has to say, for a screen reader: the moving bubble is hidden from it. */
 export const INTRODUCTION =
-  `Hey, my name is ${MASCOT_NAME}! Welcome to ${PRODUCT}. Choose from ${COURSE_COUNT} source-checked courses, ` +
-  "ask me anything about them, practise with timed Python and SQL drills, and work through business cases.";
+  `Hey, my name is ${MASCOT_NAME}! Welcome to ${PRODUCT}, a bunch of ${SHELF.length} learning apps in one place. ` +
+  "Pick one below and have a go. Most open straight away, without an account.";
 
 const TYPE_MS: Record<Tone, number> = { say: 34, shout: 48, whisper: 52, think: 44, code: 58 };
 

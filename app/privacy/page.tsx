@@ -73,6 +73,10 @@ export default function PrivacyPage() {
             When you speak in the Prove-it exercise, Bola keeps no recording, and the
             transcript of a live voice session is used once to write your recap and then
             discarded.</p>
+          <p><strong className="text-slate-300">The apps that need no account.</strong> Code
+            Ninja, Math Primers and the others that open in their own tab keep your progress in
+            your browser, and Bola never receives it. Sleep Voyager asks before using your camera
+            or location, and uses them on your device only.</p>
         </Section>
 
         <Section title="Who else processes it">
@@ -103,6 +107,10 @@ export default function PrivacyPage() {
               standard Prove-it exercise (not the live voice version above), transcription uses your browser&apos;s built-in speech
               recognition. In Chrome that is not processed on your device: your browser sends
               the audio to Google to be transcribed. Bola receives only the text back.</li>
+            <li><strong className="text-slate-300">Google Fonts and jsDelivr</strong> — some of the
+              apps fetch their lettering, or the engine that runs Python and SQL, from these
+              public hosts, which see your IP address when they do. Git Galaxy and WhitePaper
+              are separate sites with their own addresses.</li>
             <li><strong className="text-slate-300">Supabase and Vercel</strong> — host the database
               and the application itself, so your data is stored on their infrastructure.</li>
           </ul>

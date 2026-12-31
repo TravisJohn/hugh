@@ -1,0 +1,1 @@
+import{r as e}from"./level-engine-DnucKHV4.js";function t(){try{let e=`__code_ninja_probe__`;return window.localStorage.setItem(e,`1`),window.localStorage.removeItem(e),window.localStorage}catch(t){return console.warn(`Code Ninja: localStorage unavailable, progress will not be saved`,t),e()}}export{t};

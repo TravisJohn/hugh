@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
 import { describe, it, expect } from "vitest";
-import { EDITION, MASCOT_NAME, PRODUCT } from "./edition";
+import { MASCOT_NAME, PRODUCT } from "./edition";
 
 // Until 2026-12-31 the product was called Hugh. Comments, saved-data keys and
 // setting names still say so on purpose; nothing a person reads, and nothing
@@ -46,10 +46,6 @@ describe("the product has one name", () => {
       .filter(file => !ALLOWED.has(relative(root, file)))
       .flatMap(file => oldNameIn(file).map(hit => `${relative(root, file)}: ${hit}`));
     expect(hits).toEqual([]);
-  });
-
-  it("builds the edition's name from the product and its audience", () => {
-    expect(EDITION.name).toBe(`${PRODUCT} for ${EDITION.audience}`);
   });
 });
 

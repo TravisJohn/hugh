@@ -1,0 +1,1 @@
+import"./modulepreload-polyfill-P2Xu9kJm.js";import{t as e}from"./player-D2VN5aTG.js";var t=document.querySelector(`[data-intro]`);if(!t)throw Error(`Intro page is missing [data-intro]`);e(t);

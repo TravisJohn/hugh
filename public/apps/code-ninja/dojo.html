@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dojo · Code Ninja</title>
+    <meta name="description" content="Level 1 of Code Ninja: draw a fractal tree, start clumsy, and discover recursion." />
+    <meta name="theme-color" content="#07090c" />
+    <link rel="icon" href="/apps/code-ninja/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="/apps/code-ninja/assets/dojo-h9y8RJzE.js"></script>
+    <link rel="modulepreload" crossorigin href="/apps/code-ninja/assets/modulepreload-polyfill-P2Xu9kJm.js">
+    <link rel="modulepreload" crossorigin href="/apps/code-ninja/assets/motion-Cw42fUEu.js">
+    <link rel="modulepreload" crossorigin href="/apps/code-ninja/assets/languages-Dog1q2_-.js">
+    <link rel="modulepreload" crossorigin href="/apps/code-ninja/assets/level-DfQcEUFq.js">
+    <link rel="modulepreload" crossorigin href="/apps/code-ninja/assets/level-engine-DnucKHV4.js">
+    <link rel="modulepreload" crossorigin href="/apps/code-ninja/assets/storage-DnjEaCQd.js">
+    <link rel="modulepreload" crossorigin href="/apps/code-ninja/assets/player-D2VN5aTG.js">
+    <link rel="modulepreload" crossorigin href="/apps/code-ninja/assets/editor-theme-035eiyFo.js">
+    <link rel="modulepreload" crossorigin href="/apps/code-ninja/assets/dist-CudhS2Li.js">
+    <link rel="stylesheet" crossorigin href="/apps/code-ninja/assets/level-hT-iGjQi.css">
+    <link rel="stylesheet" crossorigin href="/apps/code-ninja/assets/player-BJlZXVBk.css">
+    <link rel="stylesheet" crossorigin href="/apps/code-ninja/assets/dojo-3OCKeEKv.css">
+  </head>
+  <body class="dojo">
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="dojo-bar">
+      <a class="brand" href="/apps/code-ninja/index.html" aria-label="Code Ninja home"><span class="seal">忍</span><span>Code Ninja</span></a>
+      <div class="dojo-level">
+        <span class="dojo-level-num">Level 1</span>
+        <span class="dojo-level-title">Fractal Tree</span>
+        <span class="dojo-level-idea">Recursion</span>
+      </div>
+      <ol class="stage-rail" data-stage-rail aria-label="Stages"></ol>
+      <button class="btn btn-ghost btn-sm dojo-help" type="button" data-help-open title="Help: how the dojo works, and what errors mean (? or F1)">
+        <span class="dojo-help-mark" aria-hidden="true">?</span> Help
+      </button>
+      <button class="btn btn-ghost btn-sm dojo-reset" type="button" data-reset-level>Restart level</button>
+    </header>
+
+    <!-- PRACTICE VIEW: reference | code | output -->
+    <main class="dojo-main" data-view="practice" data-ref-state="open">
+      <aside class="dojo-ref" aria-label="Reference" data-ref-panel>
+        <!-- Shown only while the panel is folded down. -->
+        <button class="side-rail" type="button" data-panel-toggle="expand" aria-controls="ref-body" aria-expanded="true">
+          <span class="side-rail-icon" aria-hidden="true">»</span>
+          <span class="ref-rail-progress" data-ref-progress></span>
+          <span class="side-rail-label">Reference</span>
+        </button>
+
+        <div class="ref-body" id="ref-body">
+          <header class="ref-head">
+            <span class="stage-kind" data-stage-kind>Clumsy</span>
+            <button class="panel-collapse" type="button" data-panel-toggle="collapse" aria-controls="ref-body" aria-expanded="true">
+              <span aria-hidden="true">«</span><span class="visually-hidden">Hide the reference panel</span>
+            </button>
+          </header>
+          <h1 class="stage-title" data-stage-title></h1>
+          <p class="stage-prompt" data-stage-prompt></p>
+
+          <details class="ref-section ref-section--mission" data-ref-section="mission" open>
+            <summary>Your mission <span class="ref-progress" data-ref-progress></span></summary>
+            <ul class="mission" data-stage-goals></ul>
+            <button class="concept-strip" type="button" data-ref-link="why">
+              <span class="concept-strip-label">You're learning</span>
+              <b data-lesson-teaser></b>
+              <span class="concept-strip-more">Why it matters <span class="arrow">→</span></span>
+            </button>
+          </details>
+
+          <details class="ref-section" data-ref-section="hints">
+            <summary>Hints</summary>
+            <ol class="hints" data-hints aria-live="polite"></ol>
+            <p class="ref-empty">Stuck? Press <b>Hint</b> above the code. Hints appear here, one at a time.</p>
+          </details>
+
+          <details class="ref-section" data-ref-section="film" open>
+            <summary>Intro film</summary>
+            <div class="film-card" data-intro-card>
+              <button class="film-poster" type="button" data-intro-open aria-label="Watch the one-minute intro film">
+                <canvas width="640" height="360" data-intro-poster aria-hidden="true"></canvas>
+                <span class="film-play"><span aria-hidden="true">▶</span> Watch · <span data-intro-duration>1:00</span></span>
+              </button>
+              <p class="film-blurb">The fractal tree in one minute. Jump straight to a chapter:</p>
+              <ol class="film-chapters" data-intro-chapters></ol>
+            </div>
+          </details>
+
+          <details class="ref-section" data-ref-section="commands" open>
+            <summary>Commands</summary>
+            <dl class="helpers" data-language-helpers></dl>
+          </details>
+
+          <details class="ref-section" data-ref-section="why">
+            <summary>Why it matters</summary>
+            <h2 class="lesson-concept" data-lesson-concept></h2>
+            <p class="lesson-explain" data-lesson-explain></p>
+            <h3 class="mission-label">Where you will meet it</h3>
+            <ul class="uses" data-lesson-uses></ul>
+            <p class="try-this"><b>Try this</b> <span data-lesson-try></span></p>
+          </details>
+
+          <details class="ref-section" data-ref-section="language">
+            <summary>About <span data-language-name>JavaScript</span></summary>
+            <p class="lesson-explain" data-language-summary></p>
+            <h3 class="mission-label">Where it runs</h3>
+            <ul class="uses" data-language-uses></ul>
+          </details>
+        </div>
+      </aside>
+
+      <div class="panel-handle" role="separator" aria-orientation="vertical" tabindex="0"
+        aria-label="Resize the reference panel" aria-controls="ref-body" data-resize="ref"></div>
+
+      <section class="dojo-code" aria-label="Your code" data-code-column>
+        <div class="editor-shell">
+          <div class="editor-toolbar">
+            <button class="btn btn-primary btn-sm" type="button" data-run>
+              <span aria-hidden="true">▶</span> Run <kbd>Ctrl</kbd><kbd>↵</kbd>
+            </button>
+            <button class="btn btn-ghost btn-sm" type="button" data-hint>Hint <span data-hint-count>0/0</span></button>
+            <button class="btn btn-ghost btn-sm guru-button" type="button" data-guru title="Ask the Guru to type the solution, step by step, with comments">
+              <span class="guru-seal" aria-hidden="true">師</span> Guru
+            </button>
+            <button class="btn btn-ghost btn-sm" type="button" data-reset-code>Reset code</button>
+            <button class="smoke-toggle" type="button" data-smoke-toggle aria-pressed="true" title="Ink smoke while typing">
+              <span class="smoke-toggle-kanji" aria-hidden="true">煙</span><span class="visually-hidden">Ink smoke while typing</span>
+            </button>
+            <span class="editor-file">
+              <span data-file-name>tree.js</span>
+              <button class="lang-chip" type="button" data-ref-link="commands" title="The commands you can use" data-language-name>JavaScript</button>
+            </span>
+            <span class="line-meter" data-line-meter></span>
+          </div>
+          <div class="guru-bar" data-guru-bar hidden>
+            <span class="guru-seal guru-seal--lg" aria-hidden="true">師</span>
+            <p class="guru-status" data-guru-status aria-live="polite"></p>
+            <label class="guru-speed">
+              <span aria-hidden="true">Calm</span>
+              <input type="range" min="0" max="100" step="1" data-guru-speed aria-label="How fast the Guru types" />
+              <span aria-hidden="true">Swift</span>
+            </label>
+            <div class="guru-actions">
+              <button class="btn btn-ghost btn-sm" type="button" data-guru-pause>Pause</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-guru-stop>Stop</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-guru-restore hidden>Restore my code</button>
+              <button class="guru-close" type="button" data-guru-close aria-label="Close the Guru" hidden>×</button>
+            </div>
+          </div>
+          <div class="editor" data-editor></div>
+        </div>
+      </section>
+
+      <div class="panel-handle" role="separator" aria-orientation="vertical" tabindex="0"
+        aria-label="Resize the output panel" aria-controls="out-body" data-resize="out"></div>
+
+      <section class="dojo-output" aria-label="Your drawing" data-out-panel>
+        <!-- Shown only while the panel is folded down; the dot mirrors the result (pass / not yet / error). -->
+        <button class="side-rail side-rail--out" type="button" data-panel-toggle="expand" aria-controls="out-body" aria-expanded="true">
+          <span class="side-rail-icon" aria-hidden="true">«</span>
+          <span class="out-rail-dot" aria-hidden="true"></span>
+          <span class="side-rail-label">Output</span>
+        </button>
+
+        <div class="out-body" id="out-body">
+          <header class="out-head">
+            <span class="panel-label">Your drawing</span>
+            <button class="panel-collapse" type="button" data-panel-toggle="collapse" aria-controls="out-body" aria-expanded="true">
+              <span aria-hidden="true">»</span><span class="visually-hidden">Hide the output panel</span>
+            </button>
+          </header>
+          <div class="canvas-shell">
+            <canvas class="dojo-canvas" data-canvas role="img" aria-label="What your code draws"></canvas>
+            <dl class="canvas-stats">
+              <div><dt>Branches</dt><dd data-stat-branches>0</dd></div>
+              <div><dt>Depth</dt><dd data-stat-depth>0</dd></div>
+            </dl>
+            <p class="target-legend"><i aria-hidden="true"></i>Goal shape</p>
+            <div class="stamp" data-stamp aria-hidden="true"><span>見事</span></div>
+            <p class="live-badge" data-live-badge>Live preview</p>
+          </div>
+          <div class="result" data-result aria-live="polite">
+            <p class="result-message" data-result-message>Write some code, then press Run. The canvas previews as you type.</p>
+            <button class="result-help" type="button" data-result-help hidden>What does this mean? <span class="arrow">→</span></button>
+            <button class="btn btn-primary btn-sm result-next" type="button" data-next hidden>Next twist <span class="arrow">→</span></button>
+          </div>
+          <pre class="console" data-console hidden></pre>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="film-dialog" data-intro-dialog aria-label="Intro film: the fractal tree in one minute">
+      <div class="film-dialog-head">
+        <h2 class="film-dialog-title">The fractal tree, <em>in one minute</em></h2>
+        <button class="btn btn-ghost btn-sm" type="button" data-intro-close>Close <kbd>Esc</kbd></button>
+      </div>
+      <div data-intro-player></div>
+    </dialog>
+
+    <dialog class="help-dialog" data-help aria-labelledby="help-title">
+      <div class="help-head">
+        <h2 class="help-title" id="help-title"><span class="help-seal" aria-hidden="true">助</span> Help</h2>
+        <label class="help-search">
+          <span class="visually-hidden">Search the help</span>
+          <input type="search" placeholder="Search the help: stuck, restore, shortcuts..." autocomplete="off" data-help-search />
+        </label>
+        <button class="btn btn-ghost btn-sm" type="button" data-help-close>Close <kbd>Esc</kbd></button>
+      </div>
+      <div class="help-body">
+        <nav class="help-nav" aria-label="Help topics"><ul data-help-nav></ul></nav>
+        <div class="help-content" data-help-content></div>
+      </div>
+    </dialog>
+
+    <!-- REVEAL + GARDEN VIEW (after the level is complete) -->
+    <main class="garden" data-view="garden" hidden>
+      <section class="garden-hero">
+        <p class="eyebrow">Level complete · Recursion</p>
+        <h1 class="garden-title">You did not memorise recursion.<br /><em>You discovered it.</em></h1>
+      </section>
+
+      <section class="garden-reveal">
+        <h2 class="garden-h2" data-reveal-headline></h2>
+        <div class="reveal-items" data-reveal-items></div>
+      </section>
+
+      <section class="garden-play">
+        <div class="garden-copy">
+          <h2 class="garden-h2">The garden</h2>
+          <p>Your seven lines, with the numbers on sliders. Move them and watch the code and the tree change together.</p>
+          <div class="sliders" data-sliders></div>
+          <div class="code-card">
+            <div class="code-card-bar"><span></span><span></span><span></span><b>garden.js</b></div>
+            <pre class="code" data-garden-code></pre>
+          </div>
+        </div>
+        <canvas class="garden-canvas" data-garden-canvas role="img" aria-label="A fractal tree controlled by the sliders"></canvas>
+      </section>
+
+      <section class="garden-scrolls">
+        <h2 class="garden-h2">Same tree, other tongues</h2>
+        <div class="garden-scrolls-body">
+          <div class="scroll-tabs is-responsive" role="tablist" aria-label="Languages" data-garden-tabs></div>
+          <div class="scroll-panel" role="tabpanel" data-garden-panel>
+            <div class="code-card">
+              <div class="code-card-bar"><span></span><span></span><span></span><b data-garden-file></b></div>
+              <pre class="code" data-garden-lang-code></pre>
+            </div>
+            <p class="scroll-character" data-garden-character></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="garden-next">
+        <p class="eyebrow">Next on the path</p>
+        <h2 class="garden-h2">Sierpinski triangle · coming soon</h2>
+        <div class="garden-actions">
+          <button class="btn btn-ghost" type="button" data-back-to-practice>Back to the dojo</button>
+          <a class="btn btn-primary" href="/apps/code-ninja/index.html#path">See the whole path <span class="arrow">→</span></a>
+        </div>
+      </section>
+    </main>
+
+  </body>
+</html>

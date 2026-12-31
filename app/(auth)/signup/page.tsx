@@ -80,7 +80,7 @@ export default function SignupPage() {
         <div className="w-full max-w-md">
           <div className="mb-8 text-center">
             <Link href="/">
-              <Wordmark edition className="text-2xl" />
+              <Wordmark className="text-2xl" />
             </Link>
           </div>
           <div className="rounded-2xl border border-white/5 bg-slate-900/80 p-10 text-center shadow-2xl backdrop-blur-sm">
@@ -116,7 +116,7 @@ export default function SignupPage() {
         {/* Brand */}
         <div className="mb-8 text-center">
           <Link href="/">
-            <Wordmark edition className="text-2xl" />
+            <Wordmark className="text-2xl" />
           </Link>
         </div>
 

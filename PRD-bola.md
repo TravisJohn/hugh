@@ -1,5 +1,8 @@
 # PRD: Bola for Accountants, and its front page
 
+> **Superseded on 2026-12-31.** Travis dropped the accountant angle. Bola is now a plain shelf of
+> the learning apps they have built (`lib/shelf/apps.ts`). Kept as a record.
+
 **Status:** Approved by Travis and built, 2026-12-31, except the "From Travis" note, which waits for their words.
 **Replaces:** the description in `PRODUCT_VISION.md` and `PRD.md`, which still describe a mock-interview trainer. `PRD-accountants.md` stays as background.
 

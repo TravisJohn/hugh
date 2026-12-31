@@ -1,7 +1,7 @@
-# CLAUDE.md — Bola for Accountants (formerly Hugh)
+# CLAUDE.md — Bola (formerly Hugh)
 
 ## The name
-The product is **Bola for Accountants** (Bola: Bunch of Learning Apps), renamed
+The product is **Bola** (Bunch of Learning Apps), renamed
 from Hugh on 2026-12-31. The snake is the tutor, and her name is
 **Boa**, she/her: "Boa" wherever she speaks, is asked or coaches, "Bola" wherever
 the app is meant. **Nothing a learner reads, and nothing sent to the model, may say
@@ -11,12 +11,21 @@ storage keys (`hugh:pomodoro`), `HUGH_*` settings, the `.claude-hugh` login fold
 the `"hugh"` message role and the heyhugh.vercel.app address hold saved data or
 live setups.
 
-It is presented to accountants, both those moving into data and those adding AI to
-the job they have (PRD-accountants.md). That is wording so far: the courses and
-cases are the general ones, and no page may claim accounting content until it
-exists.
+Bola is simply Travis's learning apps in one place: no audience, plan or order.
+Presenting it to accountants was tried and dropped on 2026-12-31; that idea is a
+separate app, and `lib/packs/promise.test.ts` fails if the wording returns.
+Everything is set in Inter.
 
-Headings use Fredoka (`font-display`), body text Inter.
+## The shelf
+`lib/shelf/apps.ts` lists every app, and `AppShelf` shows it on `/` and `/home`.
+Four are Bola's own screens and need an account. The rest are standalone apps
+Travis built, open to anyone: copies in `public/apps/`, or links to their own sites.
+- **Never edit `public/apps/` by hand.** Each app is edited in its own folder beside
+  this repository; `npm run apps:import -- <id>` rebuilds its copy.
+- **This repository is public, so a copied app is published.** The import leaves out
+  what may not be: ML Recall's Fabric deck (written from a paid course), Code Ninja's
+  private practice room and its personal-use font. Check a new app for the same.
+- They spend no tokens and record nothing. Keep it that way.
 
 ## What is Hugh?
 Hugh is an AI-powered **learning platform** for data and analytics. A learner
@@ -42,7 +51,7 @@ BY its goal. Do not reintroduce a chat surface outside `/study/[goalId]/ask`.
 ### The surfaces
 | Route | What it is |
 |---|---|
-| `/home` | Activity grid — the logged-in landing page |
+| `/home` | The shelf of apps, plus Notes and Monitor — the logged-in landing page |
 | `/home/learn` → `/study/[goalId]` | Choose a course (one group at a time), then the goal's Kanban track |
 | `/study/[goalId]/ask` | Ask Hugh — tutor chat, diary, focus timer |
 | `/review/[milestoneId]` | Diary-grounded review quiz |
@@ -278,7 +287,7 @@ components take their width from the workspace wrapper — they must not set the
 own widths.
 
 The public landing page (`/`) is marketing, not an app screen, and scrolls
-normally.
+normally. `/home` scrolls inside its shelf too, because that list grows with every app.
 
 ### 5. A failure must be distinguishable from a wait
 No surface may show one message for "still working" and "broken". If a state

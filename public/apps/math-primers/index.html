@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
+<title>Math Primers</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#090e17;--panel:#111925;--edge:#253043;--mint:#69e6c2;--text:#f3f6fc;--muted:#a3b1c5;--low:#8494ad;--gold:#ffca68;--violet:#b4a1ff}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{width:min(1240px,91%);margin:auto}
+.row,nav,button,.brand,.headline,.crumb,.controls,.playback,.rate,.hud,summary,.estimates,.eyebrow,.formula,.dialogHead,.topic,.presets{display:flex;align-items:center}
+.row,.dialogHead{justify-content:space-between}
+button,summary,input{cursor:pointer}
+button{font:inherit;font-weight:550;color:inherit;background:none;border:0;border-radius:9px;justify-content:center;gap:9px;padding:0;transition:background .15s,color .15s,border-color .15s}
+button:hover{color:white;background:#ffffff0a}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+i{display:inline-flex;flex:none}
+i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+header{border-bottom:1px solid #202938;background:#0b101a}
+header .wrap{height:74px}
+.brand{font-size:22px;font-weight:680;letter-spacing:-.85px;gap:12px}
+.brand>svg{width:38px}
+header nav{gap:14px;color:#bdc8d9;font-size:14px}
+header button{height:39px;padding:0 11px}
+header button:last-child{width:35px;padding:0}
+header button:last-child svg{width:21px;height:21px}
+#saveCount{background:#193631;padding:0 6px;color:var(--mint);border-radius:6px;font-weight:600}
+.sep{height:23px;width:1px;background:var(--edge);display:block}
+header .sep{margin:0 4px}
+.titlebar{margin:clamp(26px,5vh,62px) 0 clamp(22px,3.7vh,40px);align-items:flex-end}
+.crumb{color:var(--muted);font-size:14px;font-weight:500;gap:10px;margin-bottom:9px}
+.crumb i:first-child{color:var(--mint)}
+.crumb i:last-child svg{width:14px;color:#63748a}
+.headline{gap:13px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(36px,3.4vw,50px);font-weight:660;letter-spacing:-.049em;line-height:1.16}
+#bookmark{color:var(--low);width:39px;height:39px;margin-top:5px}
+#bookmark svg{width:24px;height:24px}
+#bookmark:hover,#bookmark[aria-pressed=true]{color:var(--mint)}
+#bookmark[aria-pressed=true] svg{fill:var(--mint)}
+.stages{border:1px solid #242f40;background:#0f1622;border-radius:13px;padding:5px;gap:4px;font-size:14px;margin-bottom:2px}
+.stages button{padding:0 16px;height:39px;color:#a8b5c8}
+.stages b{width:21px;height:21px;display:grid;place-items:center;border:1px solid #48566c;border-radius:50%;font:600 12px/1 "Segoe UI",sans-serif}
+.stages button[aria-current]{background:#1a3536;color:#79efd0}
+.stages button[aria-current] b{background:var(--mint);border-color:transparent;color:#0d2b29}
+.stages button.done:not([aria-current]) b{color:var(--mint);border-color:#37685d}
+.stages svg{width:14px;height:14px;stroke-width:2.4}
+.workbench,details{border:1px solid var(--edge);border-radius:21px;overflow:hidden;background:var(--panel)}
+.workbench{display:grid;grid-template-columns:32% minmax(0,1fr);min-height:clamp(445px,58vh,577px);box-shadow:0 14px 45px #0001}
+article{padding:clamp(28px,3vw,44px);display:flex;flex-direction:column;align-items:flex-start;background:linear-gradient(122deg,#141e2d,#101824 89%);border-right:1px solid #283449}
+.eyebrow,small{font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.eyebrow{gap:10px;color:var(--mint);margin-bottom:clamp(17px,2.6vh,34px)}
+.eyebrow svg{width:21px;height:21px}
+h2{font-size:clamp(27px,2.36vw,36px);letter-spacing:-.036em;line-height:1.18;font-weight:640;margin-bottom:20px;text-wrap:balance}
+p{color:#b3c0d3;font-size:clamp(16px,1.26vw,18px);line-height:1.62;margin-bottom:16px}
+p strong{color:var(--text);font-weight:600}
+.gold{color:var(--gold)}
+.mint{color:var(--mint)}
+.next,.primary,.retry{height:46px;font-size:15px;padding:0 19px;font-weight:620;flex-shrink:0;white-space:nowrap}
+.next,.retry{background:#1f2c3e;border:1px solid #344257;gap:15px}
+.next:hover,.retry:hover,.choices button:hover{background:#29394d;border-color:#4c6078}
+article>.next,article>.retry{margin-top:auto}
+article>p:last-of-type{margin-bottom:26px}
+.next svg{width:18px}
+.primary{color:#07251e;background:var(--mint);height:43px;min-width:105px}
+.primary:hover{color:#07251e;background:#8af2d4}
+.primary svg{width:17px;height:17px;fill:currentColor}
+#lab{display:flex;flex-direction:column;min-width:0;background:#0a1222}
+#lab.expanded{position:fixed;inset:0;z-index:5}
+body:has(.expanded){overflow:hidden}
+#view{position:relative;flex:1;overflow:hidden;min-height:305px}
+#terrain{position:absolute;width:100%;height:100%;inset:0}
+.hud{position:absolute;top:6.5%;left:4%;font-size:14px;color:#b2c3d9;line-height:1.3;font-weight:500;gap:24px}
+.hud strong{display:block;font-size:clamp(24px,2vw,32px);font-weight:600;letter-spacing:-.03em;color:#f3f8ff;font-variant-numeric:tabular-nums;margin-top:3px}
+#loss{color:var(--gold)}
+.hud div:first-child{padding-right:24px;border-right:1px solid #3b48637a}
+.icon{width:40px;height:40px;color:#c2cee0;border-radius:10px}
+#expand{position:absolute;top:6%;right:3.4%;width:35px;height:35px;background:#111e32aa;border:1px solid #344156}
+#expand:hover{background:#22334d}
+#expand svg{width:17px;height:17px}
+#result,#toast{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);padding:10px 18px;border:1px solid #3a5367;border-radius:12px;white-space:nowrap;font-size:14px;font-weight:500;background:#0e1b2bf2;box-shadow:0 3px 24px #03081244}
+#toast{position:fixed;bottom:28px;z-index:10}
+.controls{min-height:83px;padding:14px 4%;gap:4%;background:#101927;border-top:1px solid #28364a}
+.playback{gap:7px}
+.playback .primary{margin-right:6px}
+.controls .sep{height:29px}
+.rate{gap:17px;flex:1;font-size:14px;font-weight:550;white-space:nowrap;color:#d3ddeb}
+input[type=range]{--pct:10%;appearance:none;margin:0;min-width:60px;flex:1;height:24px;background:transparent;width:100%}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--mint) var(--pct),#35445b var(--pct));height:5px;border-radius:5px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border:2px solid var(--mint);background:#90f6da;border-radius:50%;margin-top:-5.5px;box-shadow:0 0 0 4px #68edc015}
+input[type=range]::-moz-range-track{background:#35445b;height:5px}
+input[type=range]::-moz-range-thumb{background:var(--mint)}
+output{border:1px solid #334157;color:var(--mint);background:#182638;padding:4px 11px;border-radius:7px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+details{margin:19px 0 32px;border-radius:16px;background:#101722}
+summary{gap:17px;padding:19px 29px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:#ffffff03}
+.house{display:grid;place-items:center;color:var(--violet);background:#26243f;border-radius:12px;width:45px;height:45px}
+.house svg{width:24px;height:24px}
+.example-title{font-size:18px;font-weight:600;letter-spacing:-.02em}
+small{display:block;font-size:10.5px;color:var(--violet);margin-bottom:2px}
+.estimates{margin-left:auto;gap:30px;color:var(--muted);font-size:14px}
+.estimates b{font-weight:600;margin-left:6px;color:var(--text);font-size:17px;font-variant-numeric:tabular-nums}
+.estimates span:first-child b{color:var(--gold)}
+summary>i{margin-left:13px;color:var(--muted)}
+details[open] summary>i{transform:rotate(180deg)}
+.example-body{display:grid;grid-template-columns:1fr 1fr;gap:5%;padding:26px 32px 10px;border-top:1px solid var(--edge)}
+h3{font-size:18px;font-weight:620;letter-spacing:-.016em;margin-bottom:8px}
+.example-body p,dialog p{font-size:15px}
+.formula{color:var(--mint);gap:16px;font-family:Consolas,monospace;flex-wrap:wrap;margin-bottom:12px}
+.formula span{background:var(--edge);width:1px;height:15px}
+.presets{gap:9px;margin-bottom:17px;width:100%}
+.presets button,.choices button{border:1px solid #344157;background:#192538;font-size:15px;padding:9px 14px}
+.presets button{flex:1}
+.presets [aria-pressed=true],.presets button:hover{color:var(--mint);background:#163332;border-color:#37685d}
+#hint,.feedback{font-size:15px;line-height:1.5;margin-bottom:18px}
+.choices{display:grid;gap:9px;width:100%;margin-bottom:16px}
+.choices button{justify-content:start;text-align:left}
+.choices .wrong{border-color:#f3ac68;color:#ffcb92}
+.choices .right{color:var(--mint);border-color:#62c0a6}
+article.compact h2{font-size:clamp(23px,2vw,30px);margin-bottom:14px}
+article.compact p{font-size:16px;margin-bottom:16px}
+dialog{background:#131d2d;color:var(--text);padding:28px;border:1px solid #344157;width:min(480px,92%);border-radius:20px;box-shadow:0 20px 100px #0006}
+dialog::backdrop{background:#03070fb8;backdrop-filter:blur(6px)}
+.dialogHead{margin-bottom:18px}
+.dialogHead h2{font-size:25px;margin:0}
+.topic{width:100%;border-top:1px solid var(--edge);padding:17px 0;gap:16px;text-align:left;border-radius:0;justify-content:flex-start}
+.topic>b{color:var(--low);font:14px Consolas,monospace}
+.topic span{display:block;font-weight:600}
+.topic small{color:var(--muted);font-size:11px;letter-spacing:.055em}
+.topic i,.topic em{margin-left:auto;color:var(--mint)}
+.topic em{font-size:13px;color:var(--low);font-style:normal}
+dialog p:last-child{margin:0}
+@media(max-height:820px) and (min-width:901px){
+header .wrap{height:62px}.titlebar{margin:23px 0}.crumb{margin-bottom:4px}h1{font-size:38px}
+article{padding:28px 31px}article p{font-size:16px;line-height:1.53}.eyebrow{margin-bottom:18px}h2{font-size:29px;margin-bottom:16px}
+.workbench{min-height:clamp(395px,58vh,471px)}.controls{min-height:72px}summary{padding:14px 24px}details{margin:16px 0}
+}
+@media(max-width:1140px){
+.wrap{width:94%}.workbench{grid-template-columns:34% minmax(0,1fr)}article{padding:26px}p{font-size:16px}.controls{gap:2%;padding:12px 3%}
+.rate{gap:10px}.playback{gap:2px}.stages button{padding:0 11px}.primary{min-width:92px;padding:0 13px}
+}
+@media(max-width:960px){
+.workbench{grid-template-columns:36% minmax(0,1fr)}article{padding:22px}h2{font-size:25px}
+.stages button{font-size:13px;gap:6px;padding:0 9px}.controls .sep{display:none}.rate{gap:8px;font-size:13px}.playback .primary{margin-right:0}
+.icon{width:34px}.controls{justify-content:space-between;gap:12px}output{padding:4px 8px}
+}
+@media(max-width:850px){
+.titlebar{align-items:start;flex-direction:column;gap:20px;margin:24px 0 18px}
+.workbench{display:flex;flex-direction:column}.wrap{width:92%}
+article{border:0;border-bottom:1px solid var(--edge);padding:24px}article p{line-height:1.5;margin-bottom:10px}
+article>p:last-of-type{margin-bottom:16px}.eyebrow{margin-bottom:10px}h2{margin-bottom:12px}
+#view{min-height:clamp(285px,53vw,400px)}.controls{padding:14px 4%;gap:5%}summary{padding:14px 20px}
+.example-body{grid-template-columns:1fr;gap:10px}.estimates{gap:14px}header .wrap{height:62px}
+}
+@media(max-width:640px){
+header nav{gap:4px}header button{padding:0 7px}header button span,header .sep,#saveCount{display:none}
+.brand{font-size:19px;gap:8px}.brand>svg{width:31px}.titlebar{gap:16px}
+.crumb{font-size:13px;margin-bottom:6px}h1{font-size:32px}.headline{gap:4px}.stages{width:100%;gap:0;padding:3px}.stages button{flex:1;padding:0 4px;white-space:nowrap}
+.stages b{width:18px;height:18px;font-size:11px}.controls{flex-wrap:wrap;gap:10px;justify-content:center}
+.rate{flex-basis:100%;gap:14px}.playback{gap:15px}.playback .primary{min-width:120px}
+.hud{top:5%;gap:15px;font-size:12px}.hud div:first-child{padding-right:15px}.hud strong{font-size:21px}
+#result{font-size:13px;white-space:normal;width:90%;text-align:center}.estimates{display:none}
+summary>i{margin-left:auto}summary{gap:12px;padding:14px}.example-title{font-size:16px}
+.example-body{padding:18px}.formula{font-size:14px;gap:5px}.formula span{display:none}.next{height:40px}.workbench{border-radius:16px}
+}
+.hud{top:4.8%;text-shadow:0 1px 8px #0b1122}
+.hud div:first-child{min-width:5.4em}
+#result{bottom:2%;padding:5px 13px;line-height:1.3}
+@media(min-width:851px) and (max-height:900px){
+  .titlebar{margin:3.7vh 0 3vh}details{margin-bottom:10px}
+}
+@media(min-width:851px) and (max-height:730px){
+  .titlebar{margin:16px 0}article{padding-top:22px;padding-bottom:22px}
+  .controls{min-height:66px;padding-top:10px;padding-bottom:10px}
+}
+@media(max-width:640px){
+  .estimates{display:flex;grid-column:1/4;justify-content:space-between;width:100%}
+  summary{display:grid;grid-template-columns:45px 1fr auto}
+  summary>i{grid-column:3;grid-row:1}
+  #result{bottom:2%;padding:6px}
+}
+@media(max-width:380px){.stages b{display:none}h1{font-size:28px}article{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#toggleMaths{position:absolute;top:6%;right:calc(3.4% + 44px);height:35px;gap:8px;padding:0 12px;font-size:13px;color:#d8e7f6;border:1px solid #344156;background:#111e32cc}
+#toggleMaths var{color:var(--mint);font:italic 17px Cambria,serif}
+#toggleMaths:hover,#toggleMaths[aria-expanded=true]{color:var(--mint);background:#153437;border-color:#366365}
+.expanded #toggleMaths{display:none}
+#maths{padding:clamp(19px,2vw,30px);justify-content:center}
+.math-top{display:flex;align-items:center;width:100%;justify-content:space-between}
+.math-top .icon{width:32px;height:32px}
+#maths h2{margin:0;font-size:23px}
+#maths h3{font-size:16px;margin:0}
+#maths p{font-size:15px;line-height:1.45;margin:0 0 14px}
+#maths var{font-family:"Cambria Math",Cambria,serif}
+.equation{font:23px/1.32 "Cambria Math",Cambria,serif;margin:8px 0 10px}
+.equation sub{font-size:.64em}
+.hill{display:flex;gap:6px 24px;flex-wrap:wrap;font-size:20px;margin:5px 0 7px}
+.worked{width:100%;border-radius:12px;background:#0c1624;border:1px solid #2c4055;padding:13px 15px;color:#c3cfe1;font-size:14px;font-variant-numeric:tabular-nums}
+.worked small{color:var(--mint)}
+#substitution{font-size:clamp(17px,1.5vw,21px);color:var(--text);margin:5px 0 7px}
+#rentChange{color:var(--gold)}
+@media(max-width:500px){
+  #toggleMaths{padding:0 8px;font-size:12px;gap:4px}
+  #toggleMaths var{display:none}
+  .hud{gap:10px}.hud div:first-child{min-width:0;padding-right:10px}
+}
+@media(max-width:355px){.hud strong{font-size:18px}#toggleMaths{font-size:11px}}
+
+#position{color:var(--mint);font:600 12px/1.6 "Segoe UI",sans-serif;background:#18302e;border-radius:6px;padding:1px 7px}
+.pager{justify-content:space-between;margin:12px 0 24px;gap:10px;color:var(--muted)}
+.pager button{padding:8px 0;font-size:14px;min-width:0}
+.pager button:not(#chapters){width:40%}
+#previous{justify-content:flex-start;text-align:left}
+#previous i{transform:rotate(180deg)}
+#next{justify-content:flex-end;text-align:right}
+.pager i svg{width:17px}
+#chapters{gap:7px}
+#chapters b{width:7px;height:7px;border-radius:7px;background:#35445b}
+#chapters .here{background:var(--mint);width:19px}
+#chapters .finished{background:#559f95}
+#example{margin-bottom:0}
+.picker{width:min(790px,95%);padding:28px;max-height:90vh}
+.picker .dialogHead{margin-bottom:6px}
+.cardGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.primerCard{flex-direction:column;align-items:stretch;text-align:left;padding:17px 18px;gap:5px;border:1px solid #314158;background:linear-gradient(115deg,#1b293d,#131e30);border-radius:14px}
+.primerCard:hover,.primerCard[aria-current]{border-color:var(--tint);background:linear-gradient(115deg,#223349,#17263a)}
+.primerCard small{font-size:11px;color:var(--tint);letter-spacing:.09em}
+.primerCard strong{font-size:20px;line-height:1.3;font-weight:620;letter-spacing:-.03em}
+.primerCard span{color:#b7c5db;font-weight:400;font-size:14px}
+.primerCard .progress{display:flex;align-items:center;gap:10px;padding-top:11px;margin-top:auto;font-size:12px;color:#c5d3e4}
+.progress b{display:flex;gap:4px}
+.progress i{width:24px;height:5px;border-radius:4px;background:#344660}
+.progress i.filled{background:var(--tint)}
+.graph #view{background:radial-gradient(ellipse at 55% 80%,#163457,#0c182c 68%,#0a1324)}
+.graph #view::before{position:absolute;inset:0;content:'';background:radial-gradient(#859fcb22 1px,transparent 1px) 0 0 / 21px 21px;pointer-events:none}
+.graph #diagram{position:absolute;inset:21% 3% 3%;width:94%;height:76%;overflow:visible;font-family:"Segoe UI",sans-serif}
+.graph .hud{gap:18px}
+.graph .hud div:first-child{padding-right:18px}
+.graph .hud strong{font-size:clamp(21px,1.9vw,28px)}
+.graph .hud div:nth-child(2) strong{color:var(--mint)}
+.graph .controls output{text-align:center;min-width:64px}
+.graph .hud span{font-size:13px}
+#insight{color:var(--mint)}
+#maths .equation{overflow-wrap:anywhere;max-width:100%}
+#maths .hill:has(sub){display:block}
+#maths .math-top .icon{flex-shrink:0}
+#lesson .presets button{padding:9px 6px}
+@media(min-width:851px) and (max-width:1050px){
+  .graph .controls{gap:9px;padding:12px 13px}
+  .graph .playback .primary{min-width:82px;margin:0}
+  .graph .rate{gap:6px;font-size:13px}
+  .graph .controls output{min-width:48px}
+  .graph .hud{gap:10px}
+  .graph .hud div:first-child{padding-right:12px}
+  h1{font-size:34px}
+}
+@media(max-width:850px){
+  .graph #view{min-height:clamp(262px,56vw,410px)}
+  .graph #diagram{width:98%;left:1%}
+  #maths{scroll-margin:10px}
+}
+@media(max-width:650px){
+  .cardGrid{grid-template-columns:1fr;gap:9px}
+  .picker{padding:18px}
+  .primerCard{padding:13px 16px;gap:3px}
+  .primerCard .progress{padding-top:6px}
+  #chapters{display:none}
+  .pager button:not(#chapters){width:auto;font-size:13px}
+  #position{font-size:11px;padding:1px 5px}
+  .graph .hud{gap:9px;left:3%}
+  .graph .hud div:first-child{min-width:0;padding-right:9px}
+  .graph .hud strong{font-size:20px}
+  .graph .hud span{font-size:12px}
+  .graph #diagram{inset:24% 0 0;width:100%;height:76%}
+  .graph #diagram text{font-size:21px}
+  .graph #view{min-height:clamp(236px,60vw,360px)}
+  .headline h1{font-size:clamp(25px,7.6vw,32px)}
+  .brand{font-size:18px;gap:5px}
+}
+@media(max-width:420px){
+  header nav button{padding:0 5px}
+  .graph #toggleMaths span{font-size:0}
+  .graph #toggleMaths span:after{content:'Maths';font-size:12px}
+  .graph .hud strong{font-size:18px}
+  .graph .hud span{font-size:11px}
+}
+@media(max-width:355px){
+  .brand>svg{width:24px}
+  #position{display:none}
+  .graph .hud{gap:6px}
+  .graph .hud div:first-child{padding-right:6px}
+  .graph .hud span{font-size:10.5px}
+}</style>
+</head>
+<body>
+<header><div class="wrap row">
+  <div class="brand"><svg viewBox="0 0 44 38" aria-hidden="true"><path d="M1 34 17.5 4q1.5-3 3 0L26 14 15 34Z" fill="#6ce9cc"/><path d="M18 34 29.2 14q1.6-3 3 0L43 34H31l-4.5-8-4.4 8Z" fill="#79aaff"/><path d="M14.8 34H1l11-7.7 7-12.7 3.4 6.5Z" fill="#39b7b3"/></svg>Math Primers</div>
+  <nav><button data-action="path" aria-label="Learning path"><i data-i="route"></i><span>Learning path</span><b id="position">1 / 6</b></button><button data-action="saved" aria-label="Saved primers"><i data-i="book"></i><span>Saved</span><b id="saveCount" hidden>1</b></button><span class="sep"></span><button data-action="help" title="Help and shortcuts" aria-label="Help and shortcuts"><i data-i="help"></i></button></nav>
+</div></header>
+<main class="wrap">
+  <div class="titlebar row">
+    <div><div class="crumb"><i data-i="curve"></i>Calculus<i data-i="chevron"></i>Optimisation</div>
+    <div class="headline"><h1>Gradient descent</h1><button id="bookmark" data-action="bookmark" aria-label="Save primer" title="Save primer" aria-pressed="false"><i data-i="bookmark"></i></button></div></div>
+    <nav class="stages" aria-label="Lesson steps">
+      <button data-stage="0"><b>1</b>Intuition</button>
+      <button data-stage="1"><b>2</b>Experiment</button>
+      <button data-stage="2"><b>3</b>Quick check</button>
+    </nav>
+  </div>
+  <section class="workbench">
+    <article id="lesson" aria-live="polite"></article>
+    <article id="maths" hidden aria-labelledby="rule">
+      <div class="math-top"><h2 id="rule">The update rule</h2>
+        <button class="icon" data-action="maths" aria-label="Return to lesson" title="Return to lesson"><i data-i="close"></i></button>
+      </div>
+      <div class="equation" aria-label="Next weight equals current weight minus learning rate times the gradient of loss at the current weight">
+        <var>w</var><sub>t+1</sub> = <var>w</var><sub>t</sub> − <span class="mint">η</span> ∇<var>L</var>(<var>w</var><sub>t</sub>)
+      </div>
+      <p>Start with the weights <var>w</var> at step <var>t</var>. Subtract the gradient of the loss <var>∇L</var> scaled by the learning rate <var class="mint">η</var>.</p>
+      <h3>On this hill</h3>
+      <div class="equation hill"><span><var>L</var>(<var>w</var>) = ½<var>w</var>²</span><span><var>L</var>′(<var>w</var>) = <var>w</var></span></div>
+      <p>Here <var>w</var> is the rent prediction minus $600, divided by $50. The slope is simply <var>w</var>.</p>
+      <div class="worked">
+        <small id="stepLabel"></small>
+        <div class="equation" id="substitution"></div>
+        <div id="rentChange"></div>
+        <div id="lossChange"></div>
+      </div>
+    </article>
+    <section id="lab" aria-label="Gradient descent simulator">
+      <div id="view">
+        <canvas id="terrain" role="img" aria-label="A gold ball marks the model’s position on a curved loss surface. The flag marks the minimum."></canvas>
+        <svg id="diagram" viewBox="0 0 720 320" role="img" hidden></svg>
+        <div class="hud">
+          <div>Loss<strong id="loss">8.00</strong></div><div>Steps<strong id="steps">0</strong></div>
+        </div>
+        <button id="toggleMaths" data-action="maths" aria-expanded="false" aria-controls="maths"><var aria-hidden="true">ƒ(x)</var><span>Show the maths</span></button>
+        <button id="expand" class="icon" data-action="expand" aria-label="Expand simulation" title="Expand simulation"><i data-i="expand"></i></button>
+        <div id="result" role="status" hidden></div>
+      </div>
+      <div class="controls">
+        <div class="playback"><button id="play" class="primary" data-action="play"><i data-i="play"></i>Play</button>
+        <button class="icon" data-action="step" id="step" title="One step (→)" aria-label="One step"><i data-i="step"></i></button>
+        <button class="icon" data-action="reset" title="Reset position (R)" aria-label="Reset position"><i data-i="reset"></i></button></div>
+        <span class="sep"></span>
+        <div class="rate"><label for="rate">Learning rate</label>
+        <input id="rate" type="range" min="0.1" max="2.1" step="0.1" value="0.3" aria-label="Learning rate">
+        <output id="value" for="rate">0.3</output></div>
+      </div>
+    </section>
+  </section>
+  <details id="example">
+    <summary><span class="house"><i data-i="house"></i></span><span class="example-title"><small>In practice</small>Predicting weekly rent</span>
+    <span class="estimates"><span>Prediction <b id="estimate">$400</b></span><span>Target <b>$600</b></span></span><i data-i="down"></i></summary>
+    <div class="example-body"><div><h3>One prediction, one weight</h3><p>Imagine a model that predicts the same weekly rent for every flat in a group. The average rent is $600. With squared error, that average gives the best single prediction.</p><p id="rentFeedback"></p><p>A neural network can adjust millions of weights at once. The same idea applies. Each part of the gradient tells us how changing one weight affects loss.</p></div>
+    <div><h3>What the hill measures</h3><p>The horizontal position tracks the prediction. We measure its distance from $600 in units of $50 and call this signed gap <em>w</em>. Height shows the extra loss above the best prediction.</p>
+    <div class="formula">Loss = ½ × w² <span></span> New w = w − rate × w</div><p id="math"></p></div></div>
+  </details>
+  <nav class="pager" aria-label="Primer navigation">
+    <button data-action="previous" id="previous"></button>
+    <button data-action="path" id="chapters" aria-label="Browse all primers"></button>
+    <button data-action="next" id="next"></button>
+  </nav>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"><div id="modalContent"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+// The model predicts a single rent. One weight unit represents $50.
+const Model = {
+  start: -4,
+  loss: w => w*w/2,
+  prediction: w => 600 + 50*w,
+  update: (w, rate) => w - rate*w,
+  // The display stops once the rent is within $1 of the target.
+  status(w, steps, rate) {
+    if (Math.abs(w) <= .02) return 'minimum';
+    if (Math.abs(w) > 4.6) return 'diverging';
+    if (steps >= 6 && rate === 2) return 'bouncing';
+    return '';
+  }
+};
+if (typeof module !== 'undefined') module.exports = Model;
+
+// Each experiment uses a single control so the effect of changing it is visible.
+const experiments = (() => {
+  const angle = degrees => Math.cos(degrees*Math.PI/180);
+  const z = minutes => (minutes-30)/5;
+  const probability = score => 1/(1+Math.exp(-score));
+  // 1,000 messages, 90% sensitivity and 10% false-positive rate.
+  function flags(percent){
+    const spam = 10*percent, caught=9*percent, falseAlarms=100-percent;
+    return {spam,caught,falseAlarms,precision:caught/(caught+falseAlarms)};
+  }
+  // Fit nested polynomials by orthogonalising powers on the training inputs.
+  // No validation points enter the fit. Degrees 1 through 8 are cached.
+  const trend=x=>72-38*x*x+5*x;
+  const train=[4,-6,5,-4,3,-5,5,-5,3].map((noise,i)=>{
+    const x=i/4-1;
+    return {x,y:trend(x)+noise};
+  });
+  const validation=[1,-1,2,-2,1,-1,2,-1].map((noise,i)=>{
+    const x=(i+.5)/4-1;
+    return {x,y:trend(x)+noise};
+  });
+  function fit(degree){
+    const basis=[], weights=[];
+    const evalPoly=(coeffs,x)=>coeffs.reduceRight((v,c)=>v*x+c,0);
+    const dot=(f,g)=>train.reduce((s,p)=>s+f(p)*g(p),0);
+    for(let k=0;k<=degree;k++){
+      const a=Array(k).fill(0).concat(1);
+      for(const b of basis){
+        const projection=dot(p=>evalPoly(a,p.x),p=>evalPoly(b,p.x));
+        b.forEach((c,i)=>a[i]-=projection*c);
+      }
+      const norm=Math.sqrt(dot(p=>evalPoly(a,p.x),p=>evalPoly(a,p.x)));
+      const unit=a.map(c=>c/norm);
+      basis.push(unit);
+      weights.push(dot(p=>evalPoly(unit,p.x),p=>p.y));
+    }
+    const predict=x=>basis.reduce((y,b,i)=>y+weights[i]*evalPoly(b,x),0);
+    const mse=data=>data.reduce((sum,p)=>sum+(p.y-predict(p.x))**2,0)/data.length;
+    return {predict,training:mse(train),held:mse(validation)};
+  }
+  const fits=Array.from({length:8},(_,i)=>fit(i+1));
+  return {angle,z,probability,flags,train,validation,fit:d=>fits[d-1]};
+})();
+if(typeof module!=='undefined') module.exports=experiments;
+
+// Copy, experiment settings and worked examples. All examples are synthetic.
+const pct=n=>(100*n).toFixed(1)+'%';
+const signed=n=>String(Number(n.toFixed(3))).replace('-','−');
+const course=[
+  {id:'descent',title:'Gradient descent',area:'Calculus',topic:'Optimisation',
+    hook:'How does a model learn?',accent:'#69e6c2'},
+  {
+    id:'cosine',title:'Cosine similarity',area:'Linear algebra',topic:'Embeddings',
+    hook:'How close are two meanings?',accent:'#88acff',
+    range:['Angle',0,180,5,45],format:n=>n+'°',presets:[0,90,180],target:90,
+    headline:'Direction tells a story.',
+    intro:['A search engine can turn a question and a document into arrows called <strong>vectors</strong>.','Rotate the <strong class="gold">gold arrow</strong>. Cosine similarity measures how closely its direction matches the <strong class="mint">mint arrow</strong>.'],
+    challenge:'Can two arrows score zero?',
+    task:'Find the angle where neither arrow points along the other. Then try pointing them in opposite directions.',
+    hint:n=>n===90?'A right angle gives zero. Neither vector has a component along the other.':n===0?'Same direction gives 1, even if one arrow is longer.':n===180?'Opposite directions give −1.':n<90?'The score is positive. Widen the angle.':'The score is negative. Narrow the angle.',
+    metrics:n=>['Similarity',experiments.angle(n).toFixed(2),'Angle',n+'°'],
+    maths:['Comparing directions','cos θ = (a · b) / (‖a‖ ‖b‖)','The dot product measures alignment and scale together. Dividing by both lengths removes the scale. Neither vector can be zero.',
+      'Two dimensions','a · b = a₁b₁ + a₂b₂','Here θ is the angle between the arrows. The mint vector points horizontally, so its direction is our reference.'],
+    worked:n=>['cos('+n+'°) ≈ '+experiments.angle(n).toFixed(3),'Arrow lengths cancel out.',n===90?'Perpendicular vectors':n<90?'Positive alignment':'Negative alignment'],
+    example:['Matching a search query','Query','Vector A','Result','Vector B','Finding related text','A query about a delayed delivery might align closely with a document about late parcels, even when few words match.','What the score means','A larger cosine ranks a document higher in a cosine search. The score depends on how the embedding model represents meaning. It is not a probability.'],
+    insight:n=>'At '+n+'°, the cosine score is '+experiments.angle(n).toFixed(2)+'.',
+    quiz:['What if the document vector doubles in length?','Its direction stays the same. Both vectors have nonzero length.',['The score doubles','The score stays the same','The score halves'],1,'The dot product doubles, but the denominator doubles too. The factors cancel.','Check whether the angle changed. Try setting it to 0°.',0],
+  },
+  {
+    id:'zscore',title:'Z-scores',area:'Statistics',topic:'Standardisation',
+    hook:'How unusual is a delay?',accent:'#c1a6ff',
+    range:['Delivery time',15,45,1,37],format:n=>n+' min',presets:[20,30,40],target:40,
+    headline:'Put a gap in context.',
+    intro:['A parcel takes <strong class="gold">37 minutes</strong>. Is that slow? It depends on how much delivery times usually vary.','Here the mean is 30 minutes and the standard deviation is 5. A <strong class="mint">z-score</strong> counts how many standard deviations a time sits above or below the mean.'],
+    challenge:'Find a delivery two deviations late.',
+    task:'Move the time until the z-score is +2. Compare it with a delivery the same distance below the mean.',
+    hint:n=>n===40?'40 minutes is 10 above average. That is two lots of 5.':n===30?'At the mean, the gap and the z-score are both zero.':n<30?'A negative score means faster than average.':'One more minute adds 0.2 to the score.',
+    metrics:n=>['Z-score',signed(experiments.z(n)),'Time',n+' min'],
+    maths:['Standardising a value','z = (x − μ) / σ','Subtract the population mean μ from the observation x. Divide by the population standard deviation σ, which must be positive.',
+      'For this route','μ = 30,   σ = 5','Both numbers use minutes. The units cancel when we divide, so a z-score is unitless.'],
+    worked:n=>['('+n+' − 30) / 5 = '+signed(experiments.z(n)),'Gap  '+signed(n-30)+' minutes','Each 5 minutes changes z by 1.'],
+    example:['Monitoring delivery times','Mean','30 min','Spread','5 min','Comparing different routes','On a second route with a standard deviation of 10 minutes, a delay of 10 minutes above its mean gives z = 1. The same delay on our route gives z = 2.','Reading the curve','This illustration assumes normally distributed times. You can still compute z-scores for other distributions, but the same score may have a different rarity.'],
+    insight:n=>'This delivery sits '+Math.abs(experiments.z(n)).toFixed(1)+' standard deviations from the mean.',
+    quiz:['What does a 20-minute trip score?','The mean is 30 minutes and the standard deviation is 5 minutes.',['−2','−10','+2'],0,'It is 10 minutes below average. Divide −10 by 5 to get −2.','Subtract the mean first. Keep the sign when dividing by 5.',20],
+  },
+  {
+    id:'bayes',title:'Bayes’ rule',area:'Probability',topic:'Conditional probability',
+    hook:'Can you trust a spam flag?',accent:'#ffbf75',
+    range:['Spam share',1,90,1,20],format:n=>n+'%',presets:[1,10,50],target:10,
+    headline:'A flag is a clue.',
+    intro:['A filter catches <strong class="gold">90% of spam</strong>. It also flags 10% of ordinary emails by mistake.','Imagine 1,000 emails. Change how common spam is. Among the flagged messages, what fraction really are spam?'],
+    challenge:'Can half the flags be wrong?',
+    task:'Keep the filter fixed. Find the spam share where genuine spam and false alarms fill equal halves of the flagged inbox.',
+    hint:n=>n===10?'90 spam flags and 90 false alarms. Half the flags are wrong.':n<10?'Ordinary mail is so common that false alarms outnumber true flags.':'True spam now accounts for most flags. Try a smaller spam share.',
+    metrics:n=>['Spam if flagged',pct(experiments.flags(n).precision),'Flagged',String(100+8*n)],
+    maths:['Updating a belief','P(S | F) = P(F | S) P(S) / P(F)','S means spam and F means flagged. P(S | F) asks how often flagged mail is spam. P(F | S) asks the reverse.',
+      'Count every flag','P(F) = 0.9p + 0.1(1 − p)','Here p is the original spam share. The first term counts the chance of a true flag, the second a false alarm.'],
+    worked:n=>{const f=experiments.flags(n);return [f.caught+' / '+(f.caught+f.falseAlarms)+' ≈ '+pct(f.precision),f.caught+' real spam flags',f.falseAlarms+' false alarms'];},
+    example:['Reviewing flagged mail','Emails','1,000','Catch rate','90%','Which inbox are we looking at?','The catch rate starts with all spam. Precision starts with all flagged messages. Bayes’ rule connects the two using the original spam share.','Why the mix matters','A filter can behave identically on each email type and still give very different results in two inboxes. Estimate how common spam is before trusting a flag.'],
+    insight:n=>'Out of '+(n*10)+' spam messages, '+(9*n)+' are caught. Of the '+(1000-n*10)+' ordinary emails, '+(100-n)+' are flagged by mistake.',
+    quiz:['Only 1% is spam. What share of flags are real spam?','Out of 1,000 messages, there are 9 true flags and 99 false alarms.',['90%','50%','About 8%'],2,'Only 9 of the 108 flags are spam. The filter still caught 90% of the 10 spam messages.','Start with every flagged email. Divide the true flags by that total.',1],
+  },
+  {
+    id:'sigmoid',title:'The sigmoid curve',area:'Functions',topic:'Classification',
+    hook:'How does a score become a probability?',accent:'#62dfd6',
+    range:['Model score',-6,6,.5,1.5],format:signed,presets:[-3,0,3],target:0,
+    headline:'A score can go anywhere.',
+    intro:['A model might produce a score of −3, 0 or 12. A probability has to stay between 0 and 1.','The <strong class="mint">sigmoid</strong> bends scores into an S-shaped curve. Move the <strong class="gold">score</strong> and watch where the probability changes fastest.'],
+    challenge:'Where is the halfway point?',
+    task:'Find the score that gives 50%. Then compare a one-point change near the middle with one near either end.',
+    hint:n=>n===0?'At zero, the model gives both classes equal probability.':Math.abs(n)>=3?'At the ends, even a large change in score barely moves the probability.':'Around zero, small score changes have more effect.',
+    metrics:n=>['Probability',pct(experiments.probability(n)),'Score',signed(n)],
+    maths:['The sigmoid function','σ(s) = 1 / (1 + e⁻ˢ)','The input s is a real number. The constant e is about 2.718. The exponential is positive, so the output always lies strictly between 0 and 1.',
+      'In logistic regression','s = w · x + b','A weighted sum of features x plus a bias b gives the log-odds. The sigmoid converts log-odds to a probability.'],
+    worked:n=>['1 / (1 + '+Math.exp(-n).toFixed(3)+') ≈ '+experiments.probability(n).toFixed(3),'Score  '+signed(n),'Predicted probability  '+pct(experiments.probability(n))],
+    example:['Predicting a repeat visit','Cut-off','50%','Window','30 days','From probability to action','A shop wants to predict whether a customer returns in 30 days. A model gives one score per customer. We use the sigmoid to get its estimated probability.','A separate decision','For this example, 50% or more predicts a return. Changing that cut-off changes the decision without changing the probability. Check calibration against actual outcomes before relying on the estimates.'],
+    insight:n=>'At '+pct(experiments.probability(n))+', this model predicts '+(n>=0?'a repeat visit.':'no repeat visit.'),
+    quiz:['Which move changes probability more?','Both moves add one point to the score.',['0 to 1','4 to 5','Both are equal'],0,'0 to 1 adds about 23 percentage points. 4 to 5 adds just over 1 percentage point.','Look at the steep middle and the flatter ends. A steeper curve means a larger change.',0],
+  },
+  {
+    id:'fit',title:'Overfitting',area:'Statistics',topic:'Generalisation',
+    hook:'When can a perfect fit go wrong?',accent:'#f69fb3',
+    range:['Degree',1,8,1,2],format:String,presets:[1,3,8],target:3,
+    headline:'A perfect fit can mislead.',
+    intro:['Fit a curve to the <strong class="gold">training dots</strong>. The <strong class="mint">validation diamonds</strong> stay out of training so we can check new predictions.','Raise the degree to let the curve bend more. Can it pass through every dot while missing the diamonds?'],
+    challenge:'Find the best validation score.',
+    task:'Compare degrees 1, 3 and 8. Aim for the lowest validation error, even if it leaves some training error.',
+    hint:n=>n===3?'Degree 3 wins on these eight validation points. A fresh test set would check that choice.':n===1?'One line misses the bend. Both errors are high.':n===8?'It hits all nine training points, but swings away from the held-out points.':n<3?'Close. Compare the validation error at degree 3.':'Extra bends are beginning to fit the noise.',
+    metrics:n=>['Train MSE',experiments.fit(n).training.toFixed(2),'Valid. MSE',experiments.fit(n).held.toFixed(2)],
+    maths:['Mean squared error','MSE = Σ(yᵢ − ŷᵢ)² / n','For each point, subtract the prediction ŷ from the observed value y. Square each miss and average over n points.',
+      'One fit, two checks','ŷ = b₀ + b₁x + … + b<sub>d</sub>x<sup>d</sup>','Degree d sets the highest power. We choose coefficients using only the nine training points, then score the same curve on eight validation points.'],
+    worked:n=>{const f=experiments.fit(n);return ['Degree '+n+' · '+(n+1)+' coefficients','Train  '+(9*f.training).toFixed(2)+' / 9 ≈ '+f.training.toFixed(2),'Validation  '+(8*f.held).toFixed(2)+' / 8 ≈ '+f.held.toFixed(2)];},
+    example:['Forecasting café traffic','Training','9 days','Validation','8 days','A noisy pattern','Imagine café visits peak on mild days. The horizontal axis shows temperature and the vertical axis shows visits. The dots and diamonds are simulated observations.','Which curve travels well?','We compare models using validation error. Once we use these points to choose a degree, they are part of model selection. Reserve a separate test set for the final evaluation.'],
+    insight:n=>'At degree '+n+', the validation error is '+experiments.fit(n).held.toFixed(2)+' squared visits.'+(n===8?' Near the edges the fitted curve even predicts negative visits.':''),
+    quiz:['Which model would you try on new days?','Degree 8 fits every training point. Degree 3 has lower validation error.',['Degree 8','Degree 3','Always the straight line'],1,'Degree 3 predicts held-out days better in this sample. The best degree depends on the data.','Compare performance on days that did not determine the fitted curve.',3],
+  }
+];
+if(typeof module!=='undefined') module.exports=course;
+
+// The ball moves along the z = 0 slice. The surrounding hills provide depth.
+function createLandscape(canvas) {
+  const fg = canvas.getContext('2d');
+  const layer = document.createElement('canvas'), ctx = layer.getContext('2d');
+  let W, H, S, ratio;
+  const clamp = (v,lo=0,hi=1) => Math.min(hi,Math.max(lo,v));
+  const mix = (a,b,t) => a+(b-a)*t;
+  const bell = (x,c,k) => Math.exp(-(((x-c)/k)**2));
+  function pos(u,z=0){
+    const x=.54 + .36*u*(1+.31*z) - .105*z;
+    const r=Math.abs(u), extra=Math.max(0,r-1.21);
+    const slice=.308*Math.min(r,1.21)**2+(.745*extra-1.94*extra**2)*Math.exp(-extra*1.4);
+    const horizon=.53-.29*bell(x,.88,.17)-.16*bell(x,.23,.16)-.09*bell(x,.56,.15)
+      -.047*Math.cos(17*x+1.3)-.044*Math.cos(9*x+2);
+    const h=.755-slice;
+    const a=clamp(-z/1.7), t=a*a*(3-2*a);
+    const rear=mix(h,horizon,t)-.112*Math.sin(Math.PI*a)*(1+.27*Math.cos(11*x+z*3))
+      +(.146*bell(x,.126,.2)+.018*bell(x,.96,.12))*Math.sin(Math.PI*a*.77);
+    const front=h+z*(.355-.13*slice)+z*z*(.05+.048*Math.cos(9*x+2*z));
+    return [W*x,H*(z<0?rear:front)];
+  }
+  function gradient(g,stops) {
+    for(const [p,col] of stops) g.addColorStop(p,col);
+    return g;
+  }
+  function glow(c,x,y,r,color){
+    const g=c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,color);g.addColorStop(1,'transparent');
+    c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
+  }
+  function circle(c,x,y,r,fill) {
+    c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=fill;c.fill();
+  }
+  function build(){
+    const rect=canvas.getBoundingClientRect();
+    W=rect.width;H=rect.height;
+    if(!W || !H) return;
+    ratio=Math.max(1.5,devicePixelRatio);
+    S=clamp(Math.min(W/760,H/410),.74,1.48);
+    canvas.width=layer.width=Math.round(W*ratio);
+    canvas.height=layer.height=Math.round(H*ratio);
+    for(const c of [ctx,fg]) c.setTransform(ratio,0,0,ratio,0,0);
+    ctx.fillStyle=gradient(ctx.createLinearGradient(0,0,0,H),[[0,'#0b1325'],[.34,'#112748'],[.66,'#17506a'],[1,'#112a46']]);
+    ctx.fillRect(0,0,W,H);
+    glow(ctx,.53*W,.52*H,W*.4,'#2775aa66');
+    glow(ctx,.15*W,.44*H,W*.34,'#5556ba38');
+    let seed=234;
+    const random=()=> (seed=seed*16807%2147483647)/2147483647;
+    for(let i=0;i<W*.47;i++){
+      const x=random()*W,y=random()*H*.62;
+      const alpha=(.12+random()*.65)*clamp((y/H+.1)*3);
+      circle(ctx,x,y,(.3+random()*.85)*S,'rgba(183,218,255,'+alpha+')');
+      if(i%12===0)glow(ctx,x,y,5*S,'#77b5ff50');
+    }
+    for(let j=0;j<3;j++){
+      ctx.beginPath();ctx.moveTo(0,H);
+      for(let i=0;i<=W;i+=2){
+        let x=i/W;
+        let y=.36+.058*j+.054*Math.sin(12*x+2*j)+.029*Math.cos(23*x+j*5)+.014*Math.sin(41*x)+.007*Math.cos(52*x+3*j);
+        ctx.lineTo(i,y*H);
+      }
+      ctx.lineTo(W,H);ctx.closePath();
+      ctx.fillStyle=['#223865','#1c3461','#152749'][j];ctx.globalAlpha=.53;ctx.fill();ctx.globalAlpha=1;
+    }
+    const grid=gradient(ctx.createLinearGradient(0,0,W,0),[[0,'#7588ff'],[.23,'#608aff'],[.46,'#3abcf2'],[.68,'#2ce2dd'],[1,'#50ffe2']]);
+    const cols=136, rows=70;
+    let previous;
+    for(let row=0;row<=rows;row++){
+      const z=-1.7+row*.05;
+      const points=Array.from({length:cols+1},(_,i)=>pos((i-cols/2)/15,z));
+      const back=clamp(1+z/1.7),front=clamp(z/1.45);
+      const fill=gradient(ctx.createLinearGradient(0,0,W,0),[
+        [0,'hsl(230 59% '+(14+back*14-front*19)+'%)'],
+        [.36,'hsl(218 74% '+(16+back*9-front*17)+'%)'],
+        [.58,'hsl(201 82% '+(16+back*6-front*14)+'%)'],
+        [1,'hsl(186 75% '+(13+back*9-front*15)+'%)']]);
+      ctx.beginPath();
+      for(const p of points) ctx.lineTo(...p);
+      ctx.lineTo(W*3,H*4);ctx.lineTo(-W*3,H*4);ctx.closePath();
+      ctx.fillStyle=fill;ctx.fill();
+      ctx.beginPath();
+      for(const p of points)ctx.lineTo(...p);
+      ctx.strokeStyle=grid;
+      ctx.lineWidth=(row===0?1.3:.94)*S;
+      ctx.globalAlpha=(.27+.53*back)*(1-.83*front);
+      if(row===0||row===34){ctx.shadowBlur=10;ctx.shadowColor='#4edcfe';}
+      ctx.stroke();ctx.shadowBlur=0;
+      if(previous){
+        ctx.beginPath();
+        for(let i=0;i<=cols;i++){ctx.moveTo(...previous[i]);ctx.lineTo(...points[i]);}
+        ctx.globalAlpha*=.85;ctx.stroke();
+      }
+      ctx.globalAlpha=1;
+      if(row%5===4){
+        for(let j=2;j<cols;j+=4){
+          if(random()>.64)circle(ctx,...points[j],1.3*S,'rgba(164,248,255,'+(.33+back*.54-front*.73)+')');
+        }
+      }
+      previous=points;
+    }
+    ctx.fillStyle=gradient(ctx.createLinearGradient(0,0,0,H),[[0,'#09122355'],[.23,'#0a152600'],[.73,'#09112100'],[1,'#060f2099']]);
+    ctx.fillRect(0,0,W,H);
+    const [x,y]=pos(0);
+    glow(ctx,x,y,70*S,'#3ffcd644');
+    ctx.beginPath();ctx.ellipse(x,y,20*S,7*S,0,0,2*Math.PI);ctx.strokeStyle='#5dffdd99';ctx.lineWidth=1.5*S;ctx.stroke();
+    circle(ctx,x,y,4*S,'#85ffe2');
+    ctx.lineWidth=2*S;ctx.strokeStyle='#c6ffee';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-54*S);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,y-55*S);ctx.lineTo(x+26*S,y-46*S);ctx.lineTo(x,y-36*S);ctx.closePath();ctx.fillStyle='#69efcb';ctx.fill();
+    ctx.font='600 '+Math.max(12,14*S)+'px "Segoe UI",sans-serif';ctx.fillStyle='#b5ffed';ctx.textAlign='center';
+    ctx.shadowColor='#07172d';ctx.shadowBlur=5;ctx.fillText('Minimum',x,y+32*S);ctx.shadowBlur=0;
+  }
+  function draw(w){
+    if(!W||!H)return;
+    const u=clamp(w/4,-1.21,1.21);
+    fg.drawImage(layer,0,0,W,H);
+    fg.beginPath();
+    for(let i=0;i<=80;i++)fg.lineTo(...pos(u*i/80));
+    fg.lineWidth=2.2*S;fg.strokeStyle='#e1f5ffeb';fg.setLineDash([6*S,7*S]);fg.stroke();fg.setLineDash([]);
+    let [x,y]=pos(u);
+    const r=12.5*S;
+    fg.beginPath();fg.ellipse(x,y+1*S,r*1.23,r*.41,0,0,2*Math.PI);fg.fillStyle='#040f24a6';fg.fill();
+    y-=r;
+    glow(fg,x,y,45*S,'#ffad26a6');
+    glow(fg,x,y,22*S,'#ffd950b8');
+    const ball=gradient(fg.createRadialGradient(x-r*.35,y-r*.45,1,x,y,r),[[0,'#ffffef'],[.25,'#fff6b2'],[.6,'#ffcf53'],[.91,'#fc962b'],[1,'#ffde7d']]);
+    circle(fg,x,y,r,ball);
+  }
+  return {build,draw};
+}
+
+// Self-contained SVG plots. All controls feed the same calculations as the worked panels.
+const diagrams=(()=>{
+  const mint='#70f5d1',gold='#ffcb70',blue='#83b3ff',grey='#acbfd9',violet='#b49cff',grid='#344c6c';
+  const path=(d,color,width=2,extra='')=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>';
+  const line=(x,y,a,b,color=grid,width=1,dash='')=>path('M'+x+' '+y+'L'+a+' '+b,color,width,dash?'stroke-dasharray="'+dash+'"':'');
+  const label=(x,y,text,color=grey,anchor='middle',size=17)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+color+'" font-size="'+size+'" font-weight="550">'+text+'</text>';
+  const circle=(x,y,r,color,extra='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'" '+extra+'/>';
+  const dot=(x,y)=>circle(x,y,19,'#ffcd6222')+circle(x,y,9,gold,'stroke="#fff4bf" stroke-width="2" filter="url(#shine)"');
+  const rect=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+  function curve(from,to,at,count=160){
+    return Array.from({length:count+1},(_,i)=>(i?'L':'M')+at(from+(to-from)*i/count).join(' ')).join('');
+  }
+  function plot(n,span,xAt,yAt,at,ticks,yTicks,caption,legend){
+    let g='';
+    for(const x of ticks){
+      const a=xAt(x);
+      g+=line(a,32,a,248,grid,1,'3 5')+label(a,273,signed(x),grey);
+    }
+    for(const [value,name] of yTicks){
+      const b=yAt(value);
+      g+=line(63,b,687,b,grid,1,'3 5')+label(54,b+5,name,grey,'end',16);
+    }
+    const d=curve(...span,at);
+    g+=line(63,248,687,248,'#65809f',1.3)+
+       '<path d="'+d+'L687 248H63Z" fill="url(#shade)"/>'+path(d,mint,3.7,'filter="url(#shine)"');
+    const [x,y]=at(n);
+    g+=line(x,248,x,y,gold,1.8,'5 5')+dot(x,y)+label(375,308,caption);
+    return g+label(x>410?78:676,19,legend,gold,x>410?'start':'end',18);
+  }
+  function arrow(x,y,dx,dy,c){
+    const a=Math.atan2(dy,dx),end=x+dx,top=y+dy;
+    return line(x,y,end-7*Math.cos(a),top-7*Math.sin(a),c,4)+
+      '<path transform="translate('+end+' '+top+') rotate('+(a*180/Math.PI)+')" d="M0 0L-21 -8L-17 0L-21 8Z" fill="'+c+'"/>';
+  }
+  function cosine(n){
+    const x=360,y=260,a=n*Math.PI/180;
+    const point=r=>[x+r*Math.cos(a),y-r*Math.sin(a)];
+    let g='';
+    for(const r of [50,100,150,200,242])g+=path('M'+(x-r)+' '+y+'a'+r+' '+r+' 0 0 1 '+2*r+' 0',grid,1.3);
+    for(let i=0;i<=180;i+=15){
+      let t=i*Math.PI/180;
+      g+=line(x,y,x+242*Math.cos(t),y-242*Math.sin(t),grid,1,'4 5');
+    }
+    const [ex,ey]=point(210);
+    const [bx,by]=point(82);
+    g+='<path d="M360 260H442 A82 82 0 0 0 '+bx+' '+by+'Z" fill="#8a93ff40" stroke="#acafff" stroke-width="1.6"/>';
+    g+=line(78,y,642,y,'#60789d',1.5)+line(ex,ey,ex,y+18,gold,1.6,'4 5')+
+       line(x,y+18,ex,y+18,blue,5)+circle(ex,y+18,5,blue)+
+       arrow(x,y,267,0,mint)+arrow(x,y,ex-x,ey-y,gold)+circle(x,y,6,'#f4f8ff');
+    g+=label(150,309,'−1')+label(360,309,'0')+label(570,309,'+1')+
+      label(64,37,'Document',gold,'start')+label(660,37,'Query',mint,'end')+
+      label(660,250,'A',mint)+label(ex+(n<90?16:-16),Math.max(18,ey-9),'B',gold);
+    return g;
+  }
+  function zscore(n){
+    const y=z=>248-210*z;
+    const graph=plot(n,[15,45],x=>63+20.8*(x-15),y,
+      x=>[63+20.8*(x-15),y(Math.exp(-.5*experiments.z(x)**2))],[15,20,25,30,35,40,45],[],
+      'Delivery time in minutes','z = '+signed(experiments.z(n)));
+    return rect(271,32,208,216,'#78acff12')+graph;
+  }
+  function sigmoid(n){
+    const y=p=>248-214*p;
+    return plot(n,[-6,6],x=>375+52*x,y,x=>[375+52*x,y(experiments.probability(x))],
+      [-6,-4,-2,0,2,4,6],[[0,'0%'],[.5,'50%'],[1,'100%']],'Model score','P = '+pct(experiments.probability(n)));
+  }
+  function bayes(n){
+    const f=experiments.flags(n);
+    let g=label(40,29,'1,000 emails',grey,'start')+label(680,29,'Each dot is one message',grey,'end',16);
+    let dots=['','',''];
+    for(let i=0;i<100;i++)for(let j=0;j<10;j++){
+      const type=i<n?(j<9?1:0):(j===0?2:0);
+      dots[type]+='M'+(42+6.42*i).toFixed(2)+' '+(55+j*9)+'h.1';
+    }
+    g+=dots.map((d,i)=>path(d,['#405571',gold,violet][i],4.75)).join('');
+    const w=640*f.precision;
+    g+=label(40,185,'Flagged messages only','#eaf3ff','start',18)+label(680,185,(f.caught+f.falseAlarms)+' flags',grey,'end');
+    g+=rect(40,203,640,26,violet,5)+rect(40,203,w,26,gold,4)+
+      label(40,261,f.caught+' real spam',gold,'start',19)+label(680,261,f.falseAlarms+' false alarms',violet,'end',19)+
+      label(360,305,'Spam among flags  '+pct(f.precision),'#e8f4ff','middle',19);
+    return g;
+  }
+  function fit(degree){
+    const x=t=>90+569*(t+1)/2,y=v=>236-v*2.42;
+    const model=experiments.fit(degree);
+    let g='';
+    for(let v=0;v<=80;v+=20)g+=line(70,y(v),678,y(v),grid,1,'4 5')+label(55,y(v)+5,v,grey,'end');
+    for(let i=0;i<=4;i++){
+      const px=x(i/2-1);
+      g+=line(px,42,px,267,grid,1,'4 5')+label(px,302,(10+i*5)+'°C');
+    }
+    g+=path(curve(-1,1,t=>[x(t),y(model.predict(t))],240),blue,3.5,'filter="url(#shine)"');
+    const diamond=(a,b)=>'<path d="M'+a+' '+(b-6)+'l6 6-6 6-6-6Z" fill="'+mint+'" stroke="#0c2032" stroke-width="1.5"/>';
+    for(const p of experiments.validation){
+      g+=line(x(p.x),y(p.y),x(p.x),y(model.predict(p.x)),mint,1.8,'3 4')+diamond(x(p.x),y(p.y));
+    }
+    for(const p of experiments.train)g+=circle(x(p.x),y(p.y),6,gold,'stroke="#101c31" stroke-width="1.5"');
+    g+=label(30,21,'Visits',grey,'start')+circle(380,15,5,gold)+label(393,21,'Training',gold,'start')+
+      diamond(522,15)+label(536,21,'Validation',mint,'start');
+    return g;
+  }
+  const draw={cosine,zscore,bayes,sigmoid,fit};
+  const defs='<defs><linearGradient id="shade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#47efcf" stop-opacity=".32"/><stop offset="1" stop-color="#49acfe" stop-opacity=".04"/></linearGradient><filter id="shine" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+  return (id,n)=>defs+draw[id](n);
+})();
+
+// Per-primer state. Retain existing progress from the standalone first release.
+const key='math-primers-v2';
+const records=Object.create(null);
+let current=0;
+try{
+  const data=JSON.parse(localStorage.getItem(key));
+  const old=JSON.parse(localStorage.getItem('math-primers-v1'));
+  current=Math.max(0,course.findIndex(p=>p.id===data?.active));
+  for(const p of course){
+    const row=data?.records?.[p.id]??(p.id==='descent'?old:null);
+    if(row && Array.isArray(row.done)&&row.done.length===3){
+      records[p.id]={stage:[0,1,2].includes(row.stage)?row.stage:0,saved:!!row.saved,done:row.done.map(Boolean)};
+    }
+  }
+}catch{}
+for(const p of course)records[p.id]??={stage:0,saved:false,done:[false,false,false]};
+let primer=course[current],state=records[primer.id],setting=0;
+const isGraph=()=>primer.id!=='descent';
+function save(){
+  try{localStorage.setItem(key,JSON.stringify({active:primer.id,records}));}
+  catch{toast('Progress is available in this window only.');}
+}
+function updatePager(){
+  $('position').textContent=(current+1)+' / '+course.length;
+  $('chapters').innerHTML=course.map((p,i)=>'<b class="'+(i===current?'here':records[p.id].done.every(Boolean)?'finished':'')+'"></b>').join('');
+  $('previous').innerHTML=icon('arrow')+(current?course[current-1].title:'Learning path');
+  $('next').innerHTML=(course[current+1]?.title||'Learning path')+icon('arrow');
+}
+function courseDialog(kind){
+  const all=kind==='path';
+  const count=course.filter(p=>records[p.id].done.every(Boolean)).length;
+  const cards=course.map((p,i)=>{
+    const row=records[p.id],done=row.done.filter(Boolean).length;
+    if(!all&&!row.saved)return '';
+    return '<button class="primerCard" data-primer="'+i+'" style="--tint:'+p.accent+'" '+(i===current?'aria-current="page"':'')+'>'+
+      '<small>'+String(i+1).padStart(2,'0')+' · '+p.area+'</small><strong>'+p.title+'</strong>'+
+      '<span>'+p.hook+'</span><span class="progress"><b>'+[0,1,2].map(n=>'<i class="'+(row.done[n]?'filled':'')+'"></i>').join('')+
+      '</b>'+(done===3?'Complete':done+' / 3')+(i===current?' · Open':'')+'</span></button>';
+  }).join('');
+  return [(all?'Learning path':'Saved primers'),(all?'<p>'+count+' of '+course.length+' primers complete. Pick any topic to explore.</p>':'')+
+    (cards?'<div class="cardGrid">'+cards+'</div>':'<p>Bookmark a primer beside its title to find it here.</p>')];
+}
+function openPrimer(index,first=false){
+  if(!first){
+    $('modal').close();
+    if(index<0||index>=course.length){showDialog('path');return;}
+    clearTimeout(timer);cancelAnimationFrame(frame);
+    running=false;animating=false;answer=null;
+    if(!$('maths').hidden)toggleMaths(false);
+    $('example').open=false;
+    current=index;primer=course[index];state=records[primer.id];save();
+  }
+  const graph=isGraph();
+  document.querySelector('h1').textContent=primer.title;
+  document.querySelector('.crumb').innerHTML=icon('curve')+primer.area+icon('chevron')+primer.topic;
+  document.title=primer.title+' · Math Primers';
+  $('lab').setAttribute('aria-label',primer.title+' simulator');
+  $('lab').classList.toggle('graph',graph);
+  $('terrain').hidden=graph;
+  $('diagram').toggleAttribute('hidden',!graph);
+  $('result').hidden=true;
+  $('maths').innerHTML=graph?graphMaths():originalMath;
+  $('example').innerHTML=graph?graphExample():originalExample;
+  document.querySelector('.hud').innerHTML=graph?'<div><span id="m1"></span><strong id="loss"></strong></div><div><span id="m2"></span><strong id="steps"></strong></div>':originalHUD;
+  const [name,min,max,delta]=primer.range||['Learning rate',.1,2.1,.1];
+  document.querySelector('label[for="rate"]').textContent=name;
+  $('rate').setAttribute('aria-label',name);
+  Object.assign($('rate'),{min,max,step:delta});
+  renderLesson();
+  if(graph)resetGraph();
+  else{landscape.build();reset(state.stage===2?2:.3);}
+  if(!first){window.scrollTo(0,0);document.querySelector('[aria-current="step"]').focus({preventScroll:true});}
+}
+function graphMaths(){
+  const [title,eq,info,sub,eq2,notes]=primer.maths;
+  return '<div class="math-top"><h2 id="rule">'+title+'</h2><button class="icon" data-action="maths" aria-label="Return to lesson">'+icon('close')+'</button></div>'+
+    '<div class="equation">'+eq+'</div><p>'+info+'</p><h3>'+sub+'</h3><div class="equation hill">'+eq2+'</div><p>'+notes+'</p>'+
+    '<div class="worked"><small>Current example</small><div class="equation" id="substitution"></div><div id="rentChange"></div><div id="lossChange"></div></div>';
+}
+function graphExample(){
+  const [title,lab1,v1,lab2,v2,heading,copy,heading2,copy2]=primer.example;
+  return '<summary><span class="house">'+icon('curve')+'</span><span class="example-title"><small>In practice</small>'+title+'</span><span class="estimates"><span>'+lab1+' <b>'+v1+'</b></span><span>'+lab2+' <b>'+v2+'</b></span></span>'+icon('down')+'</summary>'+
+    '<div class="example-body"><div><h3>'+heading+'</h3><p>'+copy+'</p><p id="insight"></p></div><div><h3>'+heading2+'</h3><p>'+copy2+'</p></div></div>';
+}
+function graphLesson(){
+  const p=primer;
+  if(state.stage===0)return label('bulb','The big idea')+'<h2>'+p.headline+'</h2>'+p.intro.map(t=>'<p>'+t+'</p>').join('')+'<button class="next" data-action="experiment">Try it yourself '+icon('arrow')+'</button>';
+  if(state.stage===1)return label('flask','Experiment')+'<h2>'+p.challenge+'</h2><p>'+p.task+'</p><div class="presets">'+p.presets.map(n=>'<button data-setting="'+n+'">'+p.format(n)+'</button>').join('')+'</div><p id="hint"></p><button class="next" data-action="quiz">Quick check '+icon('arrow')+'</button>';
+  const [q,detail,options]=p.quiz;
+  return label('help','Quick check')+'<h2>'+q+'</h2><p>'+detail+'</p><div class="choices">'+options.map((t,i)=>'<button data-answer="'+i+'">'+t+'</button>').join('')+'</div><div id="feedback" class="feedback" role="status"></div><button class="next" data-action="next" id="advance" hidden>'+(current===course.length-1?'Learning path':'Next primer')+icon('arrow')+'</button>';
+}
+function graphAnswer(i){
+  const correct=i===primer.quiz[3];
+  pause();
+  setGraph(primer.quiz[6],false);
+  document.querySelectorAll('[data-answer]').forEach((b,k)=>{
+    b.className=k===i?(correct?'right':'wrong'):'';
+    b.setAttribute('aria-pressed',k===i);
+  });
+  $('feedback').innerHTML=correct?'<strong class="mint">Exactly.</strong> '+primer.quiz[4]:primer.quiz[5];
+  $('advance').hidden=!correct;
+  if(correct)complete(2);
+}
+function resetGraph(){
+  clearTimeout(timer);running=false;
+  setGraph(primer.range[4],false);
+}
+function setGraph(n,interacted=true){
+  const [name,min,max]=primer.range;
+  setting=n;
+  $('rate').value=n;
+  $('value').value=primer.format(n);
+  $('rate').setAttribute('aria-valuetext',primer.format(n));
+  $('rate').style.setProperty('--pct',100*(n-min)/(max-min)+'%');
+  const [k1,v1,k2,v2]=primer.metrics(n);
+  $('m1').textContent=k1;$('loss').textContent=v1;
+  $('m2').textContent=k2;$('steps').textContent=v2;
+  $('diagram').innerHTML=diagrams(primer.id,n);
+  $('diagram').setAttribute('aria-label',[primer.title,name,primer.format(n),k1,v1,k2,v2].join(' '));
+  const values=primer.worked(n);
+  ['substitution','rentChange','lossChange'].forEach((id,i)=>$(id).textContent=values[i]);
+  $('insight').textContent=primer.insight(n);
+  if($('hint'))$('hint').textContent=primer.hint(n);
+  document.querySelectorAll('[data-setting]').forEach(btn=>btn.setAttribute('aria-pressed',n===Number(btn.dataset.setting)));
+  if(interacted&&state.stage===0)complete(0);
+  if(interacted&&state.stage===1&&n===primer.target)complete(1);
+  renderPlayback();
+}
+function graphStep(){
+  const [,min,max,delta]=primer.range;
+  setGraph(setting>=max?min:setting+delta);
+  if(running)timer=setTimeout(graphStep,reduceMotion.matches?1100:Math.max(180,Math.min(890,8300*delta/(max-min))));
+}
+function graphPlay(){
+  if(running){pause();return;}
+  running=true;graphStep();
+}
+
+const $ = id => document.getElementById(id);
+const icons = {
+  route:'<circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17h10a2.75 2.75 0 1 0 0-5.5h-11A2.75 2.75 0 1 1 6.5 6h10"/>',
+  book:'<path d="M12 6c-2-2-6-2.6-10-1v14c4-1.6 8-1 10 1 2-2 6-2.6 10-1V5c-4-1.6-8-1-10 1v14Z"/>',
+  bookmark:'<path d="M7 3h10a2 2 0 0 1 2 2v16l-7-4.6L5 21V5a2 2 0 0 1 2-2Z"/>',
+  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.7 2.7 0 1 1 4.3 2.2Q12 12.3 12 14m0 3v.1"/>',
+  curve:'<path d="M3 3v17h18M6 6c4 0 5 11 9 11s4-6 6-13"/>',
+  arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',chevron:'<path d="m9 6 6 6-6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',
+  expand:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>',
+  collapse:'<path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>',
+  bulb:'<path d="M9 17c0-4-4-4.4-4-9a7 7 0 1 1 14 0c0 4.6-4 5-4 9Zm1 4h4M9 8a3 3 0 0 1 3-3"/>',
+  flask:'<path d="M9 3h6m-5 0v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M7 14h10"/>',
+  play:'<path d="m6 4 14 8-14 8Z"/>',pause:'<path d="M6 5h3v14H6zm9 0h3v14h-3z"/>',
+  step:'<path d="m5 5 10 7-10 7Zm13 0v14"/>',reset:'<path fill="none" d="M4 10a8 8 0 1 1 1.2 7M4 4v6h6"/>',
+  house:'<path d="m2 11 10-8 10 8m-18-1v10h6v-6h4v6h6V10"/>',
+  check:'<path d="m5 12 5 5L20 7"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>'
+};
+function icon(id){return '<i aria-hidden="true"><svg viewBox="0 0 24 24">'+icons[id]+'</svg></i>';}
+document.querySelectorAll('[data-i]').forEach(i=>i.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[i.dataset.i]+'</svg>');
+const originalMath=$('maths').innerHTML, originalExample=$('example').innerHTML;
+const originalHUD=document.querySelector('.hud').innerHTML;
+let toastTimer;
+function toast(message){
+  clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;
+  toastTimer=setTimeout(()=>$('toast').hidden=true,2200);
+}
+const landscape=createLandscape($('terrain'));
+let w=Model.start, steps=0, rate=.3, running=false, animating=false, frame=0, timer=0, answer=null;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+new ResizeObserver(()=>{if(!isGraph()){landscape.build();landscape.draw(w);}}).observe($('view'));
+function renderNav(){
+  const bookmark=$('bookmark');
+  bookmark.setAttribute('aria-pressed',state.saved);
+  bookmark.title=state.saved?'Remove from saved':'Save primer';
+  bookmark.setAttribute('aria-label',bookmark.title);
+  const count=course.filter(p=>records[p.id].saved).length;
+  $('saveCount').hidden=!count;
+  $('saveCount').textContent=count;
+  updatePager();
+  document.querySelectorAll('[data-stage]').forEach((btn,i)=>{
+    btn.classList.toggle('done',state.done[i]);
+    btn.querySelector('b').innerHTML=state.done[i]?icon('check'):String(i+1);
+    btn.setAttribute('aria-label', ['Intuition','Experiment','Quick check'][i]+(state.done[i]?', complete':''));
+    if(i===state.stage)btn.setAttribute('aria-current','step');else btn.removeAttribute('aria-current');
+  });
+}
+function complete(index){
+  if(state.done[index])return;
+  state.done[index]=true;renderNav();save();
+  if(state.done.every(Boolean))toast('Primer complete · 3 of 3');
+}
+const label=(id,text)=>'<div class="eyebrow">'+icon(id)+text+'</div>';
+function renderLesson(){
+  const lesson=$('lesson');
+  lesson.className=state.stage?'compact':'';
+  if(isGraph()){lesson.innerHTML=graphLesson();renderNav();return;}
+  if(state.stage===0){
+    lesson.innerHTML=label('bulb','The big idea')+
+      '<h2>Learning is a walk downhill.</h2>'+
+      '<p>The <strong class="gold">golden ball</strong> is your model. Its height shows the <strong>loss</strong>, a measure of how far off its predictions are.</p>'+
+      '<p>The <strong class="mint">gradient</strong> points uphill. Press Play to see the model step the other way and check the slope again.</p>'+
+      '<button class="next" data-action="experiment">Try it yourself '+icon('arrow')+'</button>';
+  }else if(state.stage===1){
+    lesson.innerHTML=label('flask','Experiment')+
+      '<h2>Can you overshoot the minimum?</h2>'+
+      '<p>The learning rate controls how big each step is. Pick a rate to run it from the same starting point.</p>'+
+      '<div class="presets">'+[.3,1.5,2.1].map(n=>'<button data-rate="'+n+'">'+n+'</button>').join('')+'</div>'+
+      '<p id="hint"></p><button class="next" data-action="quiz">Quick check '+icon('arrow')+'</button>';
+    hint();
+  }else{
+    lesson.innerHTML=label('help','Quick check')+
+      '<h2>You jump from $400 to $800. Did loss fall?</h2>'+
+      '<p>The target rent is $600. Compare the distance on each side.</p>'+
+      '<div class="choices">'+['Yes, the model passed the target','No, the loss stayed the same','No, the loss increased'].map((v,i)=>'<button data-answer="'+i+'">'+v+'</button>').join('')+'</div>'+
+      '<div class="feedback" role="status" id="feedback"></div><button class="next" data-action="prove">Show the step '+icon('step')+'</button>';
+    if(answer!==null)markAnswer(answer);
+  }
+  renderNav();
+}
+function markAnswer(i){
+  if(isGraph()){graphAnswer(i);return;}
+  answer=i;
+  document.querySelectorAll('[data-answer]').forEach((btn,k)=>{
+    btn.className=k===i?(i===1?'right':'wrong'):'';
+    btn.setAttribute('aria-pressed',i===k);
+  });
+  $('feedback').innerHTML=[
+    'Crossing the target can still leave you far away. How many dollars off is each prediction?',
+    '<strong class="mint">Exactly.</strong> Both miss by $200, so both have a loss of 8. A smaller step would land closer.',
+    'Both predictions miss by $200. Squaring removes the sign of the error. Try again.'
+  ][i];
+  if(i===1)complete(2);
+}
+function hint(){
+  if(!$('hint'))return;
+  document.querySelectorAll('[data-rate]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.rate)===rate));
+  let msg;
+  if(rate<1)msg=steps?'Each step shrinks the gap without crossing the flag. Try 1.5 to cross it.':'Start at 0.3, then compare it with 1.5 and 2.1.';
+  else if(rate===1)msg='On this particular hill, 1.0 closes the entire gap in one step.';
+  else if(rate<2)msg='The ball crosses the flag but lands closer each time. Overshooting can still reduce loss.';
+  else if(rate===2)msg='The ball keeps switching sides at the same height. Loss never falls.';
+  else msg='The ball lands farther away after each jump. Loss grows. Try a smaller rate.';
+  $('hint').textContent=msg;
+}
+function setStage(i){
+  if(!$('maths').hidden)toggleMaths(false);
+  if(i===state.stage)return;
+  state.stage=i;answer=null;renderLesson();
+  if(isGraph())resetGraph();else reset(i===2?2:.3);
+  save();
+}
+function setRate(n){
+  $('rate').removeAttribute('aria-valuetext');
+  rate=n;$('rate').value=n;$('value').value=n.toFixed(1);
+  $('rate').style.setProperty('--pct',((n-.1)/2*100)+'%');hint();
+}
+function renderPlayback(){
+  const ended=!isGraph()&&!!Model.status(w,steps,rate);
+  $('play').innerHTML=running?icon('pause')+'Pause':ended?icon('reset')+'Replay':icon('play')+'Play';
+  $('play').title=(running?'Pause':'Play')+' (Space)';
+  $('step').disabled=ended||animating||running;
+}
+function toggleMaths(focus=true){
+  const show=$('maths').hidden;
+  $('lesson').hidden=show;
+  $('maths').hidden=!show;
+  $('toggleMaths').setAttribute('aria-expanded',show);
+  $('toggleMaths').querySelector('span').textContent=show?'Hide maths':'Show the maths';
+  if(!focus)return;
+  (show?$('maths').querySelector('button'):$('toggleMaths')).focus({preventScroll:true});
+  if(matchMedia('(max-width:850px)').matches){
+    $(show?'maths':'lesson').scrollIntoView({block:'start'});
+  }
+}
+let lastFrom=Model.start;
+function renderMaths(){
+  // Show the first step in advance, then keep the latest completed step visible.
+  const from=steps?lastFrom:w, to=steps?w:Model.update(w,rate);
+  const fmt=n=>String(Number(n.toFixed(4))).replace('-','−');
+  const rounded=[from,to].some(n=>Math.abs(n-Number(n.toFixed(4)))>1e-10);
+  const arg=from<0?'('+fmt(from)+')':fmt(from);
+  const cost=n=>n>0&&n<.005?'<0.01':n.toFixed(2);
+  const rent=n=>'$'+Math.round(Model.prediction(n));
+  $('stepLabel').textContent=steps?'Step '+steps:'First step preview';
+  $('substitution').textContent=fmt(from)+' − '+rate.toFixed(1)+' × '+arg+(rounded?' ≈ ':' = ')+fmt(to);
+  $('rentChange').textContent='Rent  '+rent(from)+' → '+rent(to);
+  $('lossChange').textContent='Loss  '+cost(Model.loss(from))+' → '+cost(Model.loss(to));
+}
+function renderValues(){
+  renderMaths();
+  const loss=Model.loss(w);
+  $('loss').textContent=loss>0&&loss<.005?'<0.01':loss.toFixed(2);
+  $('steps').textContent=steps;
+  const rent=Model.prediction(w), gap=Math.abs(rent-600);
+  $('estimate').textContent='$'+Math.round(rent);
+  $('rentFeedback').textContent=gap<=1?'The prediction is within $1 of the best constant estimate.':'At about $'+Math.round(rent)+', the model is $'+Math.round(gap)+' '+(w<0?'below':'above')+' the target. The next step moves '+Math.round(rate*100)+'% of that gap towards the target.';
+  $('math').textContent='Current gap = '+w.toFixed(3)+' units. Next prediction ≈ $'+Math.round(Model.prediction(Model.update(w,rate)))+'.';
+  const result=Model.status(w,steps,rate);
+  $('result').hidden=!result;
+  $('result').textContent=({minimum:'Within $1 of the target',diverging:'Loss is growing. Try a smaller rate.',bouncing:'Same loss on both sides. Try a smaller rate.'})[result]||'';
+  renderPlayback();hint();
+}
+function pause(){
+  clearTimeout(timer);running=false;renderPlayback();
+}
+function reset(n=rate){
+  if(isGraph()){resetGraph();return;}
+  clearTimeout(timer);cancelAnimationFrame(frame);
+  running=false;animating=false;steps=0;w=Model.start;
+  setRate(n);renderValues();landscape.draw(w);
+}
+function step(){
+  if(isGraph()){graphStep();return;}
+  if(animating||Model.status(w,steps,rate))return;
+  const from=w,to=Model.update(from,rate), start=performance.now();
+  const duration=reduceMotion.matches?0:Math.min(830,400+Math.abs(to-from)*58);
+  animating=true;renderPlayback();
+  function animate(now){
+    const t=duration?Math.min(1,Math.max(0,(now-start)/duration)):1;
+    if(t<1){
+      landscape.draw(from+(to-from)*t*t*(3-2*t));
+      frame=requestAnimationFrame(animate);
+      return;
+    }
+    animating=false;lastFrom=from;w=to;steps++;landscape.draw(w);
+    if(state.stage===0)complete(0);
+    if(state.stage===1&&w*from<0)complete(1);
+    if(Model.status(w,steps,rate))running=false;
+    renderValues();
+    if(running)timer=setTimeout(step,reduceMotion.matches?750:320);
+  }
+  frame=requestAnimationFrame(animate);
+}
+function play(){
+  if(isGraph()){graphPlay();return;}
+  if(running){pause();return;}
+  if(Model.status(w,steps,rate))reset();
+  running=true;renderPlayback();step();
+}
+function expand(){
+  const on=$('lab').classList.toggle('expanded');
+  $('expand').innerHTML=icon(on?'collapse':'expand');
+  $('expand').title=on?'Exit expanded view (Esc)':'Expand simulation';
+  $('expand').setAttribute('aria-label',$('expand').title);
+  document.querySelectorAll('header,.titlebar,article,details,.pager').forEach(el=>el.inert=on);
+  $('expand').focus({preventScroll:true});
+}
+function showDialog(kind){
+  pause();
+  $('modal').classList.toggle('picker',kind!=='help');
+  const body=kind==='help'?['Using Math Primers',
+    '<h3>Explore a topic</h3><p>Open Learning path to pick any primer. Use Play or the slider to change the visual. Show the maths reveals a worked example.</p>'+
+    '<h3>Three steps</h3><p>Explore the visual in Intuition, reach the target in Experiment and answer Quick check correctly. The bookmark saves a topic. Your progress stays in this browser.</p>'+
+    '<h3>Shortcuts</h3><p>Space · play or pause<br>Right arrow · one step<br>R · reset<br>Esc · close or return to the lesson</p>']:courseDialog(kind);
+  $('modalContent').innerHTML='<div class="dialogHead"><h2 id="dialogTitle">'+body[0]+'</h2><button class="icon" data-action="close" aria-label="Close">'+icon('close')+'</button></div>'+body[1];
+  $('modal').showModal();
+}
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').close();});
+$('rate').addEventListener('input',e=>{
+  if(isGraph()){pause();setGraph(Number(e.target.value));}
+  else reset(Number(e.target.value));
+});
+const actions={
+  next:()=>openPrimer(current+1),previous:()=>openPrimer(current-1),
+  path:()=>showDialog('path'),saved:()=>showDialog('saved'),help:()=>showDialog('help'),
+  close:()=>$('modal').close(),
+  bookmark:()=>{state.saved=!state.saved;renderNav();toast(state.saved?'Primer saved':'Removed from saved');save();},
+  experiment:()=>setStage(1),quiz:()=>setStage(2),prove:()=>{reset(2);step();},
+  play,step,reset:()=>reset(),expand,maths:()=>toggleMaths()
+};
+document.addEventListener('click',event=>{
+  const btn=event.target.closest('button');if(!btn)return;
+  const d=btn.dataset;
+  if(d.primer!==undefined){openPrimer(Number(d.primer));return;}
+  if(d.setting!==undefined){pause();setGraph(Number(d.setting));return;}
+  if(d.action)actions[d.action]();
+  if(d.stage!==undefined)setStage(Number(d.stage));
+  if(d.rate){reset(Number(d.rate));play();}
+  if(d.answer!==undefined)markAnswer(Number(d.answer));
+});
+document.addEventListener('keydown',e=>{
+  if($('modal').open||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.key==='Escape'&&$('lab').classList.contains('expanded')){expand();return;}
+  if(e.key==='Escape'&&!$('maths').hidden){toggleMaths();return;}
+  if(e.target.matches('input,summary')||e.repeat)return;
+  if(e.code==='Space'&&(!e.target.closest('button')||e.target.closest('#play'))){e.preventDefault();play();}
+  if(e.code==='ArrowRight'&&!running){e.preventDefault();step();}
+  if(e.code==='KeyR')reset();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+openPrimer(current,true);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear Models, Line by Line</title>
+<meta name="description" content="An interactive field guide to linear regression, gradient descent, Ridge and Lasso, logistic regression and generalised linear models.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M7 24L25 9' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='17' r='2.2' fill='white'/%3E%3Ccircle cx='16' cy='18' r='2.2' fill='white'/%3E%3Ccircle cx='21' cy='9' r='2.2' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/guide.css">
+<style>
+/* Styles specific to the linear-models guide; shared styles live in shared/base.css and shared/guide.css. */
+.eq { font:600 .95rem/1.7 var(--mono); background:var(--surface-2); border-radius:10px; padding:10px 14px; }
+.eq .w { color:var(--accent); } .eq .x { color:var(--c0); } .eq .y { color:var(--c1); }
+.big-number { font:650 2rem var(--serif); font-variant-numeric:tabular-nums; }
+.contrib { display:grid; gap:6px; }
+.contrib-row { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 56px; gap:10px; align-items:center; font-size:.86rem; }
+.contrib-row .calc { display:block; color:var(--muted); font:12px var(--mono); }
+.contrib-row .track { position:relative; height:12px; background:var(--surface-3); border-radius:99px; }
+.contrib-row .track span { position:absolute; top:0; bottom:0; border-radius:99px; transition:all .25s ease; }
+.contrib-row .val { text-align:right; font:600 .86rem var(--mono); font-variant-numeric:tabular-nums; }
+.pos { color:var(--good); } .neg { color:var(--bad); }
+.confusion { border-collapse:collapse; font-size:.88rem; width:100%; }
+.confusion th, .confusion td { border:1px solid var(--line); padding:8px 10px; text-align:center; }
+.confusion th { font-size:.74rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:650; }
+.confusion td b { display:block; font:650 1.25rem var(--sans); font-variant-numeric:tabular-nums; }
+.confusion td.ok { background:var(--good-soft); } .confusion td.err { background:var(--bad-soft); }
+.trio { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.trio figure { margin:0; }
+.trio figcaption { font-size:.82rem; color:var(--muted); margin-top:6px; }
+.trio figcaption b { color:var(--ink); display:block; font-size:.9rem; }
+@media (max-width: 760px) { .trio { grid-template-columns:minmax(0,1fr); } }
+.shapes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.shapes figure { margin:0; background:var(--surface-2); border-radius:12px; padding:12px; }
+.shapes svg { display:block; width:100%; max-width:260px; margin:0 auto; }
+.shapes figcaption { font-size:.85rem; color:var(--muted); margin-top:6px; }
+.shapes figcaption b { color:var(--ink); }
+@media (max-width: 560px) { .shapes { grid-template-columns:minmax(0,1fr); } }
+.path-legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.8rem; color:var(--muted); }
+.path-legend i { display:inline-block; width:14px; height:3px; border-radius:2px; margin-right:5px; vertical-align:3px; }
+.weight-bars .bar-row { grid-template-columns:150px 1fr; }
+.weight-bars .bar.neg { background:var(--bad); }
+.weight-bars .bar.zero { background:var(--surface-3); }
+.under-hood summary { font-family:var(--serif); }
+.under-hood .formula { font-size:14px; color:var(--ink); margin:8px 0; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="back-link" href="index.html">← All guides</a>
+    <a class="brand" href="#top">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M7 24L25 9" stroke="var(--accent-ink)" stroke-width="2.6" stroke-linecap="round"/><circle cx="10" cy="17" r="2.2" fill="var(--accent-ink)"/><circle cx="16" cy="18" r="2.2" fill="var(--accent-ink)"/><circle cx="21" cy="9" r="2.2" fill="var(--accent-ink)"/></svg>
+      <div><b>Linear models, line by line</b><span>An interactive field guide</span></div>
+    </a>
+    <div class="progress" aria-live="polite">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-text" id="progress-text">0 of 12 sections understood</div>
+    </div>
+    <nav aria-label="Sections"><ol id="nav-list"></ol></nav>
+    <div class="sidebar-foot">
+      <button class="btn menu-toggle" id="menu-toggle" type="button" aria-expanded="false">Sections</button>
+      <button class="btn" id="theme-toggle" type="button">Dark theme</button>
+    </div>
+  </aside>
+
+  <main id="top">
+    <!-- ============================== HERO ============================== -->
+    <header class="hero">
+      <div class="eyebrow">Machine learning · Linear models &amp; GLMs</div>
+      <h1>Linear models, <em>line</em> by line.</h1>
+      <p class="lead">Linear regression is the first model most people meet, and for good reason: it is fast, readable and surprisingly hard to beat. This page starts with fitting a line by hand and ends with generalised linear models, which stretch the same idea to yes/no answers and counts. Every demo runs live in your browser.</p>
+      <p class="muted small">About 50 minutes. Every section ends with a button you can press when an idea has clicked; your progress is shown in the sidebar and on the guides page.</p>
+      <div class="journey">
+        <a href="#intuition"><i>Part I · 01–06</i><b>Fitting lines</b><span>Least squares, gradient descent, curves and regularisation.</span></a>
+        <a href="#logistic"><i>Part II · 07–09</i><b>Beyond straight lines</b><span>Logistic regression, link functions and Poisson regression.</span></a>
+        <a href="#practice"><i>Part III · 10–12</i><b>Using them</b><span>Checking a model, when to choose it, a quiz and what next.</span></a>
+      </div>
+    </header>
+
+    <!-- ============================== 01 INTUITION ============================== -->
+    <section class="section" id="intuition" data-nav="Intuition">
+      <div class="eyebrow">01 · Intuition</div>
+      <h2>Draw the best line through the dots</h2>
+      <p class="lead">Here are 40 houses: their size and what they sold for. Bigger houses cost more, roughly in a straight line. A linear model is exactly that line, and "learning" means finding the line that fits best. Try it yourself first.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: fit a line by hand</h3><p>Move the sliders. Each red square is one house's error, squared.</p></div>
+        <canvas class="wide" id="int-plot" aria-label="House size against price with your line"></canvas>
+        <div class="demo-grid" style="margin-top:14px">
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="int-slope">Slope: extra price per m²</label><output for="int-slope"></output></div><input type="range" id="int-slope" min="0" max="5" step="0.05" value="1"></div>
+            <div class="ctl"><div class="ctl-head"><label for="int-icpt">Intercept: price at 0 m²</label><output for="int-icpt"></output></div><input type="range" id="int-icpt" min="-100" max="400" step="5" value="150"></div>
+            <div class="row">
+              <label class="check"><input type="checkbox" id="int-squares" checked> Show squared errors</label>
+              <button class="btn" id="int-best" type="button">Show best fit</button>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="stats" id="int-stats"></div>
+            <p class="hint" id="int-msg"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card"><span class="tag">Notice 1</span><h4>Two numbers describe the line</h4><p>The slope (how much the price rises per m²) and the intercept (where the line crosses zero size). Those are the model's <em>parameters</em>.</p></div>
+        <div class="card"><span class="tag">Notice 2</span><h4>"Best" needs a definition</h4><p>We score a line by its average squared error: the mean area of the red squares. Smaller is better.</p></div>
+        <div class="card"><span class="tag">Notice 3</span><h4>The computer does the same thing</h4><p>It searches for the slope and intercept with the smallest error. It just does it exactly, in one calculation.</p></div>
+      </div>
+      <div class="callout"><b>The key idea</b><p>A linear model predicts with a weighted sum: <code>price = intercept + slope × size</code>. Training means choosing the numbers that make the total squared error as small as possible. That is <em>least squares</em>, and almost everything on this page is a variation of it.</p></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 02 ANATOMY ============================== -->
+    <section class="section" id="anatomy" data-nav="Anatomy">
+      <div class="eyebrow">02 · Anatomy</div>
+      <h2>Weights, an intercept and a sum</h2>
+      <p class="lead">With more features the idea is the same: every feature gets a <b>weight</b> (also called a coefficient), and the prediction is the intercept plus each feature times its weight. This model was fitted to 120 houses with four features. Change the house and watch each term's contribution.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: price a house</h3><p>The prediction is just the sum of the bars.</p></div>
+        <div class="eq" id="ana-eq"></div>
+        <div class="demo-grid" style="margin-top:16px">
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="ana-size">Size (m²)</label><output for="ana-size"></output></div><input type="range" id="ana-size" min="40" max="200" step="5" value="110"></div>
+            <div class="ctl"><div class="ctl-head"><label for="ana-age">Age (years)</label><output for="ana-age"></output></div><input type="range" id="ana-age" min="0" max="80" step="1" value="25"></div>
+            <div class="ctl"><div class="ctl-head"><label for="ana-dist">Distance to centre (km)</label><output for="ana-dist"></output></div><input type="range" id="ana-dist" min="0" max="25" step="0.5" value="8"></div>
+            <label class="check"><input type="checkbox" id="ana-garden"> Has a garden</label>
+          </div>
+          <div class="stack">
+            <div><span class="label">Predicted price</span><div class="big-number" id="ana-pred"></div></div>
+            <div class="contrib" id="ana-contrib"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card"><span class="tag">Reading a weight</span><h4>"Holding everything else fixed"</h4><p>The Size weight is the change in price for one extra m² <em>when age, distance and garden stay the same</em>. Weights are about one feature at a time, all else equal.</p></div>
+        <div class="card"><span class="tag">Units matter</span><h4>Weights carry units</h4><p>A weight of 2.2 per m² and −6 per km can't be compared directly. Standardise the features first if you want to compare sizes of effect.</p></div>
+        <div class="card"><span class="tag">Categories</span><h4>One-hot encoding</h4><p>"Garden: yes/no" becomes a 0/1 column. A category with k levels (say, 3 neighbourhoods) becomes k − 1 columns; the missing level is the baseline the others are compared with.</p></div>
+      </div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>from sklearn.linear_model import LinearRegression
+
+model = LinearRegression().fit(X_train, y_train)
+print(model.intercept_)   # the intercept
+print(model.coef_)        # one weight per feature, in column order
+model.predict(X_new)      # intercept + X_new @ coef_</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 03 LEAST SQUARES ============================== -->
+    <section class="section" id="least-squares" data-nav="Least squares">
+      <div class="eyebrow">03 · Learning</div>
+      <h2>The error landscape and the exact answer</h2>
+      <p class="lead">Every possible line is a point on a map: intercept across, slope up. Colour each point by that line's error and you get a landscape with one lowest point. Least squares finds that bottom exactly. Drag a house up or down to see how one point moves it.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: make an outlier</h3><p>Drag any house vertically. The map on the right redraws.</p></div>
+        <div class="demo-grid">
+          <div class="stack">
+            <span class="label">The data and the best line</span>
+            <canvas class="square draggable horizontal" id="ls-plot" aria-label="Houses with the least-squares line; drag a point"></canvas>
+            <div class="legend"><span><i class="sw0"></i>houses</span><span><i style="background:var(--accent)"></i>best line now</span><span><i style="background:var(--muted)"></i>best line before your changes</span></div>
+          </div>
+          <div class="stack">
+            <span class="label">Error landscape (darker = lower error)</span>
+            <canvas class="square" id="ls-map" aria-label="Error for every intercept and slope"></canvas>
+            <div class="legend"><span><i style="background:var(--accent)"></i>the bottom: best line</span><span><i class="ring" style="border-color:var(--c1)"></i>your line from section 01</span></div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:14px; justify-content:space-between">
+          <div class="stats" id="ls-stats" style="flex:1 1 320px"></div>
+          <div class="row"><button class="btn" id="ls-outlier" type="button">Make an outlier</button><button class="btn" id="ls-reset" type="button">Reset points</button></div>
+        </div>
+      </div>
+
+      <div class="callout"><b>Why one point can pull so hard</b><p>The error is <em>squared</em>, so a house 300 k€ off counts 9 times as much as one 100 k€ off. Least squares bends over backwards to reduce big errors, which makes it sensitive to outliers. Robust alternatives (Huber loss, or absolute error) grow more slowly for big mistakes.</p></div>
+      <details class="more under-hood">
+        <summary>Under the hood: the normal equation</summary>
+        <p>Put the features in a matrix <code>X</code> (one row per house, plus a column of 1s for the intercept) and the prices in a vector <code>y</code>. The weights with the smallest squared error solve</p>
+        <p class="formula">(Xᵀ X) w = Xᵀ y   →   w = (Xᵀ X)⁻¹ Xᵀ y</p>
+        <p>This is one linear-algebra calculation, with no searching. It's what <code>LinearRegression</code> does (via a numerically safer equivalent). It gets slow when there are very many features, because <code>XᵀX</code> has one row and column per feature. That's one reason the next section's gradient descent exists.</p>
+      </details>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 04 GRADIENT DESCENT ============================== -->
+    <section class="section" id="descent" data-nav="Gradient descent">
+      <div class="eyebrow">04 · Learning by steps</div>
+      <h2>Gradient descent: walk downhill</h2>
+      <p class="lead">Instead of solving for the bottom, you can start anywhere and repeatedly step in the steepest downhill direction (the negative <b>gradient</b>). The <b>learning rate</b> sets the step size. This is how neural networks are trained, and it works for models with no exact formula.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: tune the learning rate</h3><p>Same houses, measured in 100 m² and 100 k€ so the numbers stay small.</p></div>
+        <div class="demo-grid">
+          <div class="stack">
+            <canvas class="square" id="gd-map" aria-label="Gradient descent path on the error landscape"></canvas>
+            <div class="legend"><span><i style="background:var(--c1)"></i>path taken</span><span><i style="background:var(--accent)"></i>the bottom</span></div>
+            <canvas class="chart" id="gd-chart" aria-label="Error after each step, log scale"></canvas>
+          </div>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="gd-lr">Learning rate</label><output for="gd-lr"></output></div><input type="range" id="gd-lr" min="0" max="12" step="1" value="6"></div>
+            <div><span class="label">Feature scaling</span><div class="seg" id="gd-scale" style="margin-top:4px"><button type="button" data-value="raw" class="on">Raw size</button><button type="button" data-value="std">Standardised</button></div></div>
+            <div><span class="label">Points per step</span><div class="seg" id="gd-batch" style="margin-top:4px"><button type="button" data-value="all" class="on">All (batch)</button><button type="button" data-value="8">8 (mini-batch)</button><button type="button" data-value="1">1 (stochastic)</button></div></div>
+            <div class="row"><button class="btn primary" id="gd-play" type="button">Play</button><button class="btn" id="gd-step" type="button">+1 step</button><button class="btn" id="gd-reset" type="button">Reset</button></div>
+            <div class="stats" id="gd-stats"></div>
+            <div><span class="verdict" id="gd-verdict"></span></div>
+            <p class="hint" id="gd-explain"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="try"><h4>Things to try</h4><ul>
+        <li>Raw size, learning rate 0.3: the path zig-zags across a long, narrow valley. Switch to <b>Standardised</b> with the same rate: the valley becomes round and the path goes straight to the bottom.</li>
+        <li>Raw size, learning rate 0.05: no zig-zag, but it crawls along the valley floor and runs out of steps.</li>
+        <li>Push the learning rate up until the verdict says <b>diverging</b>: every step overshoots further than the last.</li>
+        <li>Try 1 point per step: the path wanders because each step only sees one house, but it still heads downhill on average. That's <em>stochastic</em> gradient descent.</li>
+      </ul></div>
+      <details class="more under-hood">
+        <summary>Under the hood: the update rule</summary>
+        <p>For mean squared error the gradient has a simple form. Each step moves every weight a little against it:</p>
+        <p class="formula">error_i = ŷ_i − y_i<br>w ← w − learning_rate × (2/n) Σ error_i · x_i<br>b ← b − learning_rate × (2/n) Σ error_i</p>
+        <p>Scaling matters because the gradient for a feature is multiplied by that feature's values. A feature measured in large units gets huge gradients in one direction and tiny ones in another, which is the long thin valley you saw.</p>
+      </details>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>from sklearn.linear_model import SGDRegressor
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+# Stochastic gradient descent, with the features standardised first
+model = make_pipeline(StandardScaler(), SGDRegressor(learning_rate="constant", eta0=0.01))
+model.fit(X_train, y_train)</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 05 CURVES ============================== -->
+    <section class="section" id="curves" data-nav="Curves">
+      <div class="eyebrow">05 · Flexibility</div>
+      <h2>Curves with a linear model</h2>
+      <p class="lead">"Linear" means linear in the <em>weights</em>, not in the input. Add columns x², x³, … and a linear model can draw curves. These are <b>polynomial features</b>. More columns mean more flexibility, and more room to overfit.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: raise the degree</h3><p>Solid dots are the 20 training points; rings are new points the model never saw.</p></div>
+        <div class="demo-grid wide-left">
+          <canvas class="wide" id="poly-plot" aria-label="Polynomial fit to curved data"></canvas>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="poly-deg">Polynomial degree</label><output for="poly-deg"></output></div><input type="range" id="poly-deg" min="1" max="15" step="1" value="1"></div>
+            <div class="stats" id="poly-stats"></div>
+            <div><span class="verdict" id="poly-verdict"></span></div>
+            <p class="hint" id="poly-explain"></p>
+          </div>
+        </div>
+        <canvas class="chart" id="poly-chart" style="margin-top:12px" aria-label="Train and test error by degree"></canvas>
+      </div>
+      <div class="callout"><b>Same story as the trees guide</b><p>Training error only ever goes down as the model gets more flexible; test error goes down, then up. Degree here plays the role max depth played for a tree. If you've done that guide, compare this with its <a href="trees.html#overfitting">overfitting section</a>.</p></div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import make_pipeline
+
+model = make_pipeline(PolynomialFeatures(degree=3, include_bias=False),
+                      StandardScaler(), LinearRegression())
+model.fit(X_train, y_train)</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 06 REGULARISATION ============================== -->
+    <section class="section" id="regularisation" data-nav="Regularisation">
+      <div class="eyebrow">06 · Taming the weights</div>
+      <h2>Ridge and Lasso: a price on big weights</h2>
+      <p class="lead">The wild degree-15 curve needs enormous weights to wiggle through every point. <b>Regularisation</b> adds a penalty for large weights to the error, so the model only uses a big weight if it really pays for itself. The strength of the penalty is called <b>alpha</b> (λ in many books).</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: Ridge on the degree-15 curve</h3><p>Same 20 points, all 15 polynomial columns.</p></div>
+        <div class="demo-grid wide-left">
+          <canvas class="wide" id="reg-poly" aria-label="Degree-15 polynomial with a Ridge penalty"></canvas>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="reg-poly-alpha">Ridge strength (alpha)</label><output for="reg-poly-alpha"></output></div><input type="range" id="reg-poly-alpha" min="-8" max="2" step="0.25" value="-8"></div>
+            <div class="stats" id="reg-poly-stats"></div>
+            <p class="hint">At alpha ≈ 0 you get plain least squares and the wiggles. Somewhere in the middle the curve is smooth and the test error is lowest. Too strong and it flattens out.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: Ridge vs Lasso on house features</h3><p>Eight standardised features; three of them are pure noise.</p></div>
+        <div class="row" style="justify-content:space-between; margin-bottom:10px">
+          <div class="seg" id="reg-kind"><button type="button" data-value="ridge" class="on">Ridge (L2)</button><button type="button" data-value="lasso">Lasso (L1)</button></div>
+          <div class="ctl" style="flex:1 1 240px; max-width:420px"><div class="ctl-head"><label for="reg-alpha">Penalty strength (alpha)</label><output for="reg-alpha"></output></div><input type="range" id="reg-alpha" min="0" max="100" step="1" value="30"></div>
+        </div>
+        <div class="demo-grid wide-left">
+          <div class="stack">
+            <span class="label">Coefficient paths: each line is one weight as alpha grows</span>
+            <canvas class="wide" id="reg-path" aria-label="Weights against penalty strength"></canvas>
+            <div class="path-legend" id="reg-legend"></div>
+          </div>
+          <div class="stack">
+            <div class="bars weight-bars" id="reg-bars"></div>
+            <div class="stats" id="reg-stats"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="shapes">
+        <figure>
+          <svg viewBox="0 0 200 200" role="img" aria-label="Ridge: circular constraint touches the error contours away from the axes">
+            <line x1="10" y1="120" x2="190" y2="120" stroke="var(--line)"/><line x1="80" y1="10" x2="80" y2="190" stroke="var(--line)"/>
+            <circle cx="80" cy="120" r="42" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+            <g fill="none" stroke="var(--c1)" stroke-width="1.6"><ellipse cx="150" cy="52" rx="20" ry="11" transform="rotate(-30 150 52)"/><ellipse cx="150" cy="52" rx="44" ry="24" transform="rotate(-30 150 52)"/><ellipse cx="150" cy="52" rx="61" ry="33" transform="rotate(-30 150 52)"/></g>
+            <circle cx="150" cy="52" r="3.5" fill="var(--c1)"/><circle cx="111" cy="92" r="5" fill="var(--accent)"/>
+            <text x="186" y="134" font-size="11" text-anchor="end" fill="var(--muted)">w₁</text><text x="86" y="20" font-size="11" fill="var(--muted)">w₂</text>
+          </svg>
+          <figcaption><b>Ridge (L2): a circle.</b> The best weights inside the budget touch the circle at a smooth spot, so both weights shrink but stay non-zero.</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 200 200" role="img" aria-label="Lasso: diamond constraint touches the error contours at a corner on an axis">
+            <line x1="10" y1="120" x2="190" y2="120" stroke="var(--line)"/><line x1="80" y1="10" x2="80" y2="190" stroke="var(--line)"/>
+            <path d="M80 70 L130 120 L80 170 L30 120 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+            <g fill="none" stroke="var(--c1)" stroke-width="1.6"><ellipse cx="135" cy="40" rx="22" ry="12" transform="rotate(-50 135 40)"/><ellipse cx="135" cy="40" rx="48" ry="26" transform="rotate(-50 135 40)"/><ellipse cx="135" cy="40" rx="71.5" ry="39" transform="rotate(-50 135 40)"/></g>
+            <circle cx="135" cy="40" r="3.5" fill="var(--c1)"/><circle cx="80" cy="70" r="5" fill="var(--accent)"/>
+            <text x="186" y="134" font-size="11" text-anchor="end" fill="var(--muted)">w₁</text><text x="86" y="20" font-size="11" fill="var(--muted)">w₂</text>
+          </svg>
+          <figcaption><b>Lasso (L1): a diamond.</b> Its corners sit on the axes, and the error contours usually hit a corner first. At a corner one weight is exactly zero: feature dropped.</figcaption>
+        </figure>
+      </div>
+      <p class="hint">Orange ellipses: equal-error contours around the unpenalised best fit (orange dot). Teal: the weights the penalty allows. The teal dot is the regularised answer.</p>
+
+      <div class="cards">
+        <div class="card"><span class="tag">Ridge</span><h4>Shrinks, shares</h4><p>Penalty Σw². Pulls all weights towards zero and shares weight between correlated features (watch Size and Rooms move together).</p></div>
+        <div class="card"><span class="tag">Lasso</span><h4>Shrinks, selects</h4><p>Penalty Σ|w|. Sets weights to exactly zero one by one, so it doubles as feature selection. With correlated features it tends to keep one and drop the other.</p></div>
+        <div class="card"><span class="tag">Elastic Net</span><h4>A bit of both</h4><p>Mixes the two penalties. A common default when you have many correlated features and still want some selection.</p></div>
+      </div>
+      <div class="callout"><b>Always standardise before regularising</b><p>The penalty treats every weight the same, but a weight's size depends on its feature's units. Without scaling, a feature measured in millimetres would be penalised very differently from the same feature in metres.</p></div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>from sklearn.linear_model import RidgeCV, LassoCV
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+# The CV versions pick alpha by cross-validation
+ridge = make_pipeline(StandardScaler(), RidgeCV(alphas=[0.1, 1, 10, 100])).fit(X, y)
+lasso = make_pipeline(StandardScaler(), LassoCV(cv=5)).fit(X, y)
+print(lasso[-1].coef_)   # some weights are exactly 0.0</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 07 LOGISTIC ============================== -->
+    <section class="section" id="logistic" data-nav="Logistic regression">
+      <div class="eyebrow">07 · Yes or no</div>
+      <h2>Logistic regression: a line, squashed</h2>
+      <p class="lead">To predict pass/fail, a straight line is a poor fit: it predicts "probabilities" below 0 and above 1. Logistic regression keeps the linear part, <code>b + w·x</code>, and passes it through the <b>sigmoid</b>, an S-curve that squashes any number into the range 0 to 1.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: hours studied vs passing</h3><p>80 students. Dots at the top passed, dots at the bottom failed.</p></div>
+        <div class="demo-grid wide-left">
+          <canvas class="wide" id="lg-curve" aria-label="Sigmoid fit of passing against hours studied"></canvas>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="lg-hours">Hours studied</label><output for="lg-hours"></output></div><input type="range" id="lg-hours" min="0" max="10" step="0.1" value="4"></div>
+            <label class="check"><input type="checkbox" id="lg-line"> Compare with a straight line</label>
+            <div class="stats" id="lg-curve-stats"></div>
+            <p class="hint" id="lg-odds"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: a linear classifier in 2D</h3><p>Click to add points of the chosen class. The boundary is always a straight line.</p></div>
+        <div class="demo-grid">
+          <div class="stack">
+            <canvas class="square clickable" id="lg-plane" aria-label="Two classes with a logistic regression boundary"></canvas>
+            <div class="legend"><span><i class="sw0"></i>class 0</span><span><i class="sw1"></i>class 1</span><span>shading = predicted probability</span></div>
+          </div>
+          <div class="stack">
+            <div class="row"><span class="label">Click adds</span><div class="seg" id="lg-class"><button type="button" data-value="0" class="on"><span class="dot sw0"></span>Class 0</button><button type="button" data-value="1"><span class="dot sw1"></span>Class 1</button></div><button class="btn" id="lg-reset" type="button">Reset</button></div>
+            <div class="ctl"><div class="ctl-head"><label for="lg-thr">Decision threshold</label><output for="lg-thr"></output></div><input type="range" id="lg-thr" min="0.05" max="0.95" step="0.05" value="0.5"></div>
+            <table class="confusion" id="lg-confusion" aria-label="Confusion matrix"></table>
+            <div class="stats" id="lg-stats"></div>
+            <p class="hint">Moving the threshold trades one kind of mistake for the other. It doesn't change the model, only how you act on its probabilities.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card"><span class="tag">Training</span><h4>Log-loss, not squared error</h4><p>Logistic regression maximises the likelihood of the labels, which means minimising <em>log-loss</em>. A confident wrong answer (p = 0.01 for a pass) is punished heavily.</p></div>
+        <div class="card"><span class="tag">Reading a weight</span><h4>Odds ratios</h4><p>The weight acts on the <em>log-odds</em>. So <code>exp(w)</code> is how much one extra unit multiplies the odds, here the odds of passing per extra hour.</p></div>
+        <div class="card"><span class="tag">More classes</span><h4>Softmax</h4><p>With three or more classes, multinomial ("softmax") regression gives each class its own weights and turns the scores into probabilities that add up to 1.</p></div>
+      </div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>from sklearn.linear_model import LogisticRegression
+import numpy as np
+
+clf = LogisticRegression(C=1.0).fit(X_train, y_train)   # C = 1 / regularisation strength
+p = clf.predict_proba(X_test)[:, 1]                     # probabilities of class 1
+y_pred = (p >= 0.3).astype(int)                         # your own threshold
+print(np.exp(clf.coef_))                                # odds ratios</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 08 GLMS ============================== -->
+    <section class="section" id="glm" data-nav="GLMs">
+      <div class="eyebrow">08 · The family</div>
+      <h2>Generalised linear models: one recipe</h2>
+      <p class="lead">Linear and logistic regression are two members of one family. Every <b>generalised linear model</b> (GLM) has three ingredients: a <b>linear predictor</b> <code>η = b + w·x</code>, a <b>link function</b> that connects η to the average outcome, and a <b>distribution</b> for the outcome around that average.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: one linear predictor, three links</h3><p>The same η, turned into three different kinds of prediction.</p></div>
+        <div class="row" style="gap:14px 24px">
+          <div class="ctl" style="flex:1 1 200px"><div class="ctl-head"><label for="glm-b">Intercept b</label><output for="glm-b"></output></div><input type="range" id="glm-b" min="-3" max="3" step="0.1" value="0"></div>
+          <div class="ctl" style="flex:1 1 200px"><div class="ctl-head"><label for="glm-w">Weight w</label><output for="glm-w"></output></div><input type="range" id="glm-w" min="-2" max="2" step="0.05" value="0.8"></div>
+        </div>
+        <div class="trio" style="margin-top:14px">
+          <figure><canvas class="square" id="glm-identity" aria-label="Identity link"></canvas><figcaption><b>Identity: μ = η</b>Any number. Linear regression (Normal outcome).</figcaption></figure>
+          <figure><canvas class="square" id="glm-logit" aria-label="Logit link"></canvas><figcaption><b>Logit: μ = sigmoid(η)</b>Always between 0 and 1. Logistic regression (yes/no outcome).</figcaption></figure>
+          <figure><canvas class="square" id="glm-log" aria-label="Log link"></canvas><figcaption><b>Log: μ = exp(η)</b>Always positive. Poisson regression (counts).</figcaption></figure>
+        </div>
+        <p class="hint">Shaded areas are impossible for that kind of outcome: negative probabilities, probabilities over 1, negative counts. The links never go there.</p>
+      </div>
+
+      <div class="table-scroll"><table class="compare">
+        <thead><tr><th>Outcome</th><th>Example</th><th>Distribution</th><th>Usual link</th><th>scikit-learn</th></tr></thead>
+        <tbody>
+          <tr><td>Any real number</td><td>House price</td><td>Normal</td><td>identity</td><td><code>LinearRegression</code></td></tr>
+          <tr><td>Yes / no</td><td>Passed the exam</td><td>Bernoulli (binomial)</td><td>logit</td><td><code>LogisticRegression</code></td></tr>
+          <tr><td>Count (0, 1, 2, …)</td><td>Bike rentals per hour</td><td>Poisson</td><td>log</td><td><code>PoissonRegressor</code></td></tr>
+          <tr><td>Positive amount, skewed</td><td>Insurance claim size</td><td>Gamma</td><td>log</td><td><code>GammaRegressor</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><b>Why the link matters</b><p>The link decides what "one unit more of x" does. With the identity link it <em>adds</em> w to the prediction. With the log link it <em>multiplies</em> the prediction by exp(w). With the logit link it multiplies the <em>odds</em> by exp(w).</p></div>
+      <details class="more under-hood">
+        <summary>Under the hood: how GLMs are fitted</summary>
+        <p>There is no single formula like the normal equation, so GLMs are fitted by Newton's method, usually called <b>iteratively reweighted least squares</b> (IRLS): solve a weighted least-squares problem, update the weights of each point from the current predictions, and repeat. It typically converges in under 10 rounds. The models on this page are fitted exactly this way.</p>
+      </details>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 09 POISSON ============================== -->
+    <section class="section" id="poisson" data-nav="Poisson regression">
+      <div class="eyebrow">09 · Counts</div>
+      <h2>Poisson regression: counting things</h2>
+      <p class="lead">Bike rentals per hour rise with temperature, and faster on warm days: the cloud of points curves upwards and spreads out. A straight line misses that curve and predicts negative rentals on cold days. Poisson regression, with its log link, fits the curve and can never go below zero.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: rentals vs temperature</h3><p>120 hours of rentals. Move the temperature to compare the two models.</p></div>
+        <div class="demo-grid wide-left">
+          <canvas class="wide" id="pois-plot" aria-label="Bike rentals against temperature with two fitted models"></canvas>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="pois-temp">Temperature</label><output for="pois-temp"></output></div><input type="range" id="pois-temp" min="-5" max="32" step="0.5" value="0"></div>
+            <div class="row"><label class="check"><input type="checkbox" id="pois-ols" checked> Straight line</label><label class="check"><input type="checkbox" id="pois-glm" checked> Poisson</label></div>
+            <div class="stats" id="pois-stats"></div>
+            <p class="hint" id="pois-explain"></p>
+          </div>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card"><span class="tag">Effects multiply</span><h4>×exp(w) per unit</h4><p>Each extra degree multiplies expected rentals by the same factor, instead of adding a fixed number. That matches how many counts behave: growth in percentages.</p></div>
+        <div class="card"><span class="tag">Spread grows</span><h4>Variance = mean</h4><p>A Poisson count's variance equals its average, so busy hours are naturally noisier. Least squares assumes the same noise everywhere.</p></div>
+        <div class="card"><span class="tag">Exposure</span><h4>Counts per something</h4><p>If observations cover different time spans or populations (claims per policy-year), add log(exposure) as an <em>offset</em> to model the rate. Too much spread? Look at negative binomial models.</p></div>
+      </div>
+      <div class="code-wrap"><span class="code-label">scikit-learn</span><pre class="code"><code>from sklearn.linear_model import PoissonRegressor
+import numpy as np
+
+model = PoissonRegressor(alpha=0.0).fit(X_train, y_train)   # alpha: optional L2 penalty
+model.predict(X_test)                                       # expected counts, always > 0
+print(np.exp(model.coef_))                                  # multiplicative effect per unit</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 10 PRACTICE ============================== -->
+    <section class="section" id="practice" data-nav="In practice">
+      <div class="eyebrow">10 · In practice</div>
+      <h2>Checking a linear model, and when to use one</h2>
+      <p class="lead">A linear model always fits <em>a</em> line. Whether it's the right model is something you check. The main tool is the <b>residual plot</b>: errors against predictions. Good residuals look like a shapeless band around zero.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: read the residuals</h3><p>A straight line fitted to three different datasets.</p></div>
+        <div class="seg" id="prac-case" style="margin-bottom:12px"><button type="button" data-value="houses" class="on">Houses</button><button type="button" data-value="curve">Curved data</button><button type="button" data-value="bikes">Bike counts</button></div>
+        <div class="demo-grid">
+          <div class="stack"><span class="label">Data and the straight line</span><canvas class="wide" id="prac-fit" aria-label="Data with a fitted line"></canvas></div>
+          <div class="stack"><span class="label">Residuals (actual − predicted) vs predicted</span><canvas class="wide" id="prac-resid" aria-label="Residual plot"></canvas></div>
+        </div>
+        <p class="hint" id="prac-explain" style="margin-top:12px"></p>
+      </div>
+
+      <h3 style="margin-top:28px">Correlated features confuse the weights</h3>
+      <p class="prose">In the house data, the number of rooms is strongly tied to size. Fit rooms alone and its weight is large and positive. Fit it next to size and the model can't tell them apart, so the rooms weight can even turn negative. The predictions are fine; the individual weights are not trustworthy. This is <b>multicollinearity</b>.</p>
+      <div class="table-scroll"><table class="compare" id="prac-collinear"></table></div>
+
+      <h3 style="margin-top:28px">Linear models vs trees</h3>
+      <div class="table-scroll"><table class="compare">
+        <thead><tr><th></th><th>Linear models / GLMs</th><th>Tree ensembles</th></tr></thead>
+        <tbody>
+          <tr><td>Shape of relationships</td><td>Straight lines (or the curves you build in)</td><td>Any shape, found automatically</td></tr>
+          <tr><td>Interactions</td><td>Only the ones you add</td><td>Found automatically</td></tr>
+          <tr><td>Beyond the training range</td><td>Extrapolate the trend (for better or worse)</td><td>Flat: repeat the edge leaf</td></tr>
+          <tr><td>Feature scaling</td><td>Needed for regularisation and gradient descent</td><td>Not needed</td></tr>
+          <tr><td>Interpretation</td><td>One weight per feature</td><td>Feature importances, SHAP</td></tr>
+          <tr><td>Small data</td><td>Strong: few parameters</td><td>Prone to overfit</td></tr>
+          <tr><td>Speed</td><td>Very fast to train and predict</td><td>Slower, bigger models</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="pros-cons">
+        <div class="card"><h4 class="pos">Strengths</h4><ul>
+          <li>Fast, stable and hard to overfit with few features</li>
+          <li>Weights are readable, and GLMs give probabilities and rates</li>
+          <li>An excellent baseline: always try one first</li>
+          <li>Extend naturally: polynomials, splines, interactions, regularisation</li>
+        </ul></div>
+        <div class="card"><h4 class="neg">Weaknesses</h4><ul>
+          <li>Miss curves and interactions unless you add them</li>
+          <li>Sensitive to outliers (squared error) and to correlated features</li>
+          <li>Need scaling and encoding work before fitting</li>
+          <li>Usually beaten on large, messy tabular data by boosted trees</li>
+        </ul></div>
+      </div>
+
+      <div class="code-wrap"><span class="code-label">A complete scikit-learn pipeline</span><pre class="code"><code>from sklearn.compose import ColumnTransformer
+from sklearn.linear_model import RidgeCV
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+prep = ColumnTransformer([
+    ("num", StandardScaler(), ["size", "age", "distance"]),
+    ("cat", OneHotEncoder(drop="first"), ["neighbourhood"]),
+])
+model = make_pipeline(prep, RidgeCV(alphas=[0.1, 1, 10, 100]))
+print(cross_val_score(model, X, y, cv=5, scoring="r2").mean())</code></pre></div>
+
+      <details class="more">
+        <summary>How sure are we about a weight? (statistics, briefly)</summary>
+        <p>Fit the same model to a different sample of houses and the weights would come out a little different. Statistics puts a number on that wobble: a <b>standard error</b> for each weight, a <b>confidence interval</b> (a range of plausible values) and a <b>p-value</b> (how surprising the weight would be if the true effect were zero). scikit-learn focuses on prediction and doesn't report these; <code>statsmodels</code> does.</p>
+        <div class="code-wrap"><pre class="code"><code>import statsmodels.api as sm
+
+result = sm.OLS(y, sm.add_constant(X)).fit()
+print(result.summary())   # weights, standard errors, 95% intervals, p-values
+
+glm = sm.GLM(counts, sm.add_constant(X), family=sm.families.Poisson()).fit()</code></pre></div>
+        <p>These numbers assume the model is roughly right (check the residuals) and are distorted by multicollinearity, exactly the problem shown above.</p>
+      </details>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 11 QUIZ ============================== -->
+    <section class="section" id="quiz" data-nav="Quiz">
+      <div class="eyebrow">11 · Self-check</div>
+      <h2>Ten quick questions</h2>
+      <p class="lead">Each answer comes with a short explanation. Your best score is saved.</p>
+      <div class="quiz-top"><div class="quiz-score" id="quiz-score"></div><button class="btn" id="quiz-reset" type="button">Start again</button></div>
+      <div id="quiz-list"></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 12 NEXT ============================== -->
+    <section class="section" id="next" data-nav="Next steps">
+      <div class="eyebrow">12 · Next steps</div>
+      <h2>Where to go from here</h2>
+      <p class="lead">You now know the core of the linear family. Here is a sensible order for going deeper.</p>
+      <ol class="roadmap">
+        <li><span class="num">1</span><div><h4>Practise on a real dataset</h4><p>Fit LinearRegression, RidgeCV and LassoCV to scikit-learn's California housing data. Compare cross-validated scores and look at the residual plot.</p></div></li>
+        <li><span class="num">2</span><div><h4>Splines and interactions</h4><p><code>SplineTransformer</code> gives smoother, safer curves than high-degree polynomials. Add interaction terms (size × location) when an effect depends on another feature.</p></div></li>
+        <li><span class="num">3</span><div><h4>Classification in depth</h4><p>Precision, recall and ROC curves for choosing thresholds; class weights for imbalanced data; probability calibration.</p></div></li>
+        <li><span class="num">4</span><div><h4>Statistical inference with statsmodels</h4><p>Confidence intervals, p-values, and their assumptions. Read the <code>summary()</code> of an OLS and a Poisson GLM on the same data.</p></div></li>
+        <li><span class="num">5</span><div><h4>More of the GLM family</h4><p>Gamma and Tweedie regression for amounts, negative binomial for over-dispersed counts, and generalised additive models (GAMs) for smooth non-linear effects.</p></div></li>
+        <li><span class="num">6</span><div><h4>Next in this series: distance-based models</h4><p>k-nearest neighbours predicts from the most similar examples, with no weights at all. Feature scaling matters even more there.</p></div></li>
+      </ol>
+
+      <h3>Good resources</h3>
+      <div class="cards">
+        <div class="card"><span class="tag">Docs</span><h4><a href="https://scikit-learn.org/stable/modules/linear_model.html" target="_blank" rel="noopener">scikit-learn: Linear Models</a></h4><p>Every estimator on this page, with maths and examples.</p></div>
+        <div class="card"><span class="tag">Book (free)</span><h4><a href="https://www.statlearning.com" target="_blank" rel="noopener">An Introduction to Statistical Learning</a></h4><p>Chapters on linear regression, classification and regularisation, with Python labs.</p></div>
+        <div class="card"><span class="tag">Docs</span><h4><a href="https://www.statsmodels.org/stable/glm.html" target="_blank" rel="noopener">statsmodels: GLMs</a></h4><p>Families, links and full inference output.</p></div>
+        <div class="card"><span class="tag">Book (free)</span><h4><a href="https://avehtari.github.io/ROS-Examples/" target="_blank" rel="noopener">Regression and Other Stories</a></h4><p>Gelman, Hill and Vehtari: regression as a practical, careful craft.</p></div>
+        <div class="card"><span class="tag">Video</span><h4>StatQuest (YouTube)</h4><p>Gentle visual videos on linear and logistic regression, gradient descent, Ridge and Lasso.</p></div>
+      </div>
+
+      <details class="more" open>
+        <summary>Glossary</summary>
+        <dl class="glossary">
+          <div><dt>Coefficient / weight</dt><dd>The number a feature is multiplied by in the linear predictor.</dd></div>
+          <div><dt>Gradient descent</dt><dd>Minimising a loss by repeatedly stepping against its gradient.</dd></div>
+          <div><dt>Intercept</dt><dd>The prediction when every feature is zero; also called the bias.</dd></div>
+          <div><dt>Lasso (L1)</dt><dd>Regularisation with penalty Σ|w|; sets some weights exactly to zero.</dd></div>
+          <div><dt>Learning rate</dt><dd>The step size in gradient descent.</dd></div>
+          <div><dt>Least squares</dt><dd>Choosing weights that minimise the sum of squared errors.</dd></div>
+          <div><dt>Link function</dt><dd>Connects the linear predictor to the average outcome in a GLM.</dd></div>
+          <div><dt>Log-loss</dt><dd>The loss for probabilities; heavily punishes confident mistakes.</dd></div>
+          <div><dt>Multicollinearity</dt><dd>Strongly correlated features that make individual weights unstable.</dd></div>
+          <div><dt>Normal equation</dt><dd>The exact least-squares solution, (XᵀX)⁻¹Xᵀy.</dd></div>
+          <div><dt>Odds ratio</dt><dd>exp(w) in logistic regression: how one unit multiplies the odds.</dd></div>
+          <div><dt>Regularisation</dt><dd>A penalty on large weights that reduces overfitting.</dd></div>
+          <div><dt>Residual</dt><dd>Actual value minus predicted value.</dd></div>
+          <div><dt>Ridge (L2)</dt><dd>Regularisation with penalty Σw²; shrinks weights smoothly.</dd></div>
+          <div><dt>Sigmoid</dt><dd>The S-shaped function 1 / (1 + e⁻ᶻ) that maps any number into (0, 1).</dd></div>
+          <div><dt>Standardisation</dt><dd>Rescaling a feature to mean 0 and standard deviation 1.</dd></div>
+        </dl>
+      </details>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <footer>Every model on this page (least squares, gradient descent, Ridge, Lasso, logistic and Poisson regression) is implemented from scratch in plain JavaScript inside this file, so you can open the source and read the algorithms themselves.</footer>
+  </main>
+</div>
+
+<!-- Shared by every guide: seeded randomness (Rand), ML basics (Core), helpers, Viz, the App shell and the quiz. -->
+<script src="shared/rand.js"></script>
+<script src="shared/ml-core.js"></script>
+<script src="shared/guide.js"></script>
+
+<!-- ======================================================================
+     ENGINE: pure, DOM-free code for linear models and GLMs (LinAlg, Prep, Models, Metrics, Data).
+     Uses Rand and Core from shared/. Kept in its own tagged block so tests/linear.test.js can load it in Node.
+     ====================================================================== -->
+<script id="engine">
+'use strict';
+
+/* ---------- LinAlg: the few matrix operations the models need ---------- */
+const LinAlg = (() => {
+  const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+  const transpose = A => A[0].map((_, j) => A.map(row => row[j]));
+  const matVec = (A, v) => A.map(row => dot(row, v));
+  const identity = n => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
+
+  /** XᵀWX and Xᵀv in one pass (W diagonal, given as weights); the core of every normal-equation style solve. */
+  function weightedGram(X, weights, v) {
+    const p = X[0].length;
+    const G = Array.from({ length: p }, () => new Array(p).fill(0));
+    const g = new Array(p).fill(0);
+    for (let i = 0; i < X.length; i++) {
+      const row = X[i], w = weights ? weights[i] : 1;
+      for (let a = 0; a < p; a++) {
+        g[a] += row[a] * v[i];
+        const wa = w * row[a];
+        for (let b = a; b < p; b++) G[a][b] += wa * row[b];
+      }
+    }
+    for (let a = 0; a < p; a++) for (let b = 0; b < a; b++) G[a][b] = G[b][a];
+    return { G, g };
+  }
+
+  /** Solve A x = b by Gaussian elimination with partial pivoting. Throws if A is singular. */
+  function solve(A, b) {
+    const n = A.length;
+    const M = A.map((row, i) => [...row, b[i]]);
+    // "Zero" is judged relative to the size of A's entries, so well-scaled but large systems are not rejected.
+    const tiny = 1e-13 * Math.max(...A.map(row => Math.max(...row.map(Math.abs))));
+    for (let col = 0; col < n; col++) {
+      let pivot = col;
+      for (let r = col + 1; r < n; r++) if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r;
+      if (Math.abs(M[pivot][col]) <= tiny) throw new Error('Matrix is singular: features are perfectly collinear');
+      [M[col], M[pivot]] = [M[pivot], M[col]];
+      for (let r = col + 1; r < n; r++) {
+        const f = M[r][col] / M[col][col];
+        if (f === 0) continue;
+        for (let c = col; c <= n; c++) M[r][c] -= f * M[col][c];
+      }
+    }
+    const x = new Array(n).fill(0);
+    for (let r = n - 1; r >= 0; r--) {
+      let s = M[r][n];
+      for (let c = r + 1; c < n; c++) s -= M[r][c] * x[c];
+      x[r] = s / M[r][r];
+    }
+    return x;
+  }
+  return { dot, transpose, matVec, identity, weightedGram, solve };
+})();
+
+/* ---------- Prep: feature transformations ---------- */
+const Prep = (() => {
+  const { standardScaler, mean, std, column } = Core;
+  /** One input x becomes [x, x², …, x^degree]. */
+  const polynomial = (xs, degree) => xs.map(x => Array.from({ length: degree }, (_, k) => x ** (k + 1)));
+  /** Category labels become 0/1 columns, one per category except the first (the "reference" level). */
+  const oneHot = (values, categories) => values.map(v => categories.slice(1).map(c => (c === v ? 1 : 0)));
+  return { standardScaler, polynomial, oneHot, mean, std, column };
+})();
+
+/* ---------- Models: least squares, Ridge, Lasso, gradient descent and GLMs ---------- */
+const Models = (() => {
+  const { dot, weightedGram, solve } = LinAlg;
+  const predict = (model, X) => X.map(r => model.intercept + dot(model.weights, r));
+
+  /** Centre X and y so the intercept can be fitted separately and is never penalised. */
+  function centre(X, y) {
+    const p = X[0].length;
+    const xMean = Array.from({ length: p }, (_, j) => Prep.mean(Prep.column(X, j)));
+    const yMean = Prep.mean(y);
+    return { Xc: X.map(r => r.map((v, j) => v - xMean[j])), yc: y.map(v => v - yMean), xMean, yMean };
+  }
+  const interceptFrom = (c, weights) => c.yMean - dot(c.xMean, weights);
+
+  /**
+   * Least squares with an optional Ridge penalty: minimise Σ(y − ŷ)² + alpha·Σw².
+   * Solved exactly with the normal equation (XᵀX + alpha·I) w = Xᵀy on centred data.
+   * alpha = 0 is ordinary least squares. Same objective as scikit-learn's Ridge.
+   */
+  function ridge(X, y, { alpha = 0 } = {}) {
+    if (X.length !== y.length) throw new Error('X and y must have the same number of rows');
+    const c = centre(X, y);
+    const { G, g } = weightedGram(c.Xc, null, c.yc);
+    for (let j = 0; j < G.length; j++) G[j][j] += alpha;
+    const weights = solve(G, g);
+    return { weights, intercept: interceptFrom(c, weights) };
+  }
+  const linearRegression = (X, y) => ridge(X, y, { alpha: 0 });
+
+  const softThreshold = (z, t) => (z > t ? z - t : z < -t ? z + t : 0);
+  /**
+   * Lasso: minimise (1/2n)·Σ(y − ŷ)² + alpha·Σ|w| (scikit-learn's scaling) by coordinate descent:
+   * update one weight at a time, holding the others fixed. Soft-thresholding is what sets weights to exactly 0.
+   */
+  function lasso(X, y, { alpha = 0.1, maxIter = 2000, tol = 1e-8 } = {}) {
+    const c = centre(X, y), n = X.length, p = X[0].length;
+    const colSq = Array.from({ length: p }, (_, j) => c.Xc.reduce((s, r) => s + r[j] * r[j], 0) / n);
+    const w = new Array(p).fill(0);
+    const resid = [...c.yc];
+    let iter = 0;
+    for (; iter < maxIter; iter++) {
+      let maxChange = 0;
+      for (let j = 0; j < p; j++) {
+        if (colSq[j] === 0) continue;
+        let rho = 0;
+        for (let i = 0; i < n; i++) rho += c.Xc[i][j] * (resid[i] + c.Xc[i][j] * w[j]);
+        const next = softThreshold(rho / n, alpha) / colSq[j];
+        const delta = next - w[j];
+        if (delta !== 0) {
+          for (let i = 0; i < n; i++) resid[i] -= c.Xc[i][j] * delta;
+          w[j] = next;
+          maxChange = Math.max(maxChange, Math.abs(delta));
+        }
+      }
+      if (maxChange < tol) break;
+    }
+    return { weights: w, intercept: interceptFrom(c, w), iterations: iter + 1 };
+  }
+  /** Weights of a fitted model across a grid of penalty strengths (for Ridge and Lasso path charts). */
+  const coefficientPath = (fit, X, y, alphas) => alphas.map(alpha => ({ alpha, weights: fit(X, y, { alpha }).weights }));
+
+  /** Mean squared error of a linear model and its gradient with respect to (weights, intercept). */
+  function mseAndGradient(X, y, weights, intercept, indices = null) {
+    const idx = indices ?? X.map((_, i) => i);
+    const p = weights.length, gw = new Array(p).fill(0);
+    let gb = 0, loss = 0;
+    for (const i of idx) {
+      const err = intercept + dot(weights, X[i]) - y[i];
+      loss += err * err;
+      gb += 2 * err;
+      for (let j = 0; j < p; j++) gw[j] += 2 * err * X[i][j];
+    }
+    const m = idx.length;
+    return { loss: loss / m, gw: gw.map(v => v / m), gb: gb / m };
+  }
+
+  /**
+   * Gradient descent on the MSE of a linear model, recording every step for animation.
+   * batchSize = null uses all points (batch GD); a number gives mini-batch / stochastic GD.
+   * Stops early and flags `diverged` if the loss blows up (learning rate too large).
+   */
+  function gradientDescent(X, y, { lr = 0.1, steps = 100, start = null, batchSize = null, rng = null } = {}) {
+    const p = X[0].length;
+    let w = start ? [...start.weights] : new Array(p).fill(0);
+    let b = start ? start.intercept : 0;
+    if (batchSize != null && !rng) throw new Error('Stochastic gradient descent needs an rng');
+    const path = [{ weights: [...w], intercept: b, loss: mseAndGradient(X, y, w, b).loss }];
+    let diverged = false;
+    for (let s = 0; s < steps; s++) {
+      const batch = batchSize == null ? null : Rand.sampleWithoutReplacement(X.length, Math.min(batchSize, X.length), rng);
+      const { gw, gb } = mseAndGradient(X, y, w, b, batch);
+      w = w.map((v, j) => v - lr * gw[j]);
+      b -= lr * gb;
+      const loss = mseAndGradient(X, y, w, b).loss;
+      path.push({ weights: [...w], intercept: b, loss });
+      if (!Number.isFinite(loss) || loss > 1e12) { diverged = true; break; }
+    }
+    return { path, diverged, weights: w, intercept: b };
+  }
+
+  /* --- GLMs: a linear predictor η = b + w·x, passed through an inverse link to get the mean --- */
+  const sigmoid = z => (z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z)));
+  const LINKS = {
+    identity: { name: 'identity', link: mu => mu, inverse: eta => eta },
+    logit: { name: 'logit', link: mu => Math.log(mu / (1 - mu)), inverse: sigmoid },
+    log: { name: 'log', link: mu => Math.log(mu), inverse: eta => Math.exp(eta) },
+  };
+  /**
+   * Each family uses its canonical link, so the gradient is Xᵀ(y − μ) and the Newton
+   * (IRLS) weights are simply the variance of the outcome at μ.
+   */
+  const FAMILIES = {
+    gaussian: { link: LINKS.identity, variance: () => 1 },
+    binomial: { link: LINKS.logit, variance: mu => mu * (1 - mu) },
+    poisson: { link: LINKS.log, variance: mu => mu },
+  };
+
+  /**
+   * Fit a GLM by Newton's method (iteratively reweighted least squares).
+   * Minimises the negative log-likelihood + (alpha/2)·Σw²; the intercept is not penalised.
+   * A small alpha keeps the fit finite when classes are perfectly separable.
+   */
+  function fitGLM(X, y, { family = 'gaussian', alpha = 0, maxIter = 100, tol = 1e-10 } = {}) {
+    const fam = FAMILIES[family];
+    if (!fam) throw new Error(`Unknown family "${family}"`);
+    if (family === 'poisson' && y.some(v => v < 0)) throw new Error('Poisson regression needs non-negative counts');
+    if (family === 'binomial' && y.some(v => v !== 0 && v !== 1)) throw new Error('Logistic regression needs 0/1 labels');
+    const A = X.map(r => [1, ...r]);
+    const p = A[0].length;
+    // Start the intercept at the link of the average outcome, which makes Newton steps well behaved.
+    const yBar = Math.min(Math.max(Prep.mean(y), 1e-3), family === 'binomial' ? 1 - 1e-3 : Infinity);
+    let beta = [fam.link.link(yBar), ...new Array(p - 1).fill(0)];
+    let iter = 0, converged = false;
+    for (; iter < maxIter; iter++) {
+      const mu = A.map(r => fam.link.inverse(dot(beta, r)));
+      const variance = mu.map(m => Math.max(fam.variance(m), 1e-10));
+      const { G, g } = weightedGram(A, variance, y.map((v, i) => v - mu[i]));
+      for (let j = 1; j < p; j++) { G[j][j] += alpha; g[j] -= alpha * beta[j]; }
+      const step = solve(G, g);
+      beta = beta.map((v, j) => v + step[j]);
+      if (Math.max(...step.map(Math.abs)) < tol) { converged = true; break; }
+    }
+    return { intercept: beta[0], weights: beta.slice(1), family, iterations: iter + 1, converged };
+  }
+  const linearPredictor = (model, x) => model.intercept + dot(model.weights, x);
+  const predictMean = (model, X) => X.map(x => FAMILIES[model.family].link.inverse(linearPredictor(model, x)));
+  const logisticRegression = (X, y, opts = {}) => fitGLM(X, y, { alpha: 1e-3, ...opts, family: 'binomial' });
+  const poissonRegression = (X, y, opts = {}) => fitGLM(X, y, { ...opts, family: 'poisson' });
+
+  return {
+    predict, ridge, linearRegression, lasso, coefficientPath, mseAndGradient, gradientDescent,
+    sigmoid, LINKS, FAMILIES, fitGLM, linearPredictor, predictMean, logisticRegression, poissonRegression,
+  };
+})();
+
+/* ---------- Metrics ---------- */
+const Metrics = (() => {
+  const mse = Core.meanSquaredError;
+  function r2(y, yhat) {
+    const m = Prep.mean(y);
+    const ssTot = y.reduce((s, v) => s + (v - m) ** 2, 0);
+    return ssTot === 0 ? 0 : 1 - (mse(y, yhat) * y.length) / ssTot;
+  }
+  /** Average negative log-likelihood of 0/1 labels; probabilities are clipped so a confident miss costs a lot, not infinity. */
+  function logLoss(y, p) {
+    const eps = 1e-12;
+    return -y.reduce((s, v, i) => { const q = Math.min(Math.max(p[i], eps), 1 - eps); return s + (v ? Math.log(q) : Math.log(1 - q)); }, 0) / y.length;
+  }
+  const { accuracy } = Core;
+  /** Counts of true/false positives/negatives when "positive" means probability ≥ threshold. */
+  function confusion(y, p, threshold = 0.5) {
+    const c = { tp: 0, fp: 0, tn: 0, fn: 0 };
+    y.forEach((v, i) => { const pos = p[i] >= threshold; if (pos && v) c.tp++; else if (pos) c.fp++; else if (v) c.fn++; else c.tn++; });
+    return c;
+  }
+  /** Mean Poisson deviance: 0 for a perfect fit; the Poisson analogue of MSE. */
+  function poissonDeviance(y, mu) {
+    return y.reduce((s, v, i) => s + 2 * ((v > 0 ? v * Math.log(v / mu[i]) : 0) - (v - mu[i])), 0) / y.length;
+  }
+  return { mse, r2, logLoss, accuracy, confusion, poissonDeviance };
+})();
+
+/* ---------- Data: seeded datasets for every demo ---------- */
+const Data = (() => {
+  const { createRng, gaussian } = Rand;
+
+  /** Knuth's Poisson sampler; fine for the moderate means used here (λ < 500). */
+  function poisson(rng, lambda) {
+    if (!(lambda >= 0) || lambda > 500) throw new Error(`Poisson mean must be in [0, 500], got ${lambda}`);
+    const L = Math.exp(-lambda);
+    let k = 0, p = 1;
+    do { k++; p *= rng(); } while (p > L);
+    return k - 1;
+  }
+  /** House size (m²) → price (k€): price ≈ 50 + 2.4·size, plus noise. */
+  function houses({ n = 40, seed = 1, noise = 40 } = {}) {
+    const rng = createRng(seed);
+    const x = [], y = [];
+    for (let i = 0; i < n; i++) {
+      const size = 40 + rng() * 160;
+      x.push(size);
+      y.push(50 + 2.4 * size + gaussian(rng) * noise);
+    }
+    return { x, y, trueIntercept: 50, trueSlope: 2.4 };
+  }
+  /**
+   * Several house features, only some of which matter. Used for coefficients and regularisation.
+   * "Rooms" is strongly correlated with size; three features are pure noise.
+   */
+  const HOUSE_FEATURES = ['Size', 'Rooms', 'Age', 'Distance to centre', 'Garden', 'Noise A', 'Noise B', 'Noise C'];
+  function housesMulti({ n = 120, seed = 2 } = {}) {
+    const rng = createRng(seed);
+    const X = [], y = [];
+    for (let i = 0; i < n; i++) {
+      const size = 40 + rng() * 160;
+      const rooms = Math.max(1, Math.round(size / 30 + gaussian(rng) * 0.6));
+      const age = rng() * 80, dist = rng() * 25, garden = rng() < 0.4 ? 1 : 0;
+      X.push([size, rooms, age, dist, garden, gaussian(rng), gaussian(rng), gaussian(rng)]);
+      y.push(80 + 2.2 * size + 8 * rooms - 0.9 * age - 6 * dist + 25 * garden + gaussian(rng) * 25);
+    }
+    return { X, y, featureNames: HOUSE_FEATURES };
+  }
+  /** A smooth non-linear curve on [0, 1] plus noise, for polynomial features. */
+  const curve = x => Math.sin(2 * Math.PI * x * 0.9) * 0.8 + 0.6 * x;
+  function curve1D({ n = 20, seed = 7, noise = 0.25 } = {}) {
+    const rng = createRng(seed);
+    const x = Array.from({ length: n }, () => rng()).sort((a, b) => a - b);
+    return { x, y: x.map(v => curve(v) + gaussian(rng) * noise) };
+  }
+  /** Hours studied → passed (1) or failed (0); the chance of passing follows a sigmoid. */
+  function studyHours({ n = 80, seed = 4 } = {}) {
+    const rng = createRng(seed);
+    const x = [], y = [];
+    for (let i = 0; i < n; i++) {
+      const h = rng() * 10;
+      x.push(h);
+      y.push(rng() < Models.sigmoid(1.3 * (h - 5)) ? 1 : 0);
+    }
+    return { x, y };
+  }
+  /** Two overlapping Gaussian clouds in [0, 1]², labels 0 and 1. */
+  function twoClouds({ n = 160, seed = 5, spread = 0.13 } = {}) {
+    const rng = createRng(seed);
+    const X = [], y = [];
+    const centres = [[0.35, 0.38], [0.65, 0.62]];
+    for (let i = 0; i < n; i++) {
+      const k = i % 2;
+      X.push([centres[k][0] + gaussian(rng) * spread, centres[k][1] + gaussian(rng) * spread]);
+      y.push(k);
+    }
+    return { X, y };
+  }
+  /** Hourly bike rentals vs temperature (°C): log(mean) = 0.9 + 0.11·temp, counts are Poisson. */
+  function bikes({ n = 120, seed = 6 } = {}) {
+    const rng = createRng(seed);
+    const x = [], y = [];
+    for (let i = 0; i < n; i++) {
+      const temp = -5 + rng() * 37;
+      x.push(temp);
+      y.push(poisson(rng, Math.exp(0.9 + 0.11 * temp)));
+    }
+    return { x, y, trueIntercept: 0.9, trueSlope: 0.11 };
+  }
+  return { poisson, houses, housesMulti, HOUSE_FEATURES, curve, curve1D, studyHours, twoClouds, bikes };
+})();
+</script>
+
+<!-- ======================================================================
+     APP: this guide's App instance and the section controllers (plots come from Viz in shared/guide.js).
+     ====================================================================== -->
+<script>
+'use strict';
+
+const App = createApp({ progressKey: 'linear.progress', quizKey: 'linear.quizBest' });
+
+/** Formatting for penalty strengths that span many orders of magnitude. */
+const fmtAlpha = a => (a >= 100 ? a.toFixed(0) : a >= 1 ? a.toFixed(1) : a >= 0.01 ? a.toFixed(3) : a.toExponential(0));
+const signed = (v, d = 1) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(d)}`;
+
+/** The line from section 01, shown again on the error landscape in section 03. */
+const UserLine = (() => {
+  let value = { slope: 1, intercept: 150 };
+  const listeners = [];
+  return {
+    get: () => value,
+    set(next) { value = next; listeners.forEach(fn => fn(value)); },
+    subscribe(fn) { listeners.push(fn); },
+  };
+})();
+
+/**
+ * Mean squared error of the line b + w·x for every (b, w), from six running sums,
+ * so a whole error landscape costs O(1) per pixel instead of O(n).
+ */
+function lossSurface(xs, ys) {
+  const n = xs.length, m = a => a.reduce((s, v) => s + v, 0) / n;
+  const Sx = m(xs), Sy = m(ys), Sxx = m(xs.map(v => v * v)), Syy = m(ys.map(v => v * v)), Sxy = m(xs.map((v, i) => v * ys[i]));
+  return (b, w) => b * b + w * w * Sxx + Syy + 2 * b * w * Sx - 2 * b * Sy - 2 * w * Sxy;
+}
+
+/* ======================================================================
+   SECTION CONTROLLERS: one init function per section.
+   ====================================================================== */
+
+/* ---------- 01 Intuition: fit a line by hand ---------- */
+function initIntuition() {
+  const canvas = $('#int-plot'), d = Data.houses();
+  const best = Models.linearRegression(d.x.map(v => [v]), d.y);
+  const bestMse = Metrics.mse(d.y, Models.predict(best, d.x.map(v => [v])));
+  const bestBtn = $('#int-best'), squares = $('#int-squares');
+  let showBest = false;
+  const slope = bindRange('int-slope', v => `${fix(v, 2)} k€`, render);
+  const icpt = bindRange('int-icpt', v => `${v} k€`, render);
+  squares.addEventListener('change', render);
+  bestBtn.addEventListener('click', () => {
+    showBest = !showBest;
+    bestBtn.textContent = showBest ? 'Hide best fit' : 'Show best fit';
+    render();
+  });
+
+  function drawSquares(f, w, b) {
+    const { ctx, colors: c } = f;
+    Viz.clip(f, () => {
+      d.x.forEach((x, i) => {
+        const px = f.sx(x), pyData = f.sy(d.y[i]), pyLine = f.sy(b + w * x);
+        const side = Math.abs(pyData - pyLine);
+        if (squares.checked) {
+          ctx.fillStyle = Viz.rgba(c.bad, 0.1); ctx.strokeStyle = Viz.rgba(c.bad, 0.4); ctx.lineWidth = 1;
+          ctx.fillRect(px, Math.min(pyData, pyLine), side, side);
+          ctx.strokeRect(px, Math.min(pyData, pyLine), side, side);
+        }
+        ctx.strokeStyle = Viz.rgba(c.bad, 0.8); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(px, pyData); ctx.lineTo(px, pyLine); ctx.stroke();
+      });
+    });
+  }
+  function render() {
+    const w = slope.value, b = icpt.value;
+    UserLine.set({ slope: w, intercept: b });
+    const f = Viz.axes(canvas, { x: [30, 210], y: [0, 700], xLabel: 'size (m²)', yLabel: 'price (k€)' });
+    const c = f.colors;
+    drawSquares(f, w, b);
+    if (showBest) Viz.curve(f, x => best.intercept + best.weights[0] * x, { color: c.accent, dash: [7, 5] });
+    Viz.curve(f, x => b + w * x, { color: c.c1, width: 3 });
+    Viz.scatter(f, d.x, d.y, { color: c.c0 });
+
+    const mse = Metrics.mse(d.y, d.x.map(x => b + w * x)), ratio = mse / bestMse;
+    renderStats($('#int-stats'), [
+      { k: 'Your typical miss', v: `±${Math.round(Math.sqrt(mse))} k€` },
+      { k: 'Your squared error', v: Math.round(mse).toLocaleString('en') },
+      { k: 'Best possible', v: showBest ? Math.round(bestMse).toLocaleString('en') : '?', tone: 'accent' },
+    ]);
+    const bestEq = `Best line: price = ${Math.round(best.intercept)} + ${fix(best.weights[0], 2)} × size.`;
+    let msg;
+    if (ratio < 1.02) msg = 'Spot on: that is the least-squares line, to within 2%.';
+    else if (ratio < 1.25) msg = `Close: your squared error is ${Math.round((ratio - 1) * 100)}% above the best possible.`;
+    else msg = `Your squared error is ${fix(ratio, 1)}× the best possible. Shrink the red squares.`;
+    $('#int-msg').textContent = showBest ? `${msg} ${bestEq}` : msg;
+  }
+  App.onRedraw(render);
+  render();
+}
+
+/* ---------- 02 Anatomy: a multi-feature model as a weighted sum ---------- */
+function initAnatomy() {
+  const d = Data.housesMulti();
+  const cols = [0, 2, 3, 4];
+  const fitted = Models.linearRegression(d.X.map(r => cols.map(j => r[j])), d.y);
+  // Display rounded numbers and compute with the same rounded numbers, so the bars add up exactly.
+  const b = Math.round(fitted.intercept);
+  const w = fitted.weights.map(v => Number(v.toFixed(1)));
+  const features = [
+    { name: 'Size', unit: 'm²', input: 'ana-size' },
+    { name: 'Age', unit: 'years', input: 'ana-age' },
+    { name: 'Distance', unit: 'km', input: 'ana-dist' },
+    { name: 'Garden', unit: '', input: 'ana-garden' },
+  ];
+  const term = (wj, name, first) => `${first ? '' : wj < 0 ? ' − ' : ' + '}<span class="w">${Math.abs(wj).toFixed(1)}</span> × <span class="x">${name.toLowerCase()}</span>`;
+  $('#ana-eq').innerHTML = `<span class="y">price</span> = <span class="w">${b}</span>${w.map((wj, j) => term(wj, features[j].name, false)).join('')}`;
+
+  const ranges = [bindRange('ana-size', v => `${v} m²`, render), bindRange('ana-age', v => `${v}`, render), bindRange('ana-dist', v => `${fix(v, 1)} km`, render)];
+  const garden = $('#ana-garden');
+  garden.addEventListener('change', render);
+  // The largest possible contribution sets the bar scale, so bars are comparable as inputs change.
+  const scale = Math.max(Math.abs(b), 200 * Math.abs(w[0]), 80 * Math.abs(w[1]), 25 * Math.abs(w[2]), Math.abs(w[3]));
+
+  function render() {
+    const x = [...ranges.map(r => r.value), garden.checked ? 1 : 0];
+    const rows = [{ label: 'Intercept', calc: 'baseline', value: b }]
+      .concat(features.map((ft, j) => ({
+        label: ft.name,
+        calc: ft.name === 'Garden' ? `${x[j] ? 'yes (1)' : 'no (0)'} × ${w[j]}` : `${x[j]} ${ft.unit} × ${w[j]}`,
+        value: x[j] * w[j],
+      })));
+    const total = rows.reduce((s, r) => s + r.value, 0);
+    $('#ana-contrib').innerHTML = rows.map(r => {
+      const width = (Math.abs(r.value) / scale) * 100;
+      const col = r.value >= 0 ? 'var(--good)' : 'var(--bad)';
+      return `<div class="contrib-row"><div><b>${esc(r.label)}</b> <span class="calc">${esc(r.calc)}</span></div>
+        <div class="track"><span style="left:0;width:${width}%;background:${col}"></span></div>
+        <div class="val ${r.value >= 0 ? 'pos' : 'neg'}">${signed(r.value, 0)}</div></div>`;
+    }).join('');
+    $('#ana-pred').textContent = `${Math.round(total)} k€`;
+  }
+  render();
+}
+
+/* ---------- 03 Least squares: the error landscape and outliers ---------- */
+function initLeastSquares() {
+  const plot = $('#ls-plot'), map = $('#ls-map');
+  const base = Data.houses();
+  const xs = base.x;
+  let ys = [...base.y];
+  const fit = y => Models.linearRegression(xs.map(v => [v]), y);
+  const original = fit(base.y);
+  const MAP = { x: [-200, 350], y: [0, 4.5] };
+  let dragging = -1;
+
+  function renderPlot(model) {
+    const f = Viz.axes(plot, { x: [30, 210], y: [0, 1000], xLabel: 'size (m²)', yLabel: 'price (k€)' });
+    const c = f.colors;
+    Viz.curve(f, x => original.intercept + original.weights[0] * x, { color: c.muted, dash: [6, 5], width: 2 });
+    Viz.curve(f, x => model.intercept + model.weights[0] * x, { color: c.accent, width: 3 });
+    Viz.scatter(f, xs, ys, { color: c.c0, r: 4.5 });
+    if (dragging >= 0) Viz.dot(f, xs[dragging], ys[dragging], { color: c.c1, r: 7, ring: true });
+  }
+  function renderMap(model) {
+    const f = Viz.axes(map, { x: MAP.x, y: MAP.y, xLabel: 'intercept (k€)', yLabel: 'slope (k€ per m²)' });
+    const c = f.colors;
+    Viz.heatmap(f, lossSurface(xs, ys));
+    const user = UserLine.get();
+    Viz.dot(f, original.intercept, original.weights[0], { color: c.muted, r: 4 });
+    Viz.dot(f, user.intercept, user.slope, { color: c.c1, r: 7, ring: true });
+    Viz.dot(f, model.intercept, model.weights[0], { color: c.accent, r: 6.5 });
+  }
+  function render() {
+    const model = fit(ys);
+    renderPlot(model);
+    renderMap(model);
+    const rmse = Math.sqrt(Metrics.mse(ys, Models.predict(model, xs.map(v => [v]))));
+    renderStats($('#ls-stats'), [
+      { k: 'Intercept', v: `${Math.round(model.intercept)} k€` },
+      { k: 'Slope', v: `${fix(model.weights[0], 2)} /m²`, tone: 'accent' },
+      { k: 'Typical miss', v: `±${Math.round(rmse)} k€` },
+    ]);
+  }
+
+  plot.addEventListener('pointerdown', e => {
+    const p = Viz.pointerToData(plot, e), f = plot._frame;
+    if (!p || !f) return;
+    let best = -1, bestDist = 18;
+    xs.forEach((x, i) => {
+      const dist = Math.hypot(f.sx(x) - p.px, f.sy(ys[i]) - p.py);
+      if (dist < bestDist) { bestDist = dist; best = i; }
+    });
+    if (best < 0) return;
+    dragging = best;
+    plot.setPointerCapture(e.pointerId);
+    render();
+  });
+  plot.addEventListener('pointermove', e => {
+    if (dragging < 0) return;
+    const p = Viz.pointerToData(plot, e);
+    ys[dragging] = clamp(p.y, 0, 1000);
+    render();
+  });
+  const endDrag = () => { if (dragging >= 0) { dragging = -1; render(); } };
+  plot.addEventListener('pointerup', endDrag);
+  plot.addEventListener('pointercancel', endDrag);
+  $('#ls-outlier').addEventListener('click', () => {
+    // The biggest house, sold for almost nothing: a classic data-entry error.
+    const i = xs.indexOf(Math.max(...xs));
+    ys[i] = 60;
+    render();
+  });
+  $('#ls-reset').addEventListener('click', () => { ys = [...base.y]; render(); });
+  UserLine.subscribe(() => renderMap(fit(ys)));
+  App.onRedraw(render);
+  render();
+}
+
+/* ---------- 04 Gradient descent: learning rate, scaling and batches ---------- */
+function initDescent() {
+  const LRS = [0.003, 0.01, 0.03, 0.05, 0.1, 0.2, 0.3, 0.45, 0.6, 0.8, 0.95, 1.05, 1.3];
+  const STEPS = 120;
+  const d = Data.houses();
+  const x100 = d.x.map(v => v / 100), y = d.y.map(v => v / 100);
+  const scaler = Prep.standardScaler(x100.map(v => [v]));
+  const MODES = {
+    raw: { X: x100.map(v => [v]), wLabel: 'weight (per 100 m²)' },
+    std: { X: scaler.transform(x100.map(v => [v])), wLabel: 'weight (per std. dev.)' },
+  };
+  // Pre-compute each mode's exact optimum, its loss surface, the Hessian's eigenvalues and a square view window.
+  for (const mode of Object.values(MODES)) {
+    const xs = mode.X.map(r => r[0]);
+    mode.opt = Models.linearRegression(mode.X, y);
+    mode.optLoss = Metrics.mse(y, Models.predict(mode.opt, mode.X));
+    mode.surface = lossSurface(xs, y);
+    // Hessian of the MSE in (b, w) is 2·[[1, mean x], [mean x, mean x²]]; its eigenvalues set the safe step sizes.
+    const mx = Prep.mean(xs), mxx = Prep.mean(xs.map(v => v * v));
+    const tr = 2 * (1 + mxx), det = 4 * (mxx - mx * mx), disc = Math.sqrt(tr * tr / 4 - det);
+    mode.lmax = tr / 2 + disc; mode.lmin = tr / 2 - disc;
+    const span = (a, pad = 0.8) => [Math.min(0, a) - pad, Math.max(0, a) + pad];
+    let bx = span(mode.opt.intercept), wy = span(mode.opt.weights[0]);
+    const half = Math.max(bx[1] - bx[0], wy[1] - wy[0]) / 2;
+    const centre = r => (r[0] + r[1]) / 2;
+    mode.view = { x: [centre(bx) - half, centre(bx) + half], y: [centre(wy) - half, centre(wy) + half] };
+  }
+
+  const map = $('#gd-map'), playBtn = $('#gd-play');
+  let run = null, shown = 0, timer = null;
+  const lr = bindRange('gd-lr', i => LRS[i], () => recompute(true));
+  const scale = bindSeg('gd-scale', () => recompute(true));
+  const batch = bindSeg('gd-batch', () => recompute(true));
+
+  function recompute(autoplay) {
+    stop();
+    const mode = MODES[scale.value];
+    const batchSize = batch.value === 'all' ? null : Number(batch.value);
+    run = Models.gradientDescent(mode.X, y, { lr: LRS[lr.value], steps: STEPS, batchSize, rng: batchSize ? Rand.createRng(7) : null });
+    shown = 0;
+    render();
+    if (autoplay) play();
+  }
+  function verdict(mode, rate) {
+    const stretch = mode.lmax / mode.lmin;
+    const valley = `The valley is ${stretch > 1.5 ? `${Math.round(stretch)}× longer than it is wide` : 'round'}, so the largest safe learning rate is ${fix(2 / mode.lmax, 2)}.`;
+    if (rate >= 2 / mode.lmax) return { cls: 'over', text: 'Diverging', why: `Each step overshoots the bottom by more than it started from, so the error explodes. ${valley}` };
+    if (rate > 1 / mode.lmax) return { cls: 'under', text: 'Zig-zagging', why: `Steps overshoot across the steep direction, then correct. It still converges, but wastefully. ${valley}` };
+    const gap = run.path[run.path.length - 1].loss - mode.optLoss;
+    if (gap > 0.01 * mode.optLoss) return { cls: 'under', text: 'Too slow', why: `After ${STEPS} steps it's still not at the bottom: the steps along the shallow direction are tiny. ${valley}` };
+    return { cls: 'sweet', text: 'Converging', why: `Steady steps downhill all the way to the bottom. ${valley}` };
+  }
+  function render() {
+    const mode = MODES[scale.value];
+    const c = Viz.colors();
+    const f = Viz.axes(map, { x: mode.view.x, y: mode.view.y, xLabel: 'intercept b', yLabel: mode.wLabel, xFmt: v => fix(v, 1), yFmt: v => fix(v, 1) });
+    Viz.heatmap(f, mode.surface);
+    const pts = run.path.slice(0, shown + 1).map(p => [p.intercept, p.weights[0]]);
+    Viz.polyline(f, pts, { color: c.c1, width: 2 });
+    pts.forEach(([b, w]) => Viz.dot(f, b, w, { color: c.c1, r: 2.5 }));
+    Viz.dot(f, mode.opt.intercept, mode.opt.weights[0], { color: c.accent, r: 6 });
+    const cur = run.path[shown];
+    Viz.dot(f, cur.intercept, cur.weights[0], { color: c.c1, r: 6 });
+
+    const v = verdict(mode, LRS[lr.value]);
+    const noisy = batch.value === 'all' ? '' : ` With only ${batch.value} point${batch.value === '1' ? '' : 's'} per step, each step is a noisy estimate of the true downhill direction, so the path wanders.`;
+    $('#gd-verdict').className = `verdict ${v.cls}`;
+    $('#gd-verdict').textContent = v.text;
+    $('#gd-explain').textContent = v.why + noisy;
+    renderStats($('#gd-stats'), [
+      { k: 'Step', v: `${shown} / ${run.path.length - 1}` },
+      { k: 'Error now', v: Number.isFinite(cur.loss) && cur.loss < 1e6 ? fix(cur.loss, 3) : 'huge', tone: 'accent' },
+      { k: 'Bottom', v: fix(mode.optLoss, 3) },
+    ]);
+    // Log scale: early steps cut the error by orders of magnitude, so a linear axis would hide the rest.
+    const lg = v => Math.log10(Math.max(v, 1e-9));
+    const yLo = Math.floor(lg(mode.optLoss)) - 0.1, yHi = Math.ceil(lg(run.path[0].loss)) + 1;
+    Viz.lineChart($('#gd-chart'), {
+      x: [0, STEPS], y: [yLo, yHi], xLabel: 'step', xFmt: v2 => Math.round(v2),
+      yTicks: Viz.ticks(yLo, yHi, 5).filter(Number.isInteger), yFmt: v2 => (v2 >= 0 ? String(10 ** v2) : (10 ** v2).toFixed(-v2)),
+      series: [
+        { points: [[0, lg(mode.optLoss)], [STEPS, lg(mode.optLoss)]], color: c.accent, dash: [5, 4], label: 'bottom' },
+        { points: run.path.slice(0, shown + 1).map((p, i) => [i, Math.min(lg(p.loss), yHi + 5)]), color: c.c1, label: 'error (log scale)' },
+      ],
+    });
+  }
+  function stop() { if (timer) clearInterval(timer); timer = null; playBtn.textContent = 'Play'; }
+  function advance() {
+    if (shown >= run.path.length - 1) { stop(); return; }
+    shown++;
+    render();
+  }
+  function play() {
+    if (shown >= run.path.length - 1) shown = 0;
+    playBtn.textContent = 'Pause';
+    timer = setInterval(advance, 45);
+  }
+  playBtn.addEventListener('click', () => (timer ? stop() : play()));
+  $('#gd-step').addEventListener('click', () => { stop(); advance(); });
+  $('#gd-reset').addEventListener('click', () => { stop(); shown = 0; render(); });
+  App.onRedraw(render);
+  recompute(false);
+}
+
+/* ---------- Shared by 05 and 06: polynomial fits to the same curved data ---------- */
+const PolyDemo = (() => {
+  const train = Data.curve1D(), test = Data.curve1D({ n: 200, seed: 1007 });
+  // Polynomials on [-1, 1] (then standardised) keep high degrees numerically well behaved.
+  const u = x => 2 * x - 1;
+  function fit(degree, alpha = 0) {
+    const P = Prep.polynomial(train.x.map(u), degree);
+    const scaler = Prep.standardScaler(P);
+    const model = Models.ridge(scaler.transform(P), train.y, { alpha });
+    const predict = x => Models.predict(model, scaler.transform(Prep.polynomial([u(x)], degree)))[0];
+    return {
+      predict, model,
+      trainMse: Metrics.mse(train.y, train.x.map(predict)),
+      testMse: Metrics.mse(test.y, test.x.map(predict)),
+      maxWeight: Math.max(...model.weights.map(Math.abs)),
+    };
+  }
+  function draw(canvas, fitResult) {
+    const f = Viz.axes(canvas, { x: [0, 1], y: [-1.6, 2.0], xLabel: 'x', yFmt: v => fix(v, 1) });
+    const c = f.colors;
+    Viz.scatter(f, test.x, test.y, { color: Viz.rgba(c.c0, 0.45), r: 2.5, hollow: true });
+    Viz.curve(f, fitResult.predict, { color: c.accent, width: 3, samples: 400 });
+    Viz.scatter(f, train.x, train.y, { color: c.c0, r: 4.5 });
+  }
+  return { train, test, fit, draw };
+})();
+
+/* ---------- 05 Curves: polynomial degree and overfitting ---------- */
+function initCurves() {
+  const fits = Array.from({ length: 15 }, (_, i) => PolyDemo.fit(i + 1));
+  const bestDeg = fits.reduce((b, f, i) => (f.testMse < fits[b].testMse ? i : b), 0) + 1;
+  const deg = bindRange('poly-deg', v => v, render);
+  function verdictFor(d) {
+    const ratio = fits[d - 1].testMse / fits[bestDeg - 1].testMse;
+    if (ratio < 1.25) return { cls: 'sweet', text: 'About right', why: 'Follows the trend without chasing the noise: lowest test error.' };
+    if (d < bestDeg) return { cls: 'under', text: 'Underfitting', why: 'Too stiff to follow the bend: the error is high on both sets.' };
+    return { cls: 'over', text: 'Overfitting', why: `Threads through the training points but swings wildly between them: test error is ${ratio > 100 ? 'hundreds of times' : `${fix(ratio, 1)}×`} the best.` };
+  }
+  function render() {
+    const d = deg.value, fr = fits[d - 1], c = Viz.colors();
+    PolyDemo.draw($('#poly-plot'), fr);
+    const v = verdictFor(d);
+    $('#poly-verdict').className = `verdict ${v.cls}`;
+    $('#poly-verdict').textContent = v.text;
+    $('#poly-explain').textContent = `${v.why} The model has ${d + 1} numbers to learn (${d} weight${d > 1 ? 's' : ''} and an intercept) from 20 points.`;
+    renderStats($('#poly-stats'), [
+      { k: 'Train MSE', v: fix(fr.trainMse, 3) },
+      { k: 'Test MSE', v: fr.testMse > 99 ? '≫ 1' : fix(fr.testMse, 3), tone: 'accent' },
+    ]);
+    const Y_MAX = 0.35;
+    Viz.lineChart($('#poly-chart'), {
+      x: [1, 15], y: [0, Y_MAX], xLabel: 'polynomial degree', xTicks: [1, 3, 5, 7, 9, 11, 13, 15], yFmt: v2 => fix(v2, 2),
+      vline: { x: d, color: c.muted },
+      series: [
+        { points: fits.map((f, i) => [i + 1, f.trainMse]), color: c.muted, dash: [6, 4], label: 'train' },
+        { points: fits.map((f, i) => [i + 1, Math.min(f.testMse, Y_MAX * 3)]), color: c.accent, label: 'test' },
+      ],
+      markers: [{ x: bestDeg, y: fits[bestDeg - 1].testMse, color: c.good, r: 6 }],
+    });
+  }
+  App.onRedraw(render);
+  render();
+}
+
+/* ---------- 06 Regularisation: Ridge on the wiggly curve, Ridge vs Lasso paths ---------- */
+function initRegularisation() {
+  // Part 1: Ridge taming the degree-15 polynomial.
+  const polyAlpha = bindRange('reg-poly-alpha', v => (v <= -8 ? '≈ 0' : fmtAlpha(10 ** v)), renderPoly);
+  function renderPoly() {
+    const alpha = polyAlpha.value <= -8 ? 0 : 10 ** polyAlpha.value;
+    const fr = PolyDemo.fit(15, alpha);
+    PolyDemo.draw($('#reg-poly'), fr);
+    renderStats($('#reg-poly-stats'), [
+      { k: 'Train MSE', v: fix(fr.trainMse, 3) },
+      { k: 'Test MSE', v: fr.testMse > 99 ? '≫ 1' : fix(fr.testMse, 3), tone: 'accent' },
+      { k: 'Largest weight', v: fr.maxWeight > 9999 ? fr.maxWeight.toExponential(0) : fix(fr.maxWeight, 1) },
+    ]);
+  }
+
+  // Part 2: coefficient paths on the house features (standardised), with a held-out test set.
+  const d = Data.housesMulti();
+  const split = Core.trainTestSplit(d.X, d.y, 0.3, Rand.createRng(3));
+  const scaler = Prep.standardScaler(split.train.map(i => d.X[i]));
+  const Xtr = scaler.transform(split.train.map(i => d.X[i])), ytr = split.train.map(i => d.y[i]);
+  const Xte = scaler.transform(split.test.map(i => d.X[i])), yte = split.test.map(i => d.y[i]);
+  const GRID = 101;
+  const KINDS = {
+    ridge: { fit: Models.ridge, lo: -1, hi: 4 },
+    lasso: { fit: Models.lasso, lo: -1, hi: 2.2 },
+  };
+  for (const k of Object.values(KINDS)) {
+    k.logs = Array.from({ length: GRID }, (_, i) => k.lo + (i / (GRID - 1)) * (k.hi - k.lo));
+    k.path = Models.coefficientPath(k.fit, Xtr, ytr, k.logs.map(v => 10 ** v));
+    k.models = k.path.map(p => k.fit(Xtr, ytr, { alpha: p.alpha }));
+  }
+  const allW = Object.values(KINDS).flatMap(k => k.path.flatMap(p => p.weights));
+  const yRange = Viz.extent([...allW, 0], 0.06);
+  const maxAbs = Math.max(...allW.map(Math.abs));
+  const kind = bindSeg('reg-kind', renderPath);
+  const alphaIdx = bindRange('reg-alpha', i => fmtAlpha(10 ** KINDS[kind.value].logs[i]), renderPath);
+
+  const featureStyle = c => [
+    { color: c.c0 }, { color: c.c1 }, { color: c.accent }, { color: c.bad }, { color: c.good },
+    { color: c.muted, dash: [5, 4] }, { color: c.muted, dash: [2, 3] }, { color: c.muted, dash: [8, 3, 2, 3] },
+  ];
+  function renderPath() {
+    const k = KINDS[kind.value], i = alphaIdx.value, c = Viz.colors(), styles = featureStyle(c);
+    alphaIdx.value = i; // refresh the <output> when the kind changes the alpha scale
+    const weights = k.path[i].weights;
+    Viz.lineChart($('#reg-path'), {
+      x: [k.lo, k.hi], y: yRange, xLabel: 'penalty strength alpha (log scale)',
+      xTicks: Viz.ticks(k.lo, k.hi, 6).filter(Number.isInteger), xFmt: v => String(10 ** v), yFmt: v => Math.round(v),
+      vline: { x: k.logs[i], color: c.ink },
+      series: d.featureNames.map((_, j) => ({ points: k.path.map((p, g) => [k.logs[g], p.weights[j]]), color: styles[j].color, dash: styles[j].dash, width: 2 })),
+    });
+    $('#reg-legend').innerHTML = d.featureNames.map((n, j) =>
+      `<span><i style="background:${styles[j].color}${styles[j].dash ? ';opacity:.6' : ''}"></i>${esc(n)}</span>`).join('');
+    $('#reg-bars').innerHTML = d.featureNames.map((n, j) => {
+      const w = weights[j], cls = w === 0 ? 'zero' : w < 0 ? 'neg' : '';
+      const label = w === 0 ? '0 (dropped)' : signed(w, 1);
+      return `<div class="bar-row"><span>${esc(n)}</span><div class="bar-line"><div class="bar-bg"><div class="bar ${cls}" style="width:${(Math.abs(w) / maxAbs) * 100}%"></div></div><span class="bar-val">${label}</span></div></div>`;
+    }).join('');
+    const nonZero = weights.filter(w => w !== 0).length;
+    renderStats($('#reg-stats'), [
+      { k: 'Weights in use', v: `${nonZero} / ${weights.length}` },
+      { k: 'Test R²', v: fix(Metrics.r2(yte, Models.predict(k.models[i], Xte)), 3), tone: 'accent' },
+    ]);
+  }
+  App.onRedraw(() => { renderPoly(); renderPath(); });
+  renderPoly();
+  renderPath();
+}
+
+/* ---------- 07 Logistic regression: the sigmoid and a 2D linear classifier ---------- */
+function initLogistic() {
+  // Part 1: hours studied -> pass.
+  const s = Data.studyHours();
+  const X1 = s.x.map(v => [v]);
+  const logit = Models.logisticRegression(X1, s.y), line = Models.linearRegression(X1, s.y);
+  const jitterRng = Rand.createRng(21);
+  const jitter = s.y.map(v => v + (jitterRng() - 0.5) * 0.08);
+  const hours = bindRange('lg-hours', v => `${fix(v, 1)} h`, renderCurve);
+  const showLine = $('#lg-line');
+  showLine.addEventListener('change', renderCurve);
+  const oddsRatio = Math.exp(logit.weights[0]);
+  $('#lg-odds').textContent = `Weight ${fix(logit.weights[0], 2)} per hour, so each extra hour multiplies the odds of passing by e^${fix(logit.weights[0], 2)} ≈ ×${fix(oddsRatio, 1)}.`;
+  function renderCurve() {
+    const f = Viz.axes($('#lg-curve'), { x: [0, 10], y: [-0.3, 1.3], xLabel: 'hours studied', yLabel: 'P(pass)', yTicks: [0, 0.25, 0.5, 0.75, 1], yFmt: v => fix(v, 2) });
+    const c = f.colors;
+    Viz.band(f, -1, 0, c.bad, 0.1);
+    Viz.band(f, 1, 2, c.bad, 0.1);
+    if (showLine.checked) Viz.curve(f, x => line.intercept + line.weights[0] * x, { color: c.c1, width: 2.5, dash: [7, 5] });
+    Viz.curve(f, x => Models.sigmoid(logit.intercept + logit.weights[0] * x), { color: c.accent, width: 3 });
+    Viz.scatter(f, s.x, jitter, { color: c.c0, r: 3.5 });
+    const h = hours.value, eta = logit.intercept + logit.weights[0] * h, p = Models.sigmoid(eta);
+    Viz.vline(f, h, { color: c.muted });
+    Viz.dot(f, h, p, { color: c.accent, r: 6 });
+    if (showLine.checked) Viz.dot(f, h, line.intercept + line.weights[0] * h, { color: c.c1, r: 5 });
+    renderStats($('#lg-curve-stats'), [
+      { k: 'P(pass)', v: pct(p), tone: 'accent' },
+      { k: 'Odds', v: p > 0.5 ? `${fix(p / (1 - p), 1)} : 1` : `1 : ${fix((1 - p) / p, 1)}` },
+      { k: 'Log-odds η', v: fix(eta, 2) },
+    ]);
+  }
+
+  // Part 2: two clouds in 2D, click to add points.
+  const plane = $('#lg-plane'), base = Data.twoClouds();
+  let X = base.X.map(r => [...r]), y = [...base.y], model = null;
+  const cls = bindSeg('lg-class', () => {});
+  const thr = bindRange('lg-thr', v => fix(v, 2), renderPlane);
+  const refit = () => { model = Models.logisticRegression(X, y); };
+  function boundary(f, t) {
+    // Points where b + w1·x1 + w2·x2 = logit(t), drawn across the plot.
+    const eta = Math.log(t / (1 - t)), [w1, w2] = model.weights, b = model.intercept;
+    const { ctx, colors: c } = f;
+    Viz.clip(f, () => {
+      ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      if (Math.abs(w2) > 1e-9) { ctx.moveTo(f.sx(0), f.sy((eta - b) / w2)); ctx.lineTo(f.sx(1), f.sy((eta - b - w1) / w2)); }
+      else if (Math.abs(w1) > 1e-9) { const x1 = (eta - b) / w1; ctx.moveTo(f.sx(x1), f.sy(0)); ctx.lineTo(f.sx(x1), f.sy(1)); }
+      ctx.stroke(); ctx.setLineDash([]);
+    });
+  }
+  function renderPlane() {
+    const f = Viz.frame(plane, { x: [0, 1], y: [0, 1], pad: 8 });
+    const prob = (a, b2) => Models.sigmoid(model.intercept + model.weights[0] * a + model.weights[1] * b2);
+    Viz.drawRegions(f, prob, { res: 90, smooth: true });
+    boundary(f, thr.value);
+    Viz.drawPoints(f, X, y);
+    const p = X.map(r => prob(r[0], r[1]));
+    const cm = Metrics.confusion(y, p, thr.value);
+    $('#lg-confusion').innerHTML = `<thead><tr><th></th><th>Predicted 0</th><th>Predicted 1</th></tr></thead><tbody>
+      <tr><th>Actual 0</th><td class="ok"><b>${cm.tn}</b>correct</td><td class="err"><b>${cm.fp}</b>false alarm</td></tr>
+      <tr><th>Actual 1</th><td class="err"><b>${cm.fn}</b>missed</td><td class="ok"><b>${cm.tp}</b>correct</td></tr></tbody>`;
+    renderStats($('#lg-stats'), [
+      { k: 'Accuracy', v: pct((cm.tp + cm.tn) / y.length), tone: 'accent' },
+      { k: 'Log-loss', v: fix(Metrics.logLoss(y, p), 3) },
+      { k: 'Points', v: y.length },
+    ]);
+  }
+  plane.addEventListener('pointerdown', e => {
+    const p = Viz.pointerToData(plane, e);
+    if (!p || !p.inside) return;
+    X.push([p.x, p.y]); y.push(Number(cls.value));
+    refit(); renderPlane();
+  });
+  $('#lg-reset').addEventListener('click', () => { X = base.X.map(r => [...r]); y = [...base.y]; refit(); renderPlane(); });
+  App.onRedraw(() => { renderCurve(); renderPlane(); });
+  refit();
+  renderCurve();
+  renderPlane();
+}
+
+/* ---------- 08 GLMs: one linear predictor through three links ---------- */
+function initGlm() {
+  const PANELS = [
+    { id: 'glm-identity', link: Models.LINKS.identity, y: [-4, 4], impossible: [] },
+    { id: 'glm-logit', link: Models.LINKS.logit, y: [-0.3, 1.3], impossible: [[-1, 0], [1, 2]] },
+    { id: 'glm-log', link: Models.LINKS.log, y: [-2, 8], impossible: [[-3, 0]] },
+  ];
+  const b = bindRange('glm-b', v => fix(v, 1), render);
+  const w = bindRange('glm-w', v => fix(v, 2), render);
+  function render() {
+    const eta = x => b.value + w.value * x;
+    for (const p of PANELS) {
+      const f = Viz.axes($(`#${p.id}`), { x: [-3, 3], y: p.y, xLabel: 'x', yFmt: v => (Math.abs(v) < 10 ? fix(v, Number.isInteger(v) ? 0 : 1) : v) });
+      const c = f.colors;
+      p.impossible.forEach(([lo, hi]) => Viz.band(f, lo, hi, c.bad, 0.13));
+      if (p.link.name !== 'identity') Viz.curve(f, eta, { color: c.muted, width: 1.5, dash: [5, 4] });
+      Viz.curve(f, x => p.link.inverse(eta(x)), { color: c.accent, width: 3 });
+    }
+  }
+  App.onRedraw(render);
+  render();
+}
+
+/* ---------- 09 Poisson regression: counts vs temperature ---------- */
+function initPoisson() {
+  const d = Data.bikes(), X = d.x.map(v => [v]);
+  const ols = Models.linearRegression(X, d.y), pois = Models.poissonRegression(X, d.y);
+  const showOls = $('#pois-ols'), showGlm = $('#pois-glm');
+  const temp = bindRange('pois-temp', v => `${fix(v, 1)} °C`, render);
+  showOls.addEventListener('change', render);
+  showGlm.addEventListener('change', render);
+  const lineAt = t => ols.intercept + ols.weights[0] * t;
+  const poisAt = t => Math.exp(pois.intercept + pois.weights[0] * t);
+  function render() {
+    const f = Viz.axes($('#pois-plot'), { x: [-6, 33], y: [-20, 100], xLabel: 'temperature (°C)', yLabel: 'rentals per hour' });
+    const c = f.colors, t = temp.value;
+    Viz.band(f, -100, 0, c.bad, 0.12);
+    Viz.scatter(f, d.x, d.y, { color: c.c0, r: 3.5 });
+    if (showOls.checked) Viz.curve(f, lineAt, { color: c.c1, width: 2.5 });
+    if (showGlm.checked) Viz.curve(f, poisAt, { color: c.accent, width: 3 });
+    Viz.vline(f, t, { color: c.muted });
+    if (showOls.checked) Viz.dot(f, t, lineAt(t), { color: c.c1, r: 5.5 });
+    if (showGlm.checked) Viz.dot(f, t, poisAt(t), { color: c.accent, r: 5.5 });
+    const linePred = lineAt(t), poisPred = poisAt(t), factor = Math.exp(pois.weights[0]);
+    renderStats($('#pois-stats'), [
+      { k: 'Straight line', v: fix(linePred, 1), tone: linePred < 0 ? 'bad' : '' },
+      { k: 'Poisson', v: fix(poisPred, 1), tone: 'accent' },
+      { k: '+1 °C (Poisson)', v: `×${fix(factor, 2)}` },
+    ]);
+    $('#pois-explain').textContent = `${linePred < 0 ? `At ${fix(t, 1)} °C the straight line predicts a negative number of rentals, which is impossible. ` : ''}`
+      + `The straight line adds ${fix(ols.weights[0], 2)} rentals per degree whatever the temperature; Poisson multiplies by ×${fix(factor, 2)} per degree, so warm-day increases are bigger in absolute terms.`;
+  }
+  App.onRedraw(render);
+  render();
+}
+
+/* ---------- 10 In practice: residual plots and multicollinearity ---------- */
+function initPractice() {
+  const curved = Data.curve1D({ n: 60, seed: 8 }), houses = Data.houses(), bikes = Data.bikes();
+  const CASES = {
+    houses: { x: houses.x, y: houses.y, xLabel: 'size (m²)', text: 'A shapeless band around zero, the same width everywhere: the straight line is a good description of this data.' },
+    curve: { x: curved.x, y: curved.y, xLabel: 'x', text: 'A clear wave in the residuals: the relationship is curved and the line misses it systematically. Add polynomial or spline features, or use a more flexible model.' },
+    bikes: { x: bikes.x, y: bikes.y, xLabel: 'temperature (°C)', text: 'A curve and a funnel: the line is wrong in shape, and the spread grows with the prediction. Counts like this call for a Poisson GLM (section 09).' },
+  };
+  for (const cs of Object.values(CASES)) {
+    cs.model = Models.linearRegression(cs.x.map(v => [v]), cs.y);
+    cs.fitted = Models.predict(cs.model, cs.x.map(v => [v]));
+    cs.resid = cs.y.map((v, i) => v - cs.fitted[i]);
+  }
+  const which = bindSeg('prac-case', render);
+  function render() {
+    const cs = CASES[which.value];
+    const f = Viz.axes($('#prac-fit'), { x: Viz.extent(cs.x), y: Viz.extent(cs.y), xLabel: cs.xLabel, yFmt: v => +v.toFixed(2) });
+    const c = f.colors;
+    Viz.scatter(f, cs.x, cs.y, { color: c.c0, r: 3.5 });
+    Viz.curve(f, x => cs.model.intercept + cs.model.weights[0] * x, { color: c.accent, width: 2.5 });
+    const lim = Math.max(...cs.resid.map(Math.abs)) * 1.15;
+    const g = Viz.axes($('#prac-resid'), { x: Viz.extent(cs.fitted), y: [-lim, lim], xLabel: 'predicted', yFmt: v => +v.toFixed(2) });
+    Viz.curve(g, () => 0, { color: c.ink, width: 1.5, dash: [5, 4] });
+    Viz.scatter(g, cs.fitted, cs.resid, { color: c.c1, r: 3.5 });
+    $('#prac-explain').textContent = cs.text;
+  }
+  App.onRedraw(render);
+  render();
+
+  // Multicollinearity: the rooms weight with and without size in the model.
+  const d = Data.housesMulti();
+  const fitCols = cols => Models.linearRegression(d.X.map(r => cols.map(j => r[j])), d.y);
+  const roomsOnly = fitCols([1]), withSize = fitCols([0, 1]), all = fitCols([0, 1, 2, 3, 4]);
+  const r2 = (m, cols) => fix(Metrics.r2(d.y, Models.predict(m, d.X.map(r => cols.map(j => r[j])))), 2);
+  $('#prac-collinear').innerHTML = `<thead><tr><th>Model</th><th>Rooms weight (k€ per room)</th><th>Size weight (k€ per m²)</th><th>R²</th></tr></thead><tbody>
+    <tr><td>Rooms only</td><td>${signed(roomsOnly.weights[0], 1)}</td><td class="muted">not in model</td><td>${r2(roomsOnly, [1])}</td></tr>
+    <tr><td>Size + rooms</td><td>${signed(withSize.weights[1], 1)}</td><td>${signed(withSize.weights[0], 2)}</td><td>${r2(withSize, [0, 1])}</td></tr>
+    <tr><td>All five real features</td><td>${signed(all.weights[1], 1)}</td><td>${signed(all.weights[0], 2)}</td><td>${r2(all, [0, 1, 2, 3, 4])}</td></tr>
+    </tbody>`;
+}
+
+/* ---------- 11 Quiz ---------- */
+const QUIZ = [
+  { q: 'What does least squares choose the weights to minimise?', answer: 1,
+    options: ['The number of points the line misses', 'The sum of squared differences between predictions and actual values', 'The largest single error', 'The slope of the line'],
+    why: 'Each error is squared and the squares are added up. Squaring makes all errors positive and makes large errors count much more than small ones.' },
+  { q: 'A price model has weight 2.4 for size (m²) and also includes age. What does 2.4 mean?', answer: 2,
+    options: ['Size explains 2.4% of the price', 'A house of 1 m² costs 2.4 k€', 'One extra m² adds 2.4 k€ to the predicted price, with age held fixed', 'Size is 2.4 times as important as age'],
+    why: 'A weight is the change in the prediction for one more unit of that feature, all other features unchanged. Comparing weights across features needs standardised features.' },
+  { q: 'During gradient descent the error gets larger after every step. What is the most likely cause?', answer: 0,
+    options: ['The learning rate is too large', 'The learning rate is too small', 'There are too many features', 'The data has no noise'],
+    why: 'With too large a step, each update overshoots the bottom by more than it started from, so the error grows. Lower the learning rate (or standardise the features).' },
+  { q: 'Why does standardising features help gradient descent?', answer: 1,
+    options: ['It removes outliers', 'It turns a long, narrow error valley into a rounder one, so one learning rate suits every direction', 'It makes the model non-linear', 'It sets unimportant weights to zero'],
+    why: 'Features on very different scales stretch the error surface. A round surface lets each step point almost straight at the bottom.' },
+  { q: 'As you raise the polynomial degree, training error keeps falling but test error starts to rise. What is happening?', answer: 2,
+    options: ['Underfitting', 'The learning rate is too small', 'Overfitting: the model is fitting noise in the training points', 'The test set is too large'],
+    why: 'Extra flexibility always helps on the training data, but past a point the curve chases noise and generalises worse. Lower the degree or add regularisation.' },
+  { q: 'What can Lasso do that Ridge cannot?', answer: 1,
+    options: ['Fit curved relationships', 'Set some weights to exactly zero, dropping those features', 'Work without a penalty strength', 'Handle categorical features'],
+    why: 'The L1 penalty has corners on the axes, so solutions often land exactly at zero. Ridge shrinks weights but leaves them non-zero.' },
+  { q: 'With two features and no added polynomial terms, what shape is a logistic regression decision boundary?', answer: 0,
+    options: ['A straight line', 'A circle', 'A staircase', 'Any curve the data needs'],
+    why: 'The boundary is where b + w₁x₁ + w₂x₂ equals a constant, which is a straight line. That is why logistic regression is called a linear classifier.' },
+  { q: 'In a logistic regression, the weight for "hours studied" is 0.7. What does one extra hour do?', answer: 3,
+    options: ['Adds 0.7 to the probability of passing', 'Adds 70% to the probability of passing', 'Multiplies the probability by 0.7', 'Multiplies the odds of passing by e^0.7 ≈ 2'],
+    why: 'Weights act on the log-odds. Exponentiate a weight to get an odds ratio: here each hour roughly doubles the odds.' },
+  { q: 'You want to model the number of support tickets per day. Which model fits the outcome best?', answer: 2,
+    options: ['Logistic regression', 'Linear regression on the raw counts', 'Poisson regression with a log link', 'A decision threshold of 0.5'],
+    why: 'Counts are non-negative whole numbers whose spread grows with their size. A Poisson GLM with a log link respects all of that and never predicts below zero.' },
+  { q: 'A residual plot (residuals vs predictions) shows a clear U-shape. What should you conclude?', answer: 1,
+    options: ['The model is fine', 'The relationship is curved; add features such as polynomials or splines, or use a different model', 'The learning rate was too high', 'You need more regularisation'],
+    why: 'Good residuals look like a shapeless band. A pattern means the model systematically misses something about the shape of the relationship.' },
+];
+function initLinearQuiz() { initQuiz(App, QUIZ); }
+
+startGuide(App, [initIntuition, initAnatomy, initLeastSquares, initDescent, initCurves,
+  initRegularisation, initLogistic, initGlm, initPoisson, initPractice, initLinearQuiz]);
+</script>
+</body>
+</html>

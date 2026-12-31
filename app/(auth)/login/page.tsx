@@ -48,7 +48,7 @@ function LoginForm() {
         {/* Brand */}
         <div className="mb-8 text-center">
           <Link href="/">
-            <Wordmark edition className="text-2xl" />
+            <Wordmark className="text-2xl" />
           </Link>
         </div>
 

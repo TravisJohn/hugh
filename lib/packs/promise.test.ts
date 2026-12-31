@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { EDITION } from "@/lib/brand/edition";
+import { PRODUCT } from "@/lib/brand/edition";
 
 // Learn teaches only from its catalog (narrow Learn, phase 2), so the app must
 // stop promising open topics (PRD-narrow-learn.md, row 9). These are the
@@ -15,6 +15,8 @@ const RETIRED_PROMISES: readonly RegExp[] = [
   /AI interviewer/i,
   /free sessions/i,
   /upgrade to Bola Pro/i,
+  // One audience was tried and dropped on 2026-12-31. That idea is a separate app.
+  /\bfor accountants\b/i,
 ];
 
 const ROOT = process.cwd();
@@ -37,9 +39,9 @@ describe("the app no longer promises what it does not do", () => {
     expect(hits).toEqual([]);
   });
 
-  it("names the page by what Bola now does", () => {
+  it("names the page by what Bola now is: a bunch of learning apps, for nobody in particular", () => {
     const layout = readFileSync(join(ROOT, "app", "layout.tsx"), "utf8");
-    expect(layout).toContain("title: `${EDITION.name}: learn data and AI by conversation`");
-    expect(EDITION.name).toBe("Bola for Accountants");
+    expect(layout).toContain("const TITLE = `${PRODUCT}: a bunch of learning apps`;");
+    expect(PRODUCT).toBe("Bola");
   });
 });

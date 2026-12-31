@@ -146,14 +146,8 @@ describe("focusedLearningSystemPrompt", () => {
     expect(prompt).toContain('"the topic" means whatever is inside <learner_topic>');
   });
 
-  it("explains with accounting examples, because the front page promises she knows who she is talking to", () => {
-    const prompt = focusedLearningSystemPrompt("Outlier detection");
-    expect(prompt).toContain("The learner most likely works in accounting");
-    expect(prompt).toContain("invoices");
-  });
-
-  it("does not let her teach accounting, tax or audit rules, which no course covers", () => {
-    expect(focusedLearningSystemPrompt("Outlier detection")).toContain("Do not teach or advise on accounting standards, tax or audit rules");
+  it("assumes nothing about the learner's job: Bola is for anyone", () => {
+    expect(focusedLearningSystemPrompt("Outlier detection")).not.toMatch(/account(ing|ant)/i);
   });
 });
 

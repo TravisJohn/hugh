@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ML Field Guides</title>
+<meta name="description" content="Interactive, offline field guides to machine-learning model families, one family at a time.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ccircle cx='10' cy='21' r='3' fill='white'/%3E%3Ccircle cx='16' cy='11' r='3' fill='white'/%3E%3Ccircle cx='22' cy='19' r='3' fill='white'/%3E%3Cpath d='M10 21L16 11L22 19' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+/* Landing-page styles; theme tokens, base styles and buttons come from shared/base.css. */
+:root { --radius:16px; }
+.wrap { max-width:1080px; margin:0 auto; padding:0 clamp(16px,4vw,40px); }
+
+/* ===================== Header & hero ===================== */
+.topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:18px 0; }
+.brand { display:flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; }
+.brand b { font:600 1.05rem var(--serif); }
+.hero { padding:36px 0 30px; }
+.hero h1 { font-size:clamp(2.3rem,5.6vw,3.8rem); max-width:17ch; margin-top:10px; }
+.hero h1 em { color:var(--accent); font-style:italic; }
+.hero .lead { font-size:1.1rem; max-width:62ch; margin:16px 0 0; }
+.summary { display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:22px; font-size:.9rem; color:var(--muted); }
+.summary b { color:var(--ink); font-variant-numeric:tabular-nums; }
+
+/* ===================== Guide cards ===================== */
+.series-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px 16px; margin:26px 0 14px; }
+.series-head h2 { font-size:1.5rem; }
+.series-head p { margin:0; color:var(--muted); font-size:.9rem; }
+.guides { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.guide { position:relative; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px; display:grid; gap:12px; align-content:start; }
+.guide.featured { grid-column:1 / -1; grid-template-columns:150px minmax(0,1fr); gap:14px 26px; padding:24px; }
+.guide.featured .art { grid-row:span 5; align-self:center; }
+.guide.upcoming { background:transparent; box-shadow:none; border-style:dashed; }
+.guide.more { display:grid; place-content:center; text-align:center; min-height:160px; color:var(--muted); }
+.guide.more b { font:600 1.05rem var(--serif); color:var(--ink); display:block; }
+.art { width:100%; max-width:150px; aspect-ratio:1; border-radius:14px; background:var(--surface-2); display:grid; place-items:center; }
+.guide:not(.featured) .art { width:72px; height:72px; border-radius:12px; }
+.art svg { width:78%; height:78%; }
+.guide-top { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.num { font:700 .8rem var(--mono); color:var(--muted); }
+.badge { font:650 .72rem var(--sans); text-transform:uppercase; letter-spacing:.06em; padding:3px 9px; border-radius:99px; }
+.badge.available { background:var(--accent); color:var(--accent-ink); }
+.badge.next { background:var(--accent-soft); color:var(--accent); }
+.badge.planned { background:var(--surface-3); color:var(--muted); }
+.guide h3 { font-size:1.45rem; }
+.guide.featured h3 { font-size:1.9rem; }
+.guide .sub { color:var(--muted); margin:2px 0 0; font-size:.95rem; }
+.guide .blurb { margin:0; font-size:.95rem; max-width:62ch; }
+.topics { display:flex; flex-wrap:wrap; gap:6px; list-style:none; margin:0; padding:0; }
+.topics li { font-size:.8rem; padding:3px 10px; border-radius:99px; background:var(--surface-2); color:var(--muted); }
+.meta { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; font-size:.86rem; color:var(--muted); }
+.bar { flex:1 1 160px; max-width:260px; height:6px; border-radius:99px; background:var(--surface-3); overflow:hidden; }
+.bar span { display:block; height:100%; background:var(--accent); border-radius:99px; }
+.upcoming-note { font-size:.84rem; color:var(--muted); margin:0; }
+.guide a.stretch::after { content:""; position:absolute; inset:0; border-radius:var(--radius); }
+.guide:has(a.stretch):hover { border-color:var(--accent); }
+@media (max-width: 760px) {
+  .guides { grid-template-columns:minmax(0,1fr); }
+  .guide.featured { grid-template-columns:minmax(0,1fr); }
+  .guide.featured .art { grid-row:auto; width:96px; height:96px; }
+}
+
+/* ===================== How the guides work ===================== */
+.how { margin:56px 0 0; padding-top:34px; border-top:1px solid var(--line); }
+.how h2 { font-size:1.5rem; margin-bottom:14px; }
+.how-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+.how-grid div { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+.how-grid b { font:600 1rem var(--serif); display:block; margin-bottom:2px; }
+.how-grid p { margin:0; font-size:.9rem; color:var(--muted); }
+footer { margin:56px 0 0; padding:22px 0 48px; border-top:1px solid var(--line); font-size:.86rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><circle cx="10" cy="21" r="3" fill="var(--accent-ink)"/><circle cx="16" cy="11" r="3" fill="var(--accent-ink)"/><circle cx="22" cy="19" r="3" fill="var(--accent-ink)"/><path d="M10 21L16 11L22 19" stroke="var(--accent-ink)" stroke-width="2" fill="none"/></svg>
+      <b>ML Field Guides</b>
+    </a>
+    <button class="btn" id="theme-toggle" type="button">Dark theme</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Interactive field guides · machine learning</div>
+      <h1>Machine learning, one <em>model family</em> at a time.</h1>
+      <p class="lead">Each guide takes one family of models from intuition to the ideas you need to go deeper. They are hands-on: every concept has a live demo you can drag, click and break, and every algorithm is written from scratch inside the page.</p>
+      <div class="summary" id="summary" aria-live="polite"></div>
+    </section>
+
+    <div class="series-head">
+      <h2>The series</h2>
+      <p>Work through them in order, or jump to the family you need.</p>
+    </div>
+    <div class="guides" id="guides"></div>
+
+    <section class="how">
+      <h2>How every guide works</h2>
+      <div class="how-grid">
+        <div><b>Intuition first</b><p>Each idea starts with a picture or a game, and the formulas come after.</p></div>
+        <div><b>Live demos</b><p>Every concept has something to manipulate, so you see cause and effect instead of reading about it.</p></div>
+        <div><b>Built from scratch</b><p>The models run in plain JavaScript inside the page. Open the source to read the algorithms.</p></div>
+        <div><b>Check, then go deeper</b><p>Each guide ends with a quiz, real scikit-learn code and a roadmap for what to learn next.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Everything runs offline from local files. Your progress in each guide is saved in this browser only.</footer>
+</div>
+
+<!-- ======================================================================
+     REGISTRY: the list of guides and pure helpers. Tested by tests/index.test.js.
+     To add a guide: add an entry here, then set status to "available" once its page exists.
+     ====================================================================== -->
+<script id="registry">
+'use strict';
+const STATUS_LABELS = { available: 'Available', next: 'Up next', planned: 'Planned' };
+
+const GUIDES = [
+  {
+    id: 'trees', number: '01', status: 'available', href: 'trees.html', icon: 'tree',
+    title: 'Tree-based models', subtitle: 'Decision trees, random forests and gradient boosting',
+    blurb: 'How a tree picks its questions, why deep trees overfit, and how forests and boosting combine many trees into some of the strongest models for tabular data.',
+    topics: ['Splits & impurity', 'Growing & pruning', 'Regression trees', 'Random forests', 'Gradient boosting', 'Feature importance'],
+    sections: 11, minutes: 45, progressKey: 'trees.progress', quizKey: 'trees.quizBest', quizTotal: 10,
+  },
+  {
+    id: 'linear', number: '02', status: 'available', href: 'linear.html', icon: 'linear',
+    title: 'Linear models & GLMs', subtitle: 'Linear, logistic and Poisson regression',
+    blurb: 'The workhorses of statistics: fitting a line, reading its coefficients, regularisation, and how link functions stretch one idea to yes/no outcomes and counts.',
+    topics: ['Least squares', 'Gradient descent', 'Ridge & Lasso', 'Logistic regression', 'Link functions', 'Poisson regression'],
+    sections: 12, minutes: 50, progressKey: 'linear.progress', quizKey: 'linear.quizBest', quizTotal: 10,
+  },
+  {
+    id: 'distance', number: '03', status: 'available', href: 'distance.html', icon: 'distance',
+    title: 'Distance & instance-based models', subtitle: 'k-nearest neighbours and friends',
+    blurb: 'Models that keep the training examples and predict from the closest ones, and why "closest" is trickier than it sounds.',
+    topics: ['k-nearest neighbours', 'Distance metrics', 'Feature scaling', 'Choosing k', 'Curse of dimensionality', 'k-d trees'],
+    sections: 12, minutes: 45, progressKey: 'distance.progress', quizKey: 'distance.quizBest', quizTotal: 10,
+  },
+  {
+    id: 'clustering', number: '04', status: 'available', href: 'clustering.html', icon: 'clustering',
+    title: 'Clustering', subtitle: 'k-means, hierarchical clustering, DBSCAN and mixtures',
+    blurb: 'Finding groups when nobody has labelled the data: how k-means works, how many clusters to ask for, and what to use when the groups aren\'t round blobs.',
+    topics: ['k-means', 'Choosing k', 'Hierarchical clustering', 'DBSCAN', 'Gaussian mixtures', 'Silhouette'],
+    sections: 12, minutes: 50, progressKey: 'clustering.progress', quizKey: 'clustering.quizBest', quizTotal: 10,
+  },
+];
+
+/**
+ * Progress for one guide, read through `readJSON(key)` (returns the parsed value or null).
+ * Tolerates missing or corrupted stored data; returns null for guides that don't exist yet.
+ */
+function guideProgress(guide, readJSON) {
+  if (guide.status !== 'available') return null;
+  const stored = readJSON(guide.progressKey);
+  const done = Array.isArray(stored) ? Math.min(new Set(stored).size, guide.sections) : 0;
+  const quiz = readJSON(guide.quizKey);
+  return {
+    done,
+    total: guide.sections,
+    fraction: done / guide.sections,
+    quizBest: Number.isInteger(quiz) && quiz >= 0 && quiz <= guide.quizTotal ? quiz : null,
+  };
+}
+
+/** Label for a guide's call to action, based on progress. */
+function actionLabel(progress) {
+  if (!progress || progress.done === 0) return 'Start the guide';
+  return progress.done >= progress.total ? 'Review the guide' : 'Continue';
+}
+</script>
+
+<script>
+'use strict';
+const THEME_KEY = 'concepts.theme';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function readJSON(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw == null ? null : JSON.parse(raw);
+  } catch (err) {
+    console.warn(`Could not read "${key}" from localStorage.`, err);
+    return null;
+  }
+}
+function writeJSON(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch (err) { console.warn(`Could not save "${key}" to localStorage.`, err); }
+}
+
+/* Small illustrations, one per model family. Colours come from theme variables. */
+const ICONS = {
+  tree: `<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="var(--muted)" stroke-width="2.2" fill="none"><path d="M32 14 L18 32 M32 14 L46 32 M18 32 L11 50 M18 32 L25 50 M46 32 L46 50"/></g>
+    <rect x="25" y="8" width="14" height="12" rx="3" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.2"/>
+    <rect x="11" y="26" width="14" height="12" rx="3" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.2"/>
+    <rect x="39" y="26" width="14" height="12" rx="3" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.2"/>
+    <circle cx="11" cy="51" r="5" fill="var(--c0)"/><circle cx="25" cy="51" r="5" fill="var(--c1)"/><circle cx="46" cy="51" r="5" fill="var(--c1)"/></svg>`,
+  linear: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 54 L56 12" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+    <g fill="var(--c0)"><circle cx="12" cy="46" r="3.2"/><circle cx="19" cy="47" r="3.2"/><circle cx="24" cy="37" r="3.2"/><circle cx="31" cy="38" r="3.2"/><circle cx="37" cy="27" r="3.2"/><circle cx="43" cy="29" r="3.2"/><circle cx="49" cy="18" r="3.2"/><circle cx="54" cy="21" r="3.2"/></g></svg>`,
+  distance: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="17" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"/>
+    <g stroke="var(--muted)" stroke-width="1.8"><path d="M32 32 L22 24 M32 32 L42 27 M32 32 L35 44"/></g>
+    <g fill="var(--c1)"><circle cx="22" cy="24" r="3.5"/><circle cx="42" cy="27" r="3.5"/><circle cx="54" cy="50" r="3.5"/></g>
+    <g fill="var(--c0)"><circle cx="35" cy="44" r="3.5"/><circle cx="10" cy="48" r="3.5"/><circle cx="12" cy="10" r="3.5"/><circle cx="55" cy="10" r="3.5"/></g>
+    <circle cx="32" cy="32" r="4.5" fill="var(--ink)"/></svg>`,
+  clustering: `<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="3 3"><circle cx="20" cy="22" r="13"/><circle cx="44" cy="44" r="13"/></g>
+    <g fill="var(--c0)"><circle cx="15" cy="18" r="3.2"/><circle cx="24" cy="16" r="3.2"/><circle cx="18" cy="27" r="3.2"/><circle cx="26" cy="25" r="3.2"/></g>
+    <g fill="var(--c1)"><circle cx="40" cy="40" r="3.2"/><circle cx="49" cy="41" r="3.2"/><circle cx="42" cy="49" r="3.2"/><circle cx="50" cy="49" r="3.2"/></g>
+    <path d="M20 22 h0 M44 44 h0" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/></svg>`,
+};
+
+function cardHTML(guide, isFeatured) {
+  const progress = guideProgress(guide, readJSON);
+  const live = guide.status === 'available';
+  const classes = ['guide', isFeatured ? 'featured' : '', live ? '' : 'upcoming'].join(' ').trim();
+  const topics = `<ul class="topics">${guide.topics.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  let footer;
+  if (live) {
+    const quiz = progress.quizBest == null ? 'Quiz not taken' : `Best quiz ${progress.quizBest}/${guide.quizTotal}`;
+    footer = `<div class="meta">
+        <a class="btn primary stretch" href="${esc(guide.href)}">${actionLabel(progress)} →</a>
+        <span>${guide.sections} sections · ~${guide.minutes} min</span>
+        <div class="bar" title="${progress.done} of ${progress.total} sections understood"><span style="width:${progress.fraction * 100}%"></span></div>
+        <span>${progress.done}/${progress.total} understood · ${quiz}</span>
+      </div>`;
+  } else {
+    footer = `<p class="upcoming-note">${guide.status === 'next' ? 'Being built next. Planned scope:' : 'Planned scope:'} the topics above may change as the guide takes shape.</p>`;
+  }
+  return `<article class="${classes}">
+      <div class="art">${ICONS[guide.icon] ?? ''}</div>
+      <div class="guide-top"><span class="num">${esc(guide.number)}</span><span class="badge ${guide.status}">${esc(STATUS_LABELS[guide.status])}</span></div>
+      <div><h3>${esc(guide.title)}</h3><p class="sub">${esc(guide.subtitle)}</p></div>
+      <p class="blurb">${esc(guide.blurb)}</p>
+      ${topics}
+      ${footer}
+    </article>`;
+}
+
+function renderGuides() {
+  const firstLive = GUIDES.find(g => g.status === 'available');
+  document.getElementById('guides').innerHTML =
+    GUIDES.map(g => cardHTML(g, g === firstLive)).join('')
+    + '<article class="guide upcoming more"><b>More families to come</b><span>New guides are added to the series one at a time.</span></article>';
+
+  const live = GUIDES.filter(g => g.status === 'available');
+  const progresses = live.map(g => guideProgress(g, readJSON));
+  const done = progresses.reduce((a, p) => a + p.done, 0);
+  const total = progresses.reduce((a, p) => a + p.total, 0);
+  document.getElementById('summary').innerHTML =
+    `<span><b>${live.length}</b> guide${live.length === 1 ? '' : 's'} available</span>`
+    + `<span><b>${GUIDES.length - live.length}</b> on the way</span>`
+    + `<span>Your progress: <b>${done}</b> of ${total} sections understood</span>`;
+}
+
+function initTheme() {
+  const root = document.documentElement, btn = document.getElementById('theme-toggle');
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const saved = readJSON(THEME_KEY);
+  if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : media.matches);
+  const label = () => { btn.textContent = isDark() ? 'Light theme' : 'Dark theme'; };
+  btn.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    writeJSON(THEME_KEY, root.dataset.theme);
+    label();
+  });
+  media.addEventListener('change', label);
+  label();
+}
+
+initTheme();
+renderGuides();
+// Progress changes in a guide open in another tab show up when you come back.
+window.addEventListener('pageshow', renderGuides);
+window.addEventListener('storage', renderGuides);
+</script>
+</body>
+</html>

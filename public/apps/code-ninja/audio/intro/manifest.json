@@ -1,0 +1,47 @@
+{
+  "model": "eleven_multilingual_v2",
+  "clips": [
+    {
+      "id": "seed",
+      "file": "seed.mp3",
+      "duration": 6.73,
+      "hash": "c7c87d6d714927d1"
+    },
+    {
+      "id": "rule",
+      "file": "rule.mp3",
+      "duration": 13.1,
+      "hash": "d8fb530928337932"
+    },
+    {
+      "id": "again",
+      "file": "again.mp3",
+      "duration": 8.78,
+      "hash": "517a87db0267f773"
+    },
+    {
+      "id": "grow",
+      "file": "grow.mp3",
+      "duration": 12.03,
+      "hash": "81cb263000911289"
+    },
+    {
+      "id": "zoom",
+      "file": "zoom.mp3",
+      "duration": 8.45,
+      "hash": "0a74a6b3b5842289"
+    },
+    {
+      "id": "code",
+      "file": "code.mp3",
+      "duration": 9.71,
+      "hash": "ad49387863a046e7"
+    },
+    {
+      "id": "nature",
+      "file": "nature.mp3",
+      "duration": 10.31,
+      "hash": "634c9183250e6ede"
+    }
+  ]
+}

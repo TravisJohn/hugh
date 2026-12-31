@@ -9715,3 +9715,26 @@ staying in accounting and worries AI will replace them.
 
 Not checked: a real Ask reply with the new instructions, and mastery with a real account.
 Waiting on Travis: two or three sentences about their time in accounting.
+
+## 2026-12-31 - Bola becomes a shelf of learning apps
+
+Travis asked to consolidate: drop "for Accountants", keep Boa, and put the learning apps they
+have built in one place, with "no plan or purpose". This replaces the accountant front page
+above. The accounting idea is a separate, parked app.
+
+- **Fifteen apps on one shelf**, on the front page and on `/home`: four of Bola's own that need
+  an account (Learn, Cases, Code, Cloud Skills), nine standalone apps copied into
+  `public/apps/`, and two already live elsewhere (Git Galaxy, WhitePaper). Cards show real
+  pictures of each app. Notes and Monitor are buttons on `/home`.
+- **`npm run apps:import`** rebuilds the copies from each app's own folder. DuckDB's 36-41 MB
+  engine files load from jsDelivr instead, after a checksum shows they are identical.
+- **Left out on purpose**, because this repository is public: ML Recall's Fabric deck (written
+  from a paid course), Code Ninja's private practice room and its personal-use font.
+- **Not on the shelf:** SBA Learning Studio (a teacher's mock-up), Learning Tagalog, Cloud Cow,
+  dbt Practice Lab and Sanga (need a server or a desktop), Wise Cow (family), Drift (a game).
+- Boa no longer assumes the learner is an accountant. Fredoka is gone; everything is Inter.
+- Only Sleep Voyager may ask for the camera and location, which every other page still blocks.
+
+Checked: every card, each copied app at laptop and phone size, and the Python and SQL engines
+starting. Not checked: signed-in pages with a real account, or Sleep Voyager on a real phone.
+Known: Code Ninja's Pattern Reps page is too wide for a phone; that is fixed in its own folder.

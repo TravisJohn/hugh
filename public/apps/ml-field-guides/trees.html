@@ -1,0 +1,1902 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trees, From the Root Up</title>
+<meta name="description" content="An interactive field guide to decision trees, random forests and gradient boosting.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M16 7v6M16 13l-6 6M16 13l6 6M10 19v5M22 19v5' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='7' r='2.6' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/guide.css">
+<style>
+/* Styles specific to the trees guide; shared styles live in shared/base.css and shared/guide.css. */
+/* ===================== Tree SVG ===================== */
+.tree-svg { display:block; width:100%; height:auto; margin:0 auto; overflow:visible; }
+.tree-box { background:var(--surface-2); border-radius:10px; padding:12px; overflow-x:auto; }
+.t-edge { fill:none; stroke:var(--surface-3); stroke-width:2.2; transition:stroke .2s; }
+.t-edge.on { stroke:var(--accent); stroke-width:3.2; }
+.t-elabel { font:600 10.5px var(--sans); fill:var(--muted); }
+.t-node rect { fill:var(--surface); stroke:var(--line); stroke-width:1.5; transition:stroke .2s, fill .2s; }
+.t-node.leaf.c0 rect { fill:var(--c0-soft); stroke:var(--c0); }
+.t-node.leaf.c1 rect { fill:var(--c1-soft); stroke:var(--c1); }
+.t-node.leaf.yes rect { fill:var(--good-soft); stroke:var(--good); }
+.t-node.leaf.no rect { fill:var(--bad-soft); stroke:var(--bad); }
+.t-node.leaf.reg rect { fill:var(--accent-soft); stroke:var(--accent); }
+.t-node.on rect { stroke:var(--accent); stroke-width:3.4; }
+.t-node.dim { opacity:.28; }
+.t-node { transition:opacity .2s; }
+.t-title { font:650 12.5px var(--sans); fill:var(--ink); }
+.t-sub { font:11px var(--sans); fill:var(--muted); }
+.t-guide { stroke:var(--line); stroke-dasharray:3 5; }
+.t-guide.on { stroke:var(--accent); }
+.t-glabel { font:600 10.5px var(--mono); fill:var(--muted); }
+.t-glabel.on { fill:var(--accent); }
+
+/* ===================== Section-specific ===================== */
+.decision { display:inline-block; font:700 1.25rem var(--serif); padding:4px 14px; border-radius:10px; }
+.decision.yes { background:var(--good-soft); color:var(--good); }
+.decision.no { background:var(--bad-soft); color:var(--bad); }
+.path-list { margin:0; padding-left:1.2em; font-size:.9rem; }
+.path-list li { margin:3px 0; }
+.path-list b { color:var(--accent); }
+.path-list .end { list-style:none; margin-left:-1.2em; font-weight:650; }
+.applicant { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px 20px; margin-top:16px; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chip { border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:99px; padding:5px 12px; font:600 .84rem var(--sans); cursor:pointer; }
+.chip.on { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.def-panel { background:var(--surface-2); border-radius:12px; padding:14px 16px; min-height:120px; }
+.def-panel h4 { margin:0 0 4px; font:600 1.05rem var(--serif); }
+.def-panel p { margin:0 0 6px; font-size:.92rem; }
+.rules { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.rules li { background:var(--surface-2); border:1px solid transparent; border-radius:9px; padding:7px 11px; font:12.5px/1.5 var(--mono); cursor:pointer; }
+.rules li:hover, .rules li.on { border-color:var(--accent); }
+.rules .yes { color:var(--good); font-weight:700; } .rules .no { color:var(--bad); font-weight:700; }
+.groups { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.group { background:var(--surface-2); border-radius:10px; padding:10px 12px; }
+.group .label { margin-bottom:6px; display:block; }
+.mixbar { display:flex; height:10px; border-radius:99px; overflow:hidden; background:var(--surface-3); margin:4px 0 6px; }
+.mixbar span:first-child { background:var(--c0); } .mixbar span:last-child { background:var(--c1); }
+.gain-meter { height:8px; border-radius:99px; background:var(--surface-3); overflow:hidden; margin-top:4px; }
+.gain-meter span { display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .15s; }
+.thumbs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.thumb { margin:0; font-size:.74rem; color:var(--muted); text-align:center; transition:opacity .2s; }
+.thumb.off { opacity:.3; }
+.thumb canvas { margin-bottom:3px; }
+@media (max-width: 680px) { .groups { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="back-link" href="index.html">← All guides</a>
+    <a class="brand" href="#top">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M16 7v6M16 13l-6 6M16 13l6 6M10 19v5M22 19v5" stroke="var(--accent-ink)" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="16" cy="7" r="2.6" fill="var(--accent-ink)"/></svg>
+      <div><b>Trees, from the root up</b><span>An interactive field guide</span></div>
+    </a>
+    <div class="progress" aria-live="polite">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-text" id="progress-text">0 of 11 sections understood</div>
+    </div>
+    <nav aria-label="Sections"><ol id="nav-list"></ol></nav>
+    <div class="sidebar-foot">
+      <button class="btn menu-toggle" id="menu-toggle" type="button" aria-expanded="false">Sections</button>
+      <button class="btn" id="theme-toggle" type="button">Dark theme</button>
+    </div>
+  </aside>
+
+  <main id="top">
+    <!-- ============================== HERO ============================== -->
+    <header class="hero">
+      <div class="eyebrow">Machine learning · Tree-based models</div>
+      <h1>Trees, from the <em>root</em> up.</h1>
+      <p class="lead">Decision trees, random forests and gradient boosting are some of the most widely used models in machine learning, especially for spreadsheet-style (tabular) data. This page builds them up from one simple idea, and every demo runs live in your browser: drag, click and try to break things.</p>
+      <p class="muted small">About 45 minutes. Every section ends with a button you can press when an idea has clicked; your progress is shown in the sidebar.</p>
+      <div class="journey">
+        <a href="#intuition"><i>Part I · 01–06</i><b>One tree</b><span>What a tree is, how it learns, and how it fails.</span></a>
+        <a href="#forests"><i>Part II · 07–08</i><b>Many trees</b><span>Random forests and boosting: the models people actually use.</span></a>
+        <a href="#practice"><i>Part III · 09–11</i><b>Using them</b><span>When to choose trees, a quiz, and where to go next.</span></a>
+      </div>
+    </header>
+
+    <!-- ============================== 01 INTUITION ============================== -->
+    <section class="section" id="intuition" data-nav="Intuition">
+      <div class="eyebrow">01 · Intuition</div>
+      <h2>A tree is a game of twenty questions</h2>
+      <p class="lead">You already use decision trees. A doctor triaging a patient, a bank deciding on a loan, you deciding whether to take an umbrella: each question splits the possibilities into two groups, and you keep asking until the answer is obvious.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: a loan-approval tree</h3><p>Describe an applicant. The highlighted path is the tree's reasoning.</p></div>
+        <div class="tree-box"><svg class="tree-svg" id="int-tree" role="img" aria-label="Loan approval decision tree"></svg></div>
+        <div class="applicant">
+          <div class="ctl"><div class="ctl-head"><label for="int-credit">Credit score</label><output for="int-credit"></output></div><input type="range" id="int-credit" min="450" max="850" step="5" value="700"></div>
+          <div class="ctl"><div class="ctl-head"><label for="int-income">Annual income</label><output for="int-income"></output></div><input type="range" id="int-income" min="10" max="150" step="1" value="55"></div>
+          <div class="ctl"><div class="ctl-head"><label for="int-debt">Debt-to-income ratio</label><output for="int-debt"></output></div><input type="range" id="int-debt" min="0" max="0.8" step="0.01" value="0.30"></div>
+        </div>
+        <div class="demo-grid" style="margin-top:16px">
+          <div class="stack">
+            <div class="row"><span class="label">Decision</span><span class="decision" id="int-decision"></span><button class="btn" id="int-random" type="button">Random applicant</button></div>
+          </div>
+          <div><span class="label">The path taken</span><ol class="path-list" id="int-path"></ol></div>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card"><span class="tag">Notice 1</span><h4>One question at a time</h4><p>Each node looks at a single feature (credit score, income, or debt), never a combination.</p></div>
+        <div class="card"><span class="tag">Notice 2</span><h4>Questions are thresholds</h4><p>"Is the value ≤ some number?" Yes goes left, no goes right. That's the whole vocabulary.</p></div>
+        <div class="card"><span class="tag">Notice 3</span><h4>The path is the explanation</h4><p>You can read exactly why this applicant was rejected. Few models are this transparent.</p></div>
+      </div>
+
+      <div class="callout"><b>The key idea</b><p>A person wrote this tree. A machine-learning tree is exactly the same kind of object, except that the questions (which feature, which threshold) and the answers in the leaves are <em>learned from data</em>. The rest of this page is about how that learning works.</p></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 02 ANATOMY ============================== -->
+    <section class="section" id="anatomy" data-nav="Anatomy">
+      <div class="eyebrow">02 · Anatomy</div>
+      <h2>The parts of a tree</h2>
+      <p class="lead">Trees in computer science grow upside down: the root at the top, the leaves at the bottom. Click a term to see it highlighted on the same loan tree.</p>
+
+      <div class="demo">
+        <div class="chips" id="ana-terms">
+          <button class="chip" type="button" data-term="root">Root node</button>
+          <button class="chip" type="button" data-term="internal">Decision nodes</button>
+          <button class="chip" type="button" data-term="branch">Branches</button>
+          <button class="chip" type="button" data-term="leaf">Leaves</button>
+          <button class="chip" type="button" data-term="depth">Depth</button>
+          <button class="chip" type="button" data-term="subtree">Subtree</button>
+        </div>
+        <div class="tree-box" style="margin-top:14px"><svg class="tree-svg" id="ana-tree" role="img" aria-label="Annotated decision tree"></svg></div>
+        <div class="demo-grid" style="margin-top:14px">
+          <div class="def-panel" id="ana-def"></div>
+          <div>
+            <span class="label">Every tree is a list of rules</span>
+            <p class="hint" style="margin:4px 0 8px">One rule per leaf. Click one to trace it.</p>
+            <ol class="rules" id="ana-rules"></ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout"><b>Why the rules view matters</b><p>The rules never overlap and together they cover every possible input, so every applicant matches exactly one rule. This is why trees are called <em>interpretable</em>: you can print the whole model and read it.</p></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 03 SPLITS ============================== -->
+    <section class="section" id="splits" data-nav="Choosing a split">
+      <div class="eyebrow">03 · Learning</div>
+      <h2>How a tree chooses a question</h2>
+      <p class="lead">Training a tree means choosing its questions. At each node the algorithm tries <em>every feature</em> and <em>every possible threshold</em>, and keeps the one that makes the two resulting groups as <b>pure</b> as possible. A group is pure when all of its points belong to the same class.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Try it: find the best cut</h3><p>Drag on the plot (or use the slider) to move the split line.</p></div>
+        <div class="demo-grid">
+          <div class="stack">
+            <canvas class="square draggable" id="spl-canvas" aria-label="Scatter plot with a movable split line"></canvas>
+            <div class="legend"><span><i class="sw0"></i>Blue class</span><span><i class="sw1"></i>Orange class</span></div>
+          </div>
+          <div class="stack">
+            <div class="row"><span class="label">Split on</span><div class="seg" id="spl-feature"><button type="button" data-value="0" class="on">x₁ (vertical cut)</button><button type="button" data-value="1">x₂ (horizontal cut)</button></div></div>
+            <div class="row"><span class="label">Measure</span><div class="seg" id="spl-criterion"><button type="button" data-value="gini" class="on">Gini</button><button type="button" data-value="entropy">Entropy</button></div></div>
+            <div class="ctl"><div class="ctl-head"><label for="spl-threshold">Threshold</label><output for="spl-threshold"></output></div><input type="range" id="spl-threshold" min="0.02" max="0.98" step="0.01" value="0.30"></div>
+            <div class="groups"><div class="group" id="spl-left"></div><div class="group" id="spl-right"></div></div>
+            <div class="summary-rows" id="spl-summary"></div>
+            <div class="row"><button class="btn primary" id="spl-best" type="button">Find the best split</button><span class="small muted" id="spl-overall"></span></div>
+          </div>
+        </div>
+        <div style="margin-top:16px"><span class="label">Impurity after the split, for every threshold</span><canvas class="chart" id="spl-chart"></canvas></div>
+      </div>
+
+      <h3>Two ways to measure impurity</h3>
+      <div class="demo-grid" style="margin-top:12px">
+        <div class="prose">
+          <p><b>Gini impurity</b> = 1 − Σ pₖ². It is the chance that two points drawn at random from the group have different classes. It is 0 for a pure group and 0.5 for a 50/50 mix of two classes.</p>
+          <p><b>Entropy</b> = − Σ pₖ log₂ pₖ. It measures how "surprised" you'd be by a random point's class, in bits: 0 when pure, 1 bit for a 50/50 mix.</p>
+          <p><b>Information gain</b> = impurity before − weighted impurity after. Each child is weighted by its share of the points, so a tiny pure group can't win on its own.</p>
+          <p class="muted small">The two measures almost always pick the same split. Gini is slightly cheaper to compute (no logarithms) and is scikit-learn's default.</p>
+        </div>
+        <div class="stack">
+          <canvas class="chart" id="spl-curves" style="aspect-ratio:16/9"></canvas>
+          <div class="ctl"><div class="ctl-head"><label for="spl-p">Share of orange in the group</label><output for="spl-p"></output></div><input type="range" id="spl-p" min="0" max="1" step="0.01" value="0.3"></div>
+        </div>
+      </div>
+
+      <div class="callout"><b>Greedy, by design</b><p>The tree picks the best split <em>right now</em> and never looks ahead. That makes training fast, but it can miss a split that only pays off one level further down. You'll see this on the XOR dataset in the next section.</p></div>
+
+      <div class="code-wrap"><span class="code-label">In scikit-learn</span><pre class="code"><code>from sklearn.tree import DecisionTreeClassifier
+
+# criterion="gini" (default) or "entropy"
+clf = DecisionTreeClassifier(criterion="gini", random_state=0)
+clf.fit(X_train, y_train)
+
+# Which feature and threshold did the root choose?
+print(clf.tree_.feature[0], clf.tree_.threshold[0])</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 04 GROWING ============================== -->
+    <section class="section" id="growing" data-nav="Growing a tree">
+      <div class="eyebrow">04 · Building</div>
+      <h2>Grow a tree, one level at a time</h2>
+      <p class="lead">Splitting is <b>recursive</b>. Once the root has split the data into two groups, each group is split again with the same rule, and so on down. Every split is a cut parallel to an axis, so the tree carves the plane into rectangles, and every rectangle is a leaf.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Tree playground</h3><p>Click the plot to add points. Hover a node to see its region.</p></div>
+        <div class="demo-grid">
+          <div class="stack">
+            <canvas class="square clickable" id="grw-canvas" aria-label="Decision regions of the tree"></canvas>
+            <div class="legend"><span><i class="sw0"></i>Blue</span><span><i class="sw1"></i>Orange</span><span>Shading = leaf prediction (paler = less pure)</span></div>
+          </div>
+          <div class="stack">
+            <div class="row"><span class="label">Data</span>
+              <select id="grw-dataset" aria-label="Dataset">
+                <option value="blobs">Blobs</option><option value="moons" selected>Moons</option><option value="circles">Circles</option><option value="xor">XOR</option><option value="diagonal">Diagonal</option>
+              </select>
+              <button class="btn" id="grw-new" type="button">New sample</button>
+              <button class="btn" id="grw-clear" type="button">Clear</button>
+            </div>
+            <div class="ctl"><div class="ctl-head"><label for="grw-depth">Max depth</label><output for="grw-depth"></output></div><input type="range" id="grw-depth" min="0" max="10" step="1" value="1"></div>
+            <div class="row"><button class="btn" id="grw-minus" type="button">− Remove a level</button><button class="btn primary" id="grw-plus" type="button">+ Grow a level</button></div>
+            <div class="row"><span class="label">Measure</span><div class="seg" id="grw-criterion"><button type="button" data-value="gini" class="on">Gini</button><button type="button" data-value="entropy">Entropy</button></div></div>
+            <div class="row"><span class="label">Click adds</span><div class="seg" id="grw-class"><button type="button" data-value="0" class="on"><span class="dot sw0"></span>Blue</button><button type="button" data-value="1"><span class="dot sw1"></span>Orange</button></div></div>
+            <div class="stats" id="grw-stats"></div>
+            <p class="hint" id="grw-node">Hover a node in the tree below to light up the region it is responsible for.</p>
+          </div>
+        </div>
+        <div class="tree-box" style="margin-top:16px"><svg class="tree-svg" id="grw-tree" role="img" aria-label="The learned tree"></svg></div>
+      </div>
+
+      <div class="try"><h4>Try this</h4><ul>
+        <li><b>XOR</b> at depth 1: no single cut helps, because each half is still 50/50. At depth 2 the tree nails it. That's greedy search hitting its blind spot.</li>
+        <li><b>Diagonal</b> at depth 6 or more: look at the staircase. Trees can only cut along the axes, so they need many small steps to follow a slanted line.</li>
+        <li>Add a few orange points deep inside a blue area, then grow to depth 10. The tree builds tiny rectangles just for them. That's <b>overfitting</b>, the topic of the next section.</li>
+      </ul></div>
+
+      <p class="prose"><b>When does growing stop?</b> A node becomes a leaf when it is pure, when it reaches the maximum depth, or when it has too few points to split (<code>min_samples_split</code>, <code>min_samples_leaf</code>). Without limits, a tree keeps going until every leaf is pure.</p>
+
+      <div class="code-wrap"><span class="code-label">In scikit-learn</span><pre class="code"><code>from sklearn.tree import DecisionTreeClassifier, export_text, plot_tree
+import matplotlib.pyplot as plt
+
+clf = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X, y)
+
+print(export_text(clf, feature_names=["x1", "x2"]))  # the tree as if/else rules
+plot_tree(clf, filled=True, feature_names=["x1", "x2"])
+plt.show()</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 05 OVERFITTING ============================== -->
+    <section class="section" id="overfitting" data-nav="Overfitting">
+      <div class="eyebrow">05 · Generalisation</div>
+      <h2>When a tree learns too well</h2>
+      <p class="lead">A deep enough tree can classify every training point correctly, because it simply memorises them. Memorising doesn't carry over to new data. To measure what matters, we hide a <b>test set</b> while training and score the tree on it afterwards.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Train vs test</h3><p>Filled dots train the tree. Ringed dots are the hidden test set.</p></div>
+        <div class="demo-grid">
+          <div class="stack">
+            <canvas class="square" id="ovf-canvas" aria-label="Decision regions with train and test points"></canvas>
+            <div class="legend"><span><i class="sw0"></i><i class="sw1"></i>train</span><span><i class="ring sw0"></i><i class="ring sw1"></i>test</span></div>
+          </div>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="ovf-depth">Max depth</label><output for="ovf-depth"></output></div><input type="range" id="ovf-depth" min="1" max="14" step="1" value="3"></div>
+            <div class="ctl"><div class="ctl-head"><label for="ovf-leaf">Min samples per leaf</label><output for="ovf-leaf"></output></div><input type="range" id="ovf-leaf" min="1" max="30" step="1" value="1"></div>
+            <div class="ctl"><div class="ctl-head"><label for="ovf-noise">Label noise (flipped labels)</label><output for="ovf-noise"></output></div><input type="range" id="ovf-noise" min="0" max="0.3" step="0.01" value="0.08"></div>
+            <div class="row"><button class="btn" id="ovf-new" type="button">New sample</button><span class="verdict" id="ovf-verdict"></span></div>
+            <div class="stats" id="ovf-stats"></div>
+          </div>
+        </div>
+        <div style="margin-top:16px"><span class="label">Accuracy vs max depth (with the current min samples per leaf)</span><canvas class="chart" id="ovf-chart"></canvas></div>
+      </div>
+
+      <div class="cards">
+        <div class="card"><span class="tag">Too shallow</span><h4>Underfitting</h4><p>The tree is too simple to capture the pattern, so both train and test accuracy are low. This is called high <b>bias</b>.</p></div>
+        <div class="card"><span class="tag">Just right</span><h4>The sweet spot</h4><p>Test accuracy peaks. The tree has learned the pattern but not the noise.</p></div>
+        <div class="card"><span class="tag">Too deep</span><h4>Overfitting</h4><p>Train accuracy reaches 100% while test accuracy drops. Retrain on a slightly different sample and the tree changes a lot. This is called high <b>variance</b>.</p></div>
+      </div>
+
+      <h3>Pruning: keeping trees in check</h3>
+      <div class="pros-cons" style="margin-top:10px">
+        <div class="card"><h4>Pre-pruning (stop early)</h4><p>Limit growth while training: <code>max_depth</code>, <code>min_samples_leaf</code>, <code>min_samples_split</code>, <code>max_leaf_nodes</code>. Simple and fast. The sliders above are pre-pruning.</p></div>
+        <div class="card"><h4>Post-pruning (cut back)</h4><p>Grow the full tree, then remove branches that don't earn their complexity. scikit-learn calls this <b>cost-complexity pruning</b> (<code>ccp_alpha</code>).</p></div>
+      </div>
+      <p class="prose" style="margin-top:14px">Either way, pick the settings with <b>cross-validation</b>: split the training data into folds, train on some folds and score on the others, rather than tuning against your final test set.</p>
+
+      <div class="callout"><b>The key takeaway</b><p>A single deep tree is a <em>high-variance</em> model: it is flexible but unstable. Hold on to that idea, because random forests (section 07) are built to fix exactly this.</p></div>
+
+      <div class="code-wrap"><span class="code-label">In scikit-learn</span><pre class="code"><code>from sklearn.model_selection import GridSearchCV
+from sklearn.tree import DecisionTreeClassifier
+
+search = GridSearchCV(
+    DecisionTreeClassifier(random_state=0),
+    param_grid={"max_depth": [2, 3, 4, 6, 8, None],
+                "min_samples_leaf": [1, 5, 10, 20]},
+    cv=5,  # 5-fold cross-validation
+)
+search.fit(X_train, y_train)
+print(search.best_params_, search.score(X_test, y_test))
+
+# Post-pruning: candidate alphas to cross-validate as ccp_alpha
+path = DecisionTreeClassifier(random_state=0).cost_complexity_pruning_path(X_train, y_train)
+print(path.ccp_alphas)</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 06 REGRESSION ============================== -->
+    <section class="section" id="regression" data-nav="Regression trees">
+      <div class="eyebrow">06 · Regression</div>
+      <h2>Trees can predict numbers too</h2>
+      <p class="lead">To predict a number (a price, a temperature) instead of a class, the algorithm stays the same with two changes. Each <b>leaf predicts the average</b> of its training targets, and a split is judged by how much it reduces the <b>squared error</b> (the variance) inside the groups. The result is a step function.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>A regression tree on one feature</h3><p>Hover the plot to inspect a leaf.</p></div>
+        <div class="demo-grid wide-left">
+          <div class="stack">
+            <canvas class="wide" id="reg-canvas" aria-label="Regression tree step function"></canvas>
+            <p class="hint" id="reg-info">Each shaded band is one leaf. The flat line inside it is that leaf's prediction.</p>
+          </div>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="reg-depth">Max depth</label><output for="reg-depth"></output></div><input type="range" id="reg-depth" min="0" max="8" step="1" value="2"></div>
+            <div class="ctl"><div class="ctl-head"><label for="reg-leaf">Min samples per leaf</label><output for="reg-leaf"></output></div><input type="range" id="reg-leaf" min="1" max="15" step="1" value="1"></div>
+            <div class="ctl"><div class="ctl-head"><label for="reg-noise">Noise in the data</label><output for="reg-noise"></output></div><input type="range" id="reg-noise" min="0" max="0.2" step="0.01" value="0.07"></div>
+            <div class="row"><label class="check"><input type="checkbox" id="reg-true" checked> Show the true curve</label><button class="btn" id="reg-new" type="button">New sample</button></div>
+            <div class="stats" id="reg-stats"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="try"><h4>Try this</h4><ul>
+        <li>Depth 0 is a single leaf: it predicts the overall average everywhere. Each extra level can at most double the number of steps.</li>
+        <li>At depth 8 with min samples 1, the steps chase individual noisy points. Raise min samples per leaf and watch the curve calm down.</li>
+        <li>Look to the right of x = 1, where there is no data: the prediction goes <b>flat</b>. Trees cannot extrapolate beyond the range they were trained on.</li>
+      </ul></div>
+
+      <div class="code-wrap"><span class="code-label">In scikit-learn</span><pre class="code"><code>from sklearn.tree import DecisionTreeRegressor
+
+reg = DecisionTreeRegressor(max_depth=3, min_samples_leaf=5)  # criterion="squared_error"
+reg.fit(X_train, y_train)
+y_pred = reg.predict(X_test)  # every prediction is the mean of one leaf</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 07 FORESTS ============================== -->
+    <section class="section" id="forests" data-nav="Random forests">
+      <div class="eyebrow">07 · Ensembles I</div>
+      <h2>Random forests: many trees vote</h2>
+      <p class="lead">One deep tree is jumpy: change a few training points and it changes a lot. The fix is to train <b>many different trees and let them vote</b>. Their individual random mistakes tend to cancel out, while the real pattern they all pick up survives.</p>
+
+      <ol class="steps">
+        <li><b>Bootstrap.</b> Give each tree its own training set: n points drawn <em>with replacement</em> from the n you have. About 63% of the points end up in each sample, some of them several times; the ~37% left out are that tree's <b>out-of-bag</b> (OOB) points.</li>
+        <li><b>Add feature randomness.</b> At every split, a tree may only consider a random subset of the features (<code>max_features</code>). Otherwise every tree would choose the same strong first split and they'd all look alike.</li>
+        <li><b>Grow deep trees.</b> Each one overfits in its own way, and that's fine.</li>
+        <li><b>Vote.</b> For classification, the majority class wins. For regression, the predictions are averaged.</li>
+      </ol>
+      <p class="prose small muted">Steps 1 and 4 together are called <b>bagging</b> (bootstrap aggregating). Add step 2 and you get a random forest.</p>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Build a forest</h3><p>Main plot: the forest. Shade strength shows how strongly the trees agree.</p></div>
+        <div class="demo-grid">
+          <div class="stack">
+            <canvas class="square" id="rf-canvas" aria-label="Random forest decision regions"></canvas>
+            <div class="legend"><span><i class="sw0"></i><i class="sw1"></i>train</span><span><i class="ring sw0"></i><i class="ring sw1"></i>test</span></div>
+          </div>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="rf-trees">Number of trees</label><output for="rf-trees"></output></div><input type="range" id="rf-trees" min="1" max="100" step="1" value="1"></div>
+            <div class="ctl"><div class="ctl-head"><label for="rf-depth">Max depth of each tree</label><output for="rf-depth"></output></div><input type="range" id="rf-depth" min="1" max="15" step="1" value="12"></div>
+            <div class="row"><span class="label">Features per split</span><div class="seg" id="rf-features"><button type="button" data-value="sqrt" class="on">Random subset</button><button type="button" data-value="all">All (bagging)</button></div></div>
+            <div class="row"><button class="btn" id="rf-new" type="button">New sample</button></div>
+            <div class="stats" id="rf-stats"></div>
+            <span class="label">The first six trees, each with its bootstrap sample</span>
+            <div class="thumbs" id="rf-thumbs"></div>
+          </div>
+        </div>
+        <div style="margin-top:16px"><span class="label">Test accuracy as trees are added</span><canvas class="chart" id="rf-chart"></canvas></div>
+      </div>
+
+      <div class="try"><h4>Try this</h4><ul>
+        <li>Start at 1 tree, then slide to 100. The jagged single-tree regions smooth into a confident shape, and test accuracy climbs above the average single tree.</li>
+        <li>Adding trees doesn't cause overfitting. After a point it simply stops helping and costs more compute.</li>
+        <li>Each thumbnail tree saw a different bootstrap sample, so each made different mistakes. That diversity is the whole point.</li>
+      </ul></div>
+
+      <div class="callout"><b>The key takeaway</b><p>Forests reduce <em>variance</em>. You trade the single readable tree for a model that is much more accurate and stable, and that works well with little tuning. That's why random forests are a favourite first model for tabular data.</p></div>
+
+      <div class="code-wrap"><span class="code-label">In scikit-learn</span><pre class="code"><code>from sklearn.ensemble import RandomForestClassifier
+
+forest = RandomForestClassifier(
+    n_estimators=300,     # number of trees: more is better, just slower
+    max_features="sqrt",  # features tried per split: the "random" part
+    oob_score=True,       # free validation score from out-of-bag points
+    n_jobs=-1,            # trees are independent, so train them in parallel
+    random_state=0,
+).fit(X_train, y_train)
+
+print(forest.oob_score_, forest.score(X_test, y_test))</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 08 BOOSTING ============================== -->
+    <section class="section" id="boosting" data-nav="Boosting">
+      <div class="eyebrow">08 · Ensembles II</div>
+      <h2>Boosting: trees that fix each other's mistakes</h2>
+      <p class="lead">A forest grows independent trees side by side and averages them. <b>Boosting</b> grows small trees <em>one after another</em>, and each new tree is trained on whatever the ensemble so far still gets wrong.</p>
+
+      <ol class="steps">
+        <li>Start with a constant prediction: the average of the targets.</li>
+        <li>Compute the <b>residuals</b>: actual value − current prediction. These are the mistakes.</li>
+        <li>Fit a small tree to the residuals, so it learns where the model is too high or too low.</li>
+        <li>Add that tree to the model, scaled down by the <b>learning rate</b>.</li>
+        <li>Repeat. Each round removes a little more of the error.</li>
+      </ol>
+
+      <div class="demo">
+        <div class="demo-head"><h3>Gradient boosting, step by step</h3><p id="gb-caption">Press "+1 tree" to add the first correction.</p></div>
+        <div class="demo-grid wide-left">
+          <div class="stack">
+            <div><span class="label">The model: data and current prediction</span><canvas class="strip" id="gb-canvas" style="aspect-ratio:16/7"></canvas></div>
+            <div><span class="label">The residuals the newest tree was trained on, and its fit</span><canvas class="strip" id="gb-resid"></canvas></div>
+          </div>
+          <div class="stack">
+            <div class="ctl"><div class="ctl-head"><label for="gb-lr">Learning rate</label><output for="gb-lr"></output></div><input type="range" id="gb-lr" min="0.05" max="1" step="0.05" value="0.3"></div>
+            <div class="ctl"><div class="ctl-head"><label for="gb-depth">Depth of each tree</label><output for="gb-depth"></output></div><input type="range" id="gb-depth" min="1" max="4" step="1" value="2"></div>
+            <div class="row"><button class="btn primary" id="gb-add1" type="button">+1 tree</button><button class="btn" id="gb-add10" type="button">+10 trees</button><button class="btn" id="gb-play" type="button">Play</button><button class="btn" id="gb-reset" type="button">Reset</button></div>
+            <div class="stats" id="gb-stats"></div>
+            <div class="legend"><span><i style="background:var(--accent)"></i>current prediction</span><span><i style="background:var(--muted)"></i>previous step</span></div>
+          </div>
+        </div>
+        <div style="margin-top:16px"><span class="label">Error (MSE) as trees are added</span><canvas class="chart" id="gb-chart"></canvas></div>
+      </div>
+
+      <div class="try"><h4>Try this</h4><ul>
+        <li>With learning rate 1.0 and depth 3, the model fits fast, then starts chasing noise: training error keeps falling while test error turns back up.</li>
+        <li>With learning rate 0.1, progress is slower but smoother. A <b>small learning rate with more trees</b> usually generalises better; this is the classic boosting trade-off.</li>
+        <li>Depth 1 trees ("stumps") are tiny, but enough of them still build a good curve.</li>
+      </ul></div>
+
+      <h3>Bagging vs boosting</h3>
+      <div class="table-scroll"><table class="compare">
+        <thead><tr><th></th><th>Random forest (bagging)</th><th>Gradient boosting</th></tr></thead>
+        <tbody>
+          <tr><td>How trees are built</td><td>Independently, in parallel</td><td>One after another, each fixing the last</td></tr>
+          <tr><td>Typical trees</td><td>Deep, low-bias, overfit on their own</td><td>Shallow "weak learners" (depth 2–8)</td></tr>
+          <tr><td>Mainly reduces</td><td>Variance</td><td>Bias (and variance, with a small learning rate)</td></tr>
+          <tr><td>More trees…</td><td>Never hurts accuracy, only speed</td><td>Can overfit, so use early stopping</td></tr>
+          <tr><td>Tuning effort</td><td>Low: works well out of the box</td><td>Higher, but usually the most accurate</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>The boosting family</h3>
+      <div class="cards">
+        <div class="card"><span class="tag">1995</span><h4>AdaBoost</h4><p>The original. Instead of residuals, it gives more weight to misclassified points so the next tree focuses on them.</p></div>
+        <div class="card"><span class="tag">2001</span><h4>Gradient Boosting</h4><p>Generalises the residual idea to any loss function: each tree follows the negative gradient of the loss. Residuals are the gradient of squared error.</p></div>
+        <div class="card"><span class="tag">2014</span><h4>XGBoost</h4><p>Regularised, very fast, handles missing values. Dominated machine-learning competitions on tabular data for years.</p></div>
+        <div class="card"><span class="tag">2017</span><h4>LightGBM</h4><p>Bins feature values into histograms and grows trees leaf by leaf. Very fast on large datasets.</p></div>
+        <div class="card"><span class="tag">2017</span><h4>CatBoost</h4><p>Strong built-in handling of categorical features, and good results with default settings.</p></div>
+      </div>
+
+      <div class="code-wrap"><span class="code-label">In scikit-learn</span><pre class="code"><code>from sklearn.ensemble import HistGradientBoostingRegressor
+
+gbm = HistGradientBoostingRegressor(
+    learning_rate=0.1,    # shrink each tree's contribution
+    max_iter=500,         # number of boosting rounds (trees)
+    max_depth=3,          # keep each tree small: a "weak learner"
+    early_stopping=True,  # stop when the validation score stops improving
+).fit(X_train, y_train)
+
+# The standalone libraries follow the same pattern:
+# from xgboost import XGBRegressor
+# from lightgbm import LGBMRegressor</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 09 PRACTICE ============================== -->
+    <section class="section" id="practice" data-nav="In practice">
+      <div class="eyebrow">09 · In practice</div>
+      <h2>When to reach for trees</h2>
+      <p class="lead">Tree ensembles are often the strongest model for <b>tabular data</b>: rows and columns, as in a spreadsheet or database. For images, audio and free text, neural networks usually win.</p>
+
+      <div class="pros-cons">
+        <div class="card"><h4>Strengths</h4><ul>
+          <li><b>No feature scaling needed.</b> A threshold doesn't care whether income is in dollars or thousands.</li>
+          <li><b>Non-linear patterns and interactions</b> are captured automatically, as you saw with moons and circles.</li>
+          <li><b>Mixed data types:</b> numeric and categorical features together, with little preprocessing.</li>
+          <li><b>Robust to outliers</b> in the features, since only the order of values matters.</li>
+          <li><b>Interpretable</b> (a single tree), and explainable with importance tools (ensembles).</li>
+        </ul></div>
+        <div class="card"><h4>Weaknesses</h4><ul>
+          <li><b>Single trees overfit</b> and are unstable (section 05).</li>
+          <li><b>No extrapolation:</b> predictions are flat outside the range of the training data (section 06).</li>
+          <li><b>Axis-aligned cuts</b> approximate diagonal boundaries with staircases (section 04).</li>
+          <li><b>Ensembles lose readability:</b> you can't print 300 trees and read them.</li>
+          <li><b>Not suited to raw images, audio or text,</b> where nearby pixels or words matter together.</li>
+        </ul></div>
+      </div>
+
+      <h3 style="margin-top:28px">Which features matter? Two ways to ask</h3>
+      <p class="prose" style="margin-top:8px">The model below is a random forest predicting a house price from four features. The price really depends on size, location and age. The fourth feature, "random noise", has nothing to do with the price.</p>
+      <div class="demo">
+        <div class="demo-head"><h3>Feature importance</h3><p><span class="legend" style="display:inline-flex"><span><i style="background:var(--accent)"></i>impurity-based</span><span><i style="background:var(--c1)"></i>permutation</span></span></p></div>
+        <div class="bars" id="imp-bars"></div>
+        <div class="row" style="margin-top:14px"><button class="btn" id="imp-retrain" type="button">Retrain with a new random seed</button><span class="small muted" id="imp-note"></span></div>
+      </div>
+      <div class="pros-cons">
+        <div class="card"><h4>Impurity-based importance</h4><p>Adds up how much each feature reduced impurity across all splits. It's free to compute, but it is measured on the training data and is biased towards features with many distinct values. Notice that "random noise" gets some credit anyway.</p></div>
+        <div class="card"><h4>Permutation importance</h4><p>Shuffles one feature in the <em>test</em> set and measures how much worse the model gets. It's slower but more honest: shuffling the noise feature changes nothing, so it scores about zero.</p></div>
+      </div>
+
+      <h3 style="margin-top:28px">Choosing between the three</h3>
+      <div class="table-scroll"><table class="compare">
+        <thead><tr><th></th><th>Single tree</th><th>Random forest</th><th>Gradient boosting</th></tr></thead>
+        <tbody>
+          <tr><td>Accuracy</td><td>Modest</td><td>High</td><td>Usually the highest</td></tr>
+          <tr><td>Interpretability</td><td>Excellent: read it directly</td><td>Needs importance or SHAP tools</td><td>Needs importance or SHAP tools</td></tr>
+          <tr><td>Overfitting risk</td><td>High unless pruned</td><td>Low</td><td>Medium: tune it and use early stopping</td></tr>
+          <tr><td>Tuning effort</td><td>Low</td><td>Low</td><td>Medium to high</td></tr>
+          <tr><td>Key settings</td><td>max_depth, min_samples_leaf</td><td>n_estimators, max_features</td><td>learning_rate, n_estimators, max_depth</td></tr>
+          <tr><td>Use it when…</td><td>You must explain every decision</td><td>You want a strong, reliable baseline fast</td><td>You want the best score and can tune</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="code-wrap"><span class="code-label">In scikit-learn</span><pre class="code"><code>from sklearn.inspection import permutation_importance
+
+print(forest.feature_importances_)  # impurity-based: fast, but biased
+
+result = permutation_importance(forest, X_test, y_test, n_repeats=10, random_state=0)
+print(result.importances_mean)      # drop in score when each feature is shuffled</code></pre></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 10 QUIZ ============================== -->
+    <section class="section" id="quiz" data-nav="Quiz">
+      <div class="eyebrow">10 · Self-check</div>
+      <h2>Check your understanding</h2>
+      <p class="lead">Ten questions. Each answer comes with a short explanation, so a wrong answer still teaches you something.</p>
+      <div class="quiz-top"><span class="quiz-score" id="quiz-score"></span><button class="btn" id="quiz-reset" type="button">Start over</button></div>
+      <div id="quiz-list"></div>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <!-- ============================== 11 NEXT ============================== -->
+    <section class="section" id="next" data-nav="Next steps">
+      <div class="eyebrow">11 · Next steps</div>
+      <h2>Where to dig in next</h2>
+      <p class="lead">You now have the mental model. Here is a path that builds on it, roughly in order.</p>
+      <ol class="roadmap">
+        <li><span class="num">1</span><div><h4>Get your hands on real data</h4><p>Train a <code>DecisionTreeClassifier</code> and a <code>RandomForestClassifier</code> on a built-in dataset such as <code>load_breast_cancer</code> or <code>fetch_california_housing</code>. Plot the tree with <code>plot_tree</code> and compare test scores.</p></div></li>
+        <li><span class="num">2</span><div><h4>Know the classic algorithms by name</h4><p><b>ID3</b> (entropy, categorical features), <b>C4.5</b> (gain ratio, handles continuous and missing values) and <b>CART</b> (binary splits with Gini or MSE, which is what scikit-learn and this page use).</p></div></li>
+        <li><span class="num">3</span><div><h4>Validation and tuning</h4><p>Cross-validation, <code>GridSearchCV</code> and <code>RandomizedSearchCV</code>, then Optuna. Learn which few settings matter most for each model (section 09's table).</p></div></li>
+        <li><span class="num">4</span><div><h4>The modern boosting libraries</h4><p>XGBoost, LightGBM and CatBoost: regularisation, early stopping, row and column subsampling, and native handling of categorical and missing values.</p></div></li>
+        <li><span class="num">5</span><div><h4>Explaining models</h4><p>Permutation importance, partial dependence plots, and <b>SHAP values</b>, which show how much each feature pushed one particular prediction up or down.</p></div></li>
+        <li><span class="num">6</span><div><h4>Real-world data problems</h4><p>Class imbalance (<code>class_weight</code>), encoding categorical features, missing values, and <b>data leakage</b>, the quiet killer of good-looking test scores.</p></div></li>
+        <li><span class="num">7</span><div><h4>The theory underneath</h4><p>The bias–variance decomposition, why averaging decorrelated models reduces variance, and gradient boosting as gradient descent in "function space".</p></div></li>
+      </ol>
+
+      <h3>Good resources</h3>
+      <div class="cards">
+        <div class="card"><span class="tag">Docs</span><h4><a href="https://scikit-learn.org/stable/modules/tree.html" target="_blank" rel="noopener">scikit-learn: Decision Trees</a></h4><p>Clear user guide with the maths and practical tips.</p></div>
+        <div class="card"><span class="tag">Docs</span><h4><a href="https://scikit-learn.org/stable/modules/ensemble.html" target="_blank" rel="noopener">scikit-learn: Ensembles</a></h4><p>Random forests, gradient boosting and histogram boosting.</p></div>
+        <div class="card"><span class="tag">Book (free)</span><h4><a href="https://www.statlearning.com" target="_blank" rel="noopener">An Introduction to Statistical Learning</a></h4><p>The chapter "Tree-Based Methods" is the classic next read, with Python labs.</p></div>
+        <div class="card"><span class="tag">Docs</span><h4><a href="https://xgboost.readthedocs.io" target="_blank" rel="noopener">XGBoost documentation</a></h4><p>Its "Introduction to Boosted Trees" page is an excellent bridge to the maths.</p></div>
+        <div class="card"><span class="tag">Papers</span><h4>The originals</h4><p>Breiman (2001) "Random Forests"; Friedman (2001) "Greedy Function Approximation"; Chen &amp; Guestrin (2016) "XGBoost".</p></div>
+        <div class="card"><span class="tag">Video</span><h4>StatQuest (YouTube)</h4><p>Josh Starmer's series on decision trees, random forests and gradient boosting is gentle and visual.</p></div>
+      </div>
+
+      <details class="more" open>
+        <summary>Glossary</summary>
+        <dl class="glossary">
+          <div><dt>Bagging</dt><dd>Bootstrap aggregating: train models on bootstrap samples and average their predictions.</dd></div>
+          <div><dt>Bootstrap sample</dt><dd>n points drawn with replacement from a dataset of n points.</dd></div>
+          <div><dt>Boosting</dt><dd>Building models one after another, each one correcting the errors of those before it.</dd></div>
+          <div><dt>CART</dt><dd>Classification And Regression Trees: the binary-split algorithm behind most libraries.</dd></div>
+          <div><dt>Entropy</dt><dd>An impurity measure in bits: 0 when pure, 1 for a 50/50 two-class mix.</dd></div>
+          <div><dt>Feature importance</dt><dd>A score for how much a model relies on each feature.</dd></div>
+          <div><dt>Gini impurity</dt><dd>The chance that two random points from a node have different classes.</dd></div>
+          <div><dt>Information gain</dt><dd>Impurity before a split minus the weighted impurity after it.</dd></div>
+          <div><dt>Leaf</dt><dd>A terminal node that outputs a prediction: a majority class or an average.</dd></div>
+          <div><dt>Learning rate</dt><dd>In boosting, the factor that shrinks each new tree's contribution.</dd></div>
+          <div><dt>Max depth</dt><dd>The longest allowed path from the root to a leaf: the main complexity setting.</dd></div>
+          <div><dt>Out-of-bag (OOB)</dt><dd>Points left out of a tree's bootstrap sample, used as a free validation set.</dd></div>
+          <div><dt>Overfitting</dt><dd>Learning noise in the training data, so the model does worse on new data.</dd></div>
+          <div><dt>Pruning</dt><dd>Limiting or cutting back a tree's growth to reduce overfitting.</dd></div>
+          <div><dt>Residual</dt><dd>Actual value minus predicted value: what the model still gets wrong.</dd></div>
+          <div><dt>Weak learner</dt><dd>A model only slightly better than guessing, such as a shallow tree, used as a building block in boosting.</dd></div>
+        </dl>
+      </details>
+      <div class="section-foot"><button class="done-btn" type="button">Mark as understood</button></div>
+    </section>
+
+    <footer>Built as one offline file. Every model on this page (trees, forests, boosting) is implemented from scratch in plain JavaScript inside this file, so you can open the source and read the algorithms themselves.</footer>
+  </main>
+</div>
+
+<!-- Shared by every guide: seeded randomness (Rand), ML basics (Core), helpers, Viz, the App shell and the quiz. -->
+<script src="shared/rand.js"></script>
+<script src="shared/ml-core.js"></script>
+<script src="shared/guide.js"></script>
+
+<!-- ======================================================================
+     ENGINE: pure, DOM-free machine-learning code (Engine, Data; uses Rand and Core from shared/).
+     Kept in its own tagged block so tests/engine.test.js can load it in Node.
+     ====================================================================== -->
+<script id="engine">
+'use strict';
+
+
+/* ---------- Engine: CART trees, random forests, gradient boosting, metrics ---------- */
+const Engine = (() => {
+  const EPS = 1e-12;
+
+  const { sum, mean, accuracy, meanSquaredError, trainTestSplit } = Core;
+  function argmax(arr) { let best = 0; for (let i = 1; i < arr.length; i++) if (arr[i] > arr[best]) best = i; return best; }
+
+  /** Count labels 0..k-1. If k is omitted it is inferred from the largest label. */
+  function classCounts(labels, nClasses) {
+    let k = nClasses;
+    if (k == null) { k = 0; for (const l of labels) if (l + 1 > k) k = l + 1; }
+    const counts = new Array(k).fill(0);
+    for (const l of labels) counts[l]++;
+    return counts;
+  }
+  function giniFromCounts(counts, n = sum(counts)) {
+    if (n === 0) return 0;
+    let s = 0;
+    for (const c of counts) { const p = c / n; s += p * p; }
+    return 1 - s;
+  }
+  function entropyFromCounts(counts, n = sum(counts)) {
+    if (n === 0) return 0;
+    let h = 0;
+    for (const c of counts) if (c > 0) { const p = c / n; h -= p * Math.log2(p); }
+    return h;
+  }
+  const gini = labels => giniFromCounts(classCounts(labels));
+  const entropy = labels => entropyFromCounts(classCounts(labels));
+  function mse(values) {
+    if (!values.length) return 0;
+    const m = mean(values);
+    let s = 0;
+    for (const v of values) s += (v - m) ** 2;
+    return s / values.length;
+  }
+  const impurityFromCounts = (counts, n, criterion) =>
+    criterion === 'entropy' ? entropyFromCounts(counts, n) : giniFromCounts(counts, n);
+  // Variance from running sums: E[y^2] - E[y]^2, clamped against tiny negative float error.
+  const varianceFromSums = (s, sq, n) => (n ? Math.max(0, sq / n - (s / n) ** 2) : 0);
+
+  /**
+   * Exhaustive search for the best axis-aligned split of the rows in `indices`.
+   * Sorts once per feature, then sweeps left to right updating class counts
+   * (or running sums for regression) so each candidate threshold costs O(1).
+   * Thresholds sit halfway between consecutive distinct values; rows with
+   * x <= threshold go left. Returns null when no valid split exists.
+   */
+  function bestSplit(X, y, opts = {}) {
+    const criterion = opts.criterion ?? 'gini';
+    const isRegression = criterion === 'mse';
+    const idx = opts.indices ?? Rand.range(y.length);
+    const n = idx.length;
+    const minLeaf = Math.max(1, opts.minSamplesLeaf ?? 1);
+    if (n === 0 || n < 2 * minLeaf) return null;
+    const features = opts.features ?? Rand.range(X[idx[0]].length);
+    const K = isRegression ? 0 : (opts.nClasses ?? classCounts(idx.map(i => y[i])).length);
+
+    let totalCounts = null, totalSum = 0, totalSq = 0, parent;
+    if (isRegression) {
+      for (const i of idx) { totalSum += y[i]; totalSq += y[i] * y[i]; }
+      parent = varianceFromSums(totalSum, totalSq, n);
+    } else {
+      totalCounts = new Array(K).fill(0);
+      for (const i of idx) totalCounts[y[i]]++;
+      parent = impurityFromCounts(totalCounts, n, criterion);
+    }
+
+    let best = null;
+    for (const f of features) {
+      const order = idx.slice().sort((a, b) => X[a][f] - X[b][f]);
+      const left = isRegression ? null : new Array(K).fill(0);
+      const right = isRegression ? null : totalCounts.slice();
+      let lSum = 0, lSq = 0;
+      for (let i = 0; i < n - 1; i++) {
+        const s = order[i], v = y[s];
+        if (isRegression) { lSum += v; lSq += v * v; } else { left[v]++; right[v]--; }
+        const nL = i + 1, nR = n - nL;
+        const xa = X[s][f], xb = X[order[i + 1]][f];
+        if (xa === xb || nL < minLeaf || nR < minLeaf) continue;
+        const iL = isRegression ? varianceFromSums(lSum, lSq, nL) : impurityFromCounts(left, nL, criterion);
+        const iR = isRegression ? varianceFromSums(totalSum - lSum, totalSq - lSq, nR) : impurityFromCounts(right, nR, criterion);
+        const weighted = (nL * iL + nR * iR) / n;
+        if (!best || weighted < best.impurity - EPS) {
+          best = { feature: f, threshold: (xa + xb) / 2, impurity: weighted, leftImpurity: iL, rightImpurity: iR, nLeft: nL, nRight: nR };
+        }
+      }
+    }
+    if (best) { best.parentImpurity = parent; best.gain = parent - best.impurity; }
+    return best;
+  }
+
+  function resolveMaxFeatures(maxFeatures, d) {
+    if (maxFeatures == null || maxFeatures === 'all') return d;
+    if (maxFeatures === 'sqrt') return Math.max(1, Math.floor(Math.sqrt(d)));
+    if (maxFeatures === 'log2') return Math.max(1, Math.floor(Math.log2(d)));
+    if (typeof maxFeatures === 'number' && maxFeatures > 0) {
+      return Math.min(d, maxFeatures < 1 ? Math.max(1, Math.round(maxFeatures * d)) : Math.floor(maxFeatures));
+    }
+    throw new Error(`Unknown maxFeatures: ${maxFeatures}`);
+  }
+
+  /** A CART decision tree for classification (gini/entropy) or regression (mse). */
+  class DecisionTree {
+    constructor(opts = {}) {
+      this.task = opts.task ?? (opts.criterion === 'mse' ? 'regression' : 'classification');
+      this.criterion = opts.criterion ?? (this.task === 'regression' ? 'mse' : 'gini');
+      if (this.task === 'regression' && this.criterion !== 'mse') throw new Error('Regression trees use the "mse" criterion');
+      if (this.task === 'classification' && !['gini', 'entropy'].includes(this.criterion)) throw new Error(`Unknown classification criterion: ${this.criterion}`);
+      this.maxDepth = opts.maxDepth ?? Infinity;
+      this.minSamplesSplit = Math.max(2, opts.minSamplesSplit ?? 2);
+      this.minSamplesLeaf = Math.max(1, opts.minSamplesLeaf ?? 1);
+      this.maxFeatures = opts.maxFeatures ?? null;
+      this.nClasses = opts.nClasses ?? null;
+      this.rng = opts.rng ?? Math.random;
+      this.root = null;
+    }
+    get isRegression() { return this.task === 'regression'; }
+
+    fit(X, y, indices) {
+      const idx = indices ?? Rand.range(y.length);
+      if (!idx.length) throw new Error('Cannot fit a tree on zero samples');
+      this.nFeatures = X[idx[0]].length;
+      if (!this.isRegression) this.nClasses = Math.max(this.nClasses ?? 0, classCounts(idx.map(i => y[i])).length);
+      this._nextId = 0;
+      this.root = this._grow(X, y, idx, 0);
+      return this;
+    }
+    _makeLeaf(y, idx, depth) {
+      const node = { id: this._nextId++, depth, n: idx.length, isLeaf: true, feature: null, threshold: null, left: null, right: null };
+      const values = idx.map(i => y[i]);
+      if (this.isRegression) {
+        node.value = mean(values);
+        node.impurity = mse(values);
+      } else {
+        node.counts = classCounts(values, this.nClasses);
+        node.value = argmax(node.counts);
+        node.impurity = impurityFromCounts(node.counts, idx.length, this.criterion);
+      }
+      return node;
+    }
+    _featureSubset() {
+      const k = resolveMaxFeatures(this.maxFeatures, this.nFeatures);
+      return k >= this.nFeatures ? Rand.range(this.nFeatures) : Rand.sampleWithoutReplacement(this.nFeatures, k, this.rng);
+    }
+    _grow(X, y, idx, depth) {
+      const node = this._makeLeaf(y, idx, depth);
+      if (depth >= this.maxDepth || idx.length < this.minSamplesSplit || node.impurity <= EPS) return node;
+      const base = { indices: idx, criterion: this.criterion, minSamplesLeaf: this.minSamplesLeaf, nClasses: this.nClasses };
+      let split = bestSplit(X, y, { ...base, features: this._featureSubset() });
+      // A random feature subset may contain only constant features: fall back to all features instead of stopping.
+      if (!split && resolveMaxFeatures(this.maxFeatures, this.nFeatures) < this.nFeatures) split = bestSplit(X, y, base);
+      if (!split) return node;
+      const L = [], R = [];
+      for (const i of idx) (X[i][split.feature] <= split.threshold ? L : R).push(i);
+      Object.assign(node, { isLeaf: false, feature: split.feature, threshold: split.threshold, gain: split.gain });
+      node.left = this._grow(X, y, L, depth + 1);
+      node.right = this._grow(X, y, R, depth + 1);
+      return node;
+    }
+
+    leafFor(x) {
+      let n = this.root;
+      while (!n.isLeaf) n = x[n.feature] <= n.threshold ? n.left : n.right;
+      return n;
+    }
+    decisionPath(x) {
+      const path = [this.root];
+      let n = this.root;
+      while (!n.isLeaf) { n = x[n.feature] <= n.threshold ? n.left : n.right; path.push(n); }
+      return path;
+    }
+    predictOne(x) { return this.leafFor(x).value; }
+    predict(X) { return X.map(x => this.predictOne(x)); }
+    /** Class proportions in the leaf x falls into (classification only). */
+    predictProba(x) {
+      if (this.isRegression) throw new Error('predictProba is only defined for classification trees');
+      const leaf = this.leafFor(x);
+      return leaf.counts.map(c => c / leaf.n);
+    }
+    nodes() {
+      const out = [];
+      (function walk(n) { out.push(n); if (!n.isLeaf) { walk(n.left); walk(n.right); } })(this.root);
+      return out;
+    }
+    leaves() { return this.nodes().filter(n => n.isLeaf); }
+    depth() { return Math.max(...this.leaves().map(l => l.depth)); }
+    /** Map node id -> axis-aligned box (one [lo, hi] per feature) that the node is responsible for. */
+    nodeBoxes(bounds) {
+      const boxes = new Map();
+      (function walk(n, box) {
+        boxes.set(n.id, box);
+        if (n.isLeaf) return;
+        const l = box.map(b => b.slice()), r = box.map(b => b.slice());
+        l[n.feature][1] = Math.min(l[n.feature][1], n.threshold);
+        r[n.feature][0] = Math.max(r[n.feature][0], n.threshold);
+        walk(n.left, l);
+        walk(n.right, r);
+      })(this.root, bounds.map(b => b.slice()));
+      return boxes;
+    }
+    /** Total weighted impurity decrease per feature, normalised to sum to 1. */
+    featureImportances() {
+      const imp = new Array(this.nFeatures).fill(0);
+      for (const n of this.nodes()) {
+        if (!n.isLeaf) imp[n.feature] += n.n * n.impurity - n.left.n * n.left.impurity - n.right.n * n.right.impurity;
+      }
+      const total = sum(imp);
+      return total > 0 ? imp.map(v => v / total) : imp;
+    }
+  }
+
+  /** Bagged trees with per-split feature subsampling. Classification uses hard majority voting. */
+  class RandomForest {
+    constructor(opts = {}) {
+      this.nTrees = opts.nTrees ?? 100;
+      this.task = opts.task ?? 'classification';
+      this.treeOpts = {
+        task: this.task,
+        criterion: opts.criterion,
+        maxDepth: opts.maxDepth,
+        minSamplesLeaf: opts.minSamplesLeaf,
+        maxFeatures: opts.maxFeatures !== undefined ? opts.maxFeatures : (this.task === 'classification' ? 'sqrt' : null),
+      };
+      this.bootstrap = opts.bootstrap ?? true;
+      this.seed = opts.seed ?? 1;
+    }
+    fit(X, y) {
+      const rng = Rand.createRng(this.seed);
+      const n = y.length;
+      this.nClasses = this.task === 'classification' ? classCounts(y).length : 0;
+      this.trees = [];
+      this.bags = [];
+      for (let t = 0; t < this.nTrees; t++) {
+        const bag = this.bootstrap ? Rand.bootstrap(n, rng) : { indices: Rand.range(n), oob: [] };
+        const tree = new DecisionTree({ ...this.treeOpts, nClasses: this.nClasses || null, rng }).fit(X, y, bag.indices);
+        this.trees.push(tree);
+        this.bags.push(bag);
+      }
+      return this;
+    }
+    /** Number of trees to use: the first k (lets the UI show a forest "growing"). */
+    _k(k) { return Math.min(this.trees.length, k ?? this.trees.length); }
+    votes(x, k) {
+      const v = new Array(this.nClasses).fill(0);
+      for (let t = 0; t < this._k(k); t++) v[this.trees[t].predictOne(x)]++;
+      return v;
+    }
+    predictProba(x, k) { const m = this._k(k); return this.votes(x, k).map(c => c / m); }
+    predictOne(x, k) {
+      const m = this._k(k);
+      if (this.task === 'regression') {
+        let s = 0;
+        for (let t = 0; t < m; t++) s += this.trees[t].predictOne(x);
+        return s / m;
+      }
+      return argmax(this.votes(x, k));
+    }
+    predict(X, k) { return X.map(x => this.predictOne(x, k)); }
+    /** Score each training row using only the trees that never saw it. Accuracy (classification) or MSE (regression). */
+    oobScore(X, y, k) {
+      const m = this._k(k), n = y.length;
+      const cls = this.task === 'classification';
+      const cnt = new Array(n).fill(0), sums = new Array(n).fill(0);
+      const votes = cls ? Array.from({ length: n }, () => new Array(this.nClasses).fill(0)) : null;
+      for (let t = 0; t < m; t++) {
+        for (const i of this.bags[t].oob) {
+          const p = this.trees[t].predictOne(X[i]);
+          cnt[i]++;
+          if (cls) votes[i][p]++; else sums[i] += p;
+        }
+      }
+      const scored = Rand.range(n).filter(i => cnt[i] > 0);
+      if (!scored.length) return { score: null, n: 0 };
+      if (cls) return { score: scored.filter(i => argmax(votes[i]) === y[i]).length / scored.length, n: scored.length };
+      return { score: mean(scored.map(i => (sums[i] / cnt[i] - y[i]) ** 2)), n: scored.length };
+    }
+    featureImportances() {
+      const d = this.trees[0].nFeatures, acc = new Array(d).fill(0);
+      for (const t of this.trees) t.featureImportances().forEach((v, i) => { acc[i] += v; });
+      return acc.map(v => v / this.trees.length);
+    }
+  }
+
+  /** Gradient boosting for regression with squared loss: each tree fits the current residuals. */
+  class GradientBoosting {
+    constructor(opts = {}) {
+      this.nEstimators = opts.nEstimators ?? 100;
+      this.learningRate = opts.learningRate ?? 0.1;
+      this.maxDepth = opts.maxDepth ?? 3;
+      this.minSamplesLeaf = opts.minSamplesLeaf ?? 1;
+    }
+    /** Start from the constant model (the mean). Call step() to add trees one at a time. */
+    init(X, y) {
+      if (!y.length) throw new Error('Cannot boost on zero samples');
+      this.X = X; this.y = y;
+      this.base = mean(y);
+      this.stages = [];
+      this.trainPred = y.map(() => this.base);
+      return this;
+    }
+    residuals() { return this.y.map((v, i) => v - this.trainPred[i]); }
+    step() {
+      const tree = new DecisionTree({ task: 'regression', maxDepth: this.maxDepth, minSamplesLeaf: this.minSamplesLeaf }).fit(this.X, this.residuals());
+      const stage = { tree, learningRate: this.learningRate };
+      this.stages.push(stage);
+      this.trainPred = this.trainPred.map((p, i) => p + stage.learningRate * tree.predictOne(this.X[i]));
+      return stage;
+    }
+    fit(X, y) {
+      this.init(X, y);
+      for (let m = 0; m < this.nEstimators; m++) this.step();
+      return this;
+    }
+    /** Prediction using only the first m stages (defaults to all). */
+    predictOne(x, m = this.stages.length) {
+      let p = this.base;
+      const k = Math.min(m, this.stages.length);
+      for (let s = 0; s < k; s++) p += this.stages[s].learningRate * this.stages[s].tree.predictOne(x);
+      return p;
+    }
+    predict(X, m) { return X.map(x => this.predictOne(x, m)); }
+  }
+
+  /* ---------- Feature importance (metrics and splitting come from Core) ---------- */
+  /**
+   * How much worse does the model get when one feature's column is shuffled
+   * (which breaks its link to the target)? Higher = more important.
+   * `predict` maps an array of rows to an array of predictions.
+   */
+  function permutationImportance(predict, X, y, { metric = 'mse', repeats = 5, rng = Math.random } = {}) {
+    const score = rows => (metric === 'accuracy' ? accuracy(y, predict(rows)) : meanSquaredError(y, predict(rows)));
+    const base = score(X);
+    const d = X[0].length;
+    const out = [];
+    for (let f = 0; f < d; f++) {
+      let total = 0;
+      for (let r = 0; r < repeats; r++) {
+        const col = Rand.shuffle(X.map(row => row[f]), rng);
+        const permuted = X.map((row, i) => { const c = row.slice(); c[f] = col[i]; return c; });
+        const s = score(permuted);
+        total += metric === 'accuracy' ? base - s : s - base;
+      }
+      out.push(total / repeats);
+    }
+    return out;
+  }
+
+  return {
+    classCounts, giniFromCounts, entropyFromCounts, gini, entropy, mse, mean, argmax,
+    bestSplit, resolveMaxFeatures, DecisionTree, RandomForest, GradientBoosting,
+    accuracy, meanSquaredError, trainTestSplit, permutationImportance,
+  };
+})();
+
+/* ---------- Data: the 2D toy datasets come from Core; regression datasets are specific to this guide ---------- */
+const Data = (() => {
+  const { createRng, gaussian } = Rand;
+
+  /** The smooth curve behind the 1D regression data. */
+  const trueCurve = x => 0.45 + 0.3 * Math.sin(5.5 * x) + 0.1 * x;
+  function regression1D({ n = 60, seed = 1, noise = 0.07 } = {}) {
+    const rng = createRng(seed), X = [], y = [];
+    for (let i = 0; i < n; i++) {
+      const x = rng();
+      X.push([x]);
+      y.push(trueCurve(x) + gaussian(rng) * noise);
+    }
+    return { X, y };
+  }
+  /** Synthetic house prices: size, location and age matter; the last feature is pure noise. */
+  function houses({ n = 400, seed = 1 } = {}) {
+    const rng = createRng(seed), X = [], y = [];
+    for (let i = 0; i < n; i++) {
+      const size = rng(), location = rng(), age = rng(), noise = rng();
+      X.push([size, location, age, noise]);
+      y.push(2.5 * size + 1.6 * location - 0.9 * age + 0.5 * size * location + gaussian(rng) * 0.15);
+    }
+    return { X, y, featureNames: ['Size', 'Location', 'Age', 'Random noise'] };
+  }
+  return { ...Core.datasets, trueCurve, regression1D, houses };
+})();
+</script>
+
+<!-- ======================================================================
+     APP: tree drawings (TreeViz), this guide's App instance and the section controllers.
+     ====================================================================== -->
+<script>
+'use strict';
+
+/* ---------- TreeViz: drawings specific to trees (shared plots live in Viz, shared/guide.js) ---------- */
+const TreeViz = (() => {
+  /** Draw each split of a 2D tree as a line segment inside its node's box; optionally outline one node's region. */
+  function drawPartitions(f, tree, { highlightId = null, alpha = 0.5 } = {}) {
+    const { ctx, colors: c } = f;
+    const boxes = tree.nodeBoxes([[f.x[0], f.x[1]], [f.y[0], f.y[1]]]);
+    ctx.save();
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = Viz.rgba(c.ink, alpha);
+    for (const n of tree.nodes()) {
+      if (n.isLeaf) continue;
+      const b = boxes.get(n.id);
+      ctx.beginPath();
+      if (n.feature === 0) { ctx.moveTo(f.sx(n.threshold), f.sy(b[1][0])); ctx.lineTo(f.sx(n.threshold), f.sy(b[1][1])); }
+      else { ctx.moveTo(f.sx(b[0][0]), f.sy(n.threshold)); ctx.lineTo(f.sx(b[0][1]), f.sy(n.threshold)); }
+      ctx.stroke();
+    }
+    if (highlightId != null && boxes.has(highlightId)) {
+      const b = boxes.get(highlightId);
+      const x0 = f.sx(b[0][0]), x1 = f.sx(b[0][1]), y0 = f.sy(b[1][1]), y1 = f.sy(b[1][0]);
+      ctx.fillStyle = Viz.rgba(c.accent, 0.14);
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.lineWidth = 2.5; ctx.strokeStyle = c.accent;
+      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Render a binary tree into an <svg>. Display nodes look like
+   * { id, title, sub, cls, tip, children: [left, right] | null }.
+   * Leaves are spaced evenly; each parent is centred over its children.
+   * Big trees switch to a compact mode (small boxes, details in tooltips).
+   */
+  function renderTree(svg, root, opts = {}) {
+    const { highlight = new Set(), dimOthers = false, allEdges = false, depthGuides = false, depthGuidesOn = false,
+      edgeLabels = ['yes', 'no'], onHover = null, compact: forceCompact } = opts;
+    const placed = [];
+    let leafX = 0, maxDepth = 0;
+    (function lay(n, d) {
+      const node = { src: n, d };
+      maxDepth = Math.max(maxDepth, d);
+      if (n.children) {
+        node.kids = n.children.map(ch => lay(ch, d + 1));
+        node.x = (node.kids[0].x + node.kids[node.kids.length - 1].x) / 2;
+      } else node.x = leafX++;
+      placed.push(node);
+      return node;
+    })(root, 0);
+
+    const compact = forceCompact ?? leafX > 12;
+    const W = compact ? 16 : 134, H = compact ? 16 : 48, GX = compact ? 8 : 14, GY = compact ? 30 : 56;
+    const left = depthGuides ? 66 : 6, top = 6;
+    const width = left + leafX * (W + GX) - GX + 6;
+    const height = top * 2 + (maxDepth + 1) * H + maxDepth * GY;
+    const cx = n => left + n.x * (W + GX) + W / 2;
+    const ty = n => top + n.d * (H + GY);
+    const on = id => highlight.has(id);
+    const parts = [];
+
+    if (depthGuides) {
+      for (let d = 0; d <= maxDepth; d++) {
+        const yMid = top + d * (H + GY) + H / 2, k = depthGuidesOn ? ' on' : '';
+        parts.push(`<line class="t-guide${k}" x1="0" x2="${width}" y1="${yMid}" y2="${yMid}"/><text class="t-glabel${k}" x="2" y="${yMid - 6}">depth ${d}</text>`);
+      }
+    }
+    for (const n of placed) {
+      if (!n.kids) continue;
+      n.kids.forEach((k, i) => {
+        const x1 = cx(n), y1 = ty(n) + H, x2 = cx(k), y2 = ty(k), my = (y1 + y2) / 2;
+        const lit = allEdges || (on(n.src.id) && on(k.src.id));
+        parts.push(`<path class="t-edge${lit ? ' on' : ''}" d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}"/>`);
+        if (!compact && edgeLabels) {
+          const lx = x1 + (x2 - x1) * 0.3 + (i ? 7 : -7);
+          parts.push(`<text class="t-elabel" x="${lx}" y="${y1 + GY * 0.42}" text-anchor="${i ? 'start' : 'end'}">${esc(edgeLabels[i])}</text>`);
+        }
+      });
+    }
+    for (const n of placed) {
+      const s = n.src, lit = on(s.id), dim = dimOthers && highlight.size > 0 && !lit;
+      const cls = `t-node ${s.children ? 'split' : 'leaf'} ${s.cls ?? ''}${lit ? ' on' : ''}${dim ? ' dim' : ''}`;
+      const tip = `<title>${esc(s.title)}${s.sub ? ` · ${esc(s.sub)}` : ''}${s.tip ? `\n${esc(s.tip)}` : ''}</title>`;
+      const x = cx(n) - W / 2, y = ty(n);
+      const body = compact
+        ? `<rect width="${W}" height="${H}" rx="${s.children ? 3 : 8}"/>`
+        : `<rect width="${W}" height="${H}" rx="9"/><text class="t-title" x="${W / 2}" y="${s.sub ? 20 : 29}" text-anchor="middle">${esc(s.title)}</text>${s.sub ? `<text class="t-sub" x="${W / 2}" y="37" text-anchor="middle">${esc(s.sub)}</text>` : ''}`;
+      parts.push(`<g class="${cls}" data-id="${esc(s.id)}" transform="translate(${x},${y})">${tip}${body}</g>`);
+    }
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    // Never shrink below ~60% so labels stay readable; .tree-box scrolls sideways instead.
+    svg.style.maxWidth = `${Math.round(width * 1.1)}px`;
+    svg.style.minWidth = `${Math.round(width * 0.6)}px`;
+    svg.innerHTML = parts.join('');
+
+    svg._hoverId = null;
+    svg.onmouseover = onHover ? e => {
+      const g = e.target.closest ? e.target.closest('.t-node') : null;
+      const id = g ? g.dataset.id : null;
+      if (id !== svg._hoverId) { svg._hoverId = id; onHover(id); }
+    } : null;
+    svg.onmouseleave = onHover ? () => { svg._hoverId = null; onHover(null); } : null;
+  }
+  /** Toggle the "on" class for nodes whose id (as a string) is in `ids`, without re-rendering. */
+  function markTree(svg, ids) {
+    $$('.t-node', svg).forEach(g => g.classList.toggle('on', ids.has(g.dataset.id)));
+  }
+  /** Convert an Engine tree node into the display format used by renderTree. */
+  function fromEngineTree(node, { featureNames = ['x₁', 'x₂'], classNames = ['Blue', 'Orange'], criterion = 'gini' } = {}) {
+    const impDigits = criterion === 'mse' ? 3 : 2;
+    const walk = n => {
+      const sub = `n=${n.n} · ${criterion} ${n.impurity.toFixed(impDigits)}`;
+      if (!n.isLeaf) return { id: n.id, title: `${featureNames[n.feature]} ≤ ${n.threshold.toFixed(2)}`, sub, cls: 'split', children: [walk(n.left), walk(n.right)] };
+      if (n.counts) return { id: n.id, title: classNames[n.value], sub, cls: `c${n.value}`, tip: n.counts.map((c, i) => `${classNames[i]}: ${c}`).join(', '), children: null };
+      return { id: n.id, title: `ŷ = ${n.value.toFixed(2)}`, sub, cls: 'reg', children: null };
+    };
+    return walk(node);
+  }
+
+  return { drawPartitions, renderTree, markTree, fromEngineTree };
+})();
+
+const App = createApp({ progressKey: 'trees.progress', quizKey: 'trees.quizBest' });
+
+
+/* ======================================================================
+   SECTION CONTROLLERS: one init function per section.
+   ====================================================================== */
+const CLASS_NAMES = ['Blue', 'Orange'];
+const FEATURE_NAMES = ['x₁', 'x₂'];
+
+/* ---------- Shared: the hand-written loan tree used by sections 01 and 02 ---------- */
+const LOAN_TREE = {
+  id: 'root', title: 'Credit score ≤ 620?', sub: 'credit history', cond: 'credit ≤ 620', neg: 'credit > 620',
+  test: a => a.credit <= 620, show: a => `score ${a.credit}`,
+  yes: {
+    id: 'low-credit', title: 'Income ≤ $60k?', sub: 'ability to repay', cond: 'income ≤ $60k', neg: 'income > $60k',
+    test: a => a.income <= 60, show: a => `$${a.income}k`,
+    yes: { id: 'reject-1', leaf: 'Reject' },
+    no: {
+      id: 'low-credit-ok-income', title: 'Debt ratio ≤ 0.35?', sub: 'existing debt', cond: 'debt ≤ 0.35', neg: 'debt > 0.35',
+      test: a => a.debt <= 0.35, show: a => `ratio ${a.debt.toFixed(2)}`,
+      yes: { id: 'approve-1', leaf: 'Approve' },
+      no: { id: 'reject-2', leaf: 'Reject' },
+    },
+  },
+  no: {
+    id: 'good-credit', title: 'Debt ratio ≤ 0.45?', sub: 'existing debt', cond: 'debt ≤ 0.45', neg: 'debt > 0.45',
+    test: a => a.debt <= 0.45, show: a => `ratio ${a.debt.toFixed(2)}`,
+    yes: { id: 'approve-2', leaf: 'Approve' },
+    no: {
+      id: 'good-credit-high-debt', title: 'Income ≤ $90k?', sub: 'ability to repay', cond: 'income ≤ $90k', neg: 'income > $90k',
+      test: a => a.income <= 90, show: a => `$${a.income}k`,
+      yes: { id: 'reject-3', leaf: 'Reject' },
+      no: { id: 'approve-3', leaf: 'Approve' },
+    },
+  },
+};
+const Loan = {
+  display(n = LOAN_TREE) {
+    if (n.leaf) return { id: n.id, title: n.leaf, sub: 'decision', cls: n.leaf === 'Approve' ? 'yes' : 'no', children: null };
+    return { id: n.id, title: n.title, sub: n.sub, cls: 'split', children: [Loan.display(n.yes), Loan.display(n.no)] };
+  },
+  /** Every node in the subtree rooted at n (pre-order). */
+  nodes(n = LOAN_TREE) { return n.leaf ? [n] : [n, ...Loan.nodes(n.yes), ...Loan.nodes(n.no)]; },
+  find(id) { return Loan.nodes().find(n => n.id === id); },
+  /** Follow an applicant down the tree, recording each question and answer. */
+  path(applicant) {
+    const steps = [];
+    let n = LOAN_TREE;
+    while (!n.leaf) { const answer = n.test(applicant); steps.push({ node: n, answer }); n = answer ? n.yes : n.no; }
+    return { steps, leaf: n };
+  },
+  /** One IF ... THEN rule per leaf. */
+  rules() {
+    const out = [];
+    (function walk(n, conds, ids) {
+      const here = [...ids, n.id];
+      if (n.leaf) { out.push({ conds, leaf: n.leaf, ids: here }); return; }
+      walk(n.yes, [...conds, n.cond], here);
+      walk(n.no, [...conds, n.neg], here);
+    })(LOAN_TREE, [], []);
+    return out;
+  },
+};
+
+/* ---------- 01 Intuition ---------- */
+function initIntuition() {
+  const svg = $('#int-tree'), decisionEl = $('#int-decision'), pathEl = $('#int-path');
+  const display = Loan.display();
+  const credit = bindRange('int-credit', v => v, render);
+  const income = bindRange('int-income', v => `$${v}k`, render);
+  const debt = bindRange('int-debt', v => v.toFixed(2), render);
+  $('#int-random').addEventListener('click', () => {
+    credit.value = 450 + Math.round(Math.random() * 80) * 5;
+    income.value = 10 + Math.floor(Math.random() * 141);
+    debt.value = Math.round(Math.random() * 80) / 100;
+    render();
+  });
+  function render() {
+    const applicant = { credit: credit.value, income: income.value, debt: debt.value };
+    const { steps, leaf } = Loan.path(applicant);
+    TreeViz.renderTree(svg, display, { highlight: new Set([...steps.map(s => s.node.id), leaf.id]) });
+    decisionEl.textContent = leaf.leaf;
+    decisionEl.className = `decision ${leaf.leaf === 'Approve' ? 'yes' : 'no'}`;
+    pathEl.innerHTML = steps.map(s =>
+      `<li>${esc(s.node.title)} <span class="muted">(${esc(s.node.show(applicant))})</span> → <b>${s.answer ? 'Yes' : 'No'}</b></li>`).join('')
+      + `<li class="end">Decision: ${esc(leaf.leaf)}</li>`;
+  }
+  render();
+}
+
+/* ---------- 02 Anatomy ---------- */
+function initAnatomy() {
+  const svg = $('#ana-tree'), def = $('#ana-def'), chips = $('#ana-terms'), rulesEl = $('#ana-rules');
+  const display = Loan.display();
+  const all = Loan.nodes();
+  const splitIds = all.filter(n => !n.leaf).map(n => n.id);
+  const leafIds = all.filter(n => n.leaf).map(n => n.id);
+  const TERMS = {
+    root: {
+      name: 'Root node', view: { highlight: ['root'] },
+      text: 'The first question, asked of every input. Training chooses it first, so it is usually the single most useful split in the whole dataset.',
+      fact: 'Here: "Credit score ≤ 620?"',
+    },
+    internal: {
+      name: 'Decision (internal) nodes', view: { highlight: splitIds, dimOthers: true },
+      text: 'Any node that asks a question and has two children. The root is one of them.',
+      fact: `This tree has ${splitIds.length} decision nodes.`,
+    },
+    branch: {
+      name: 'Branches (edges)', view: { allEdges: true },
+      text: 'The answers that connect a node to its children. By convention the left branch means "yes, the condition is true" and the right branch means "no".',
+      fact: 'Every decision node has exactly two branches: this is a binary tree, like the CART trees used by scikit-learn.',
+    },
+    leaf: {
+      name: 'Leaves (terminal nodes)', view: { highlight: leafIds, dimOthers: true },
+      text: 'Where the questions stop and a prediction is made. In classification a leaf predicts the most common class among the training points that reached it; in regression, their average.',
+      fact: `This tree has ${leafIds.length} leaves, so it reaches ${leafIds.length} differently-reasoned answers.`,
+    },
+    depth: {
+      name: 'Depth', view: { highlight: ['root', 'good-credit', 'good-credit-high-debt', 'reject-3'], depthGuidesOn: true },
+      text: 'The number of questions between the root and a node. The depth of the tree is its longest path. Depth is the main dial for how complex a tree can get.',
+      fact: 'This tree has depth 3. The highlighted path is one of its longest.',
+    },
+    subtree: {
+      name: 'Subtree', view: { highlight: Loan.nodes(Loan.find('good-credit')).map(n => n.id), dimOthers: true },
+      text: 'Any node together with everything below it. A subtree is a complete tree in its own right, which is why trees are built recursively: choose the root\'s split, then build each subtree the same way.',
+      fact: 'Highlighted: the subtree that handles applicants with good credit.',
+    },
+  };
+  const rules = Loan.rules();
+  rulesEl.innerHTML = rules.map((r, i) =>
+    `<li data-rule="${i}">IF ${esc(r.conds.join(' AND '))} → <span class="${r.leaf === 'Approve' ? 'yes' : 'no'}">${esc(r.leaf)}</span></li>`).join('');
+
+  const show = view => TreeViz.renderTree(svg, display, {
+    depthGuides: true, highlight: new Set(view.highlight ?? []), dimOthers: !!view.dimOthers,
+    allEdges: !!view.allEdges, depthGuidesOn: !!view.depthGuidesOn,
+  });
+  const clearSelection = () => {
+    $$('.chip', chips).forEach(c => c.classList.remove('on'));
+    $$('li', rulesEl).forEach(li => li.classList.remove('on'));
+  };
+  function selectTerm(key) {
+    clearSelection();
+    $(`.chip[data-term="${key}"]`, chips).classList.add('on');
+    const t = TERMS[key];
+    def.innerHTML = `<h4>${esc(t.name)}</h4><p>${esc(t.text)}</p><p class="muted small">${esc(t.fact)}</p>`;
+    show(t.view);
+  }
+  function selectRule(i) {
+    clearSelection();
+    rulesEl.children[i].classList.add('on');
+    const r = rules[i];
+    def.innerHTML = `<h4>Rule ${i + 1} of ${rules.length}</h4><p>Every applicant with ${esc(r.conds.join(' and '))} ends up in this leaf: <b>${esc(r.leaf)}</b>.</p>`
+      + `<p class="muted small">A leaf at depth ${r.conds.length} needs ${r.conds.length} conditions. Reading a rule back is the same as following the path from the root.</p>`;
+    show({ highlight: r.ids, dimOthers: true });
+  }
+  chips.addEventListener('click', e => { const b = e.target.closest('[data-term]'); if (b) selectTerm(b.dataset.term); });
+  rulesEl.addEventListener('click', e => { const li = e.target.closest('[data-rule]'); if (li) selectRule(Number(li.dataset.rule)); });
+  selectTerm('root');
+}
+
+/* ---------- 03 Choosing a split ---------- */
+function initSplits() {
+  const { X, y } = Data.blobs({ n: 40, seed: 11, spread: 0.15 });
+  const canvas = $('#spl-canvas');
+  let t = 0.3, anim = null;
+  const stopAnim = () => { if (anim) cancelAnimationFrame(anim); anim = null; };
+  const feature = bindSeg('spl-feature', () => { stopAnim(); canvas.classList.toggle('horizontal', feature.value === '1'); render(); });
+  const criterion = bindSeg('spl-criterion', () => render());
+  const thr = bindRange('spl-threshold', v => v.toFixed(2), v => { stopAnim(); t = v; render(); });
+  const pSlider = bindRange('spl-p', p => `${Math.round(p * 100)}%: Gini ${fix(Engine.giniFromCounts([1 - p, p], 1))}, entropy ${fix(Engine.entropyFromCounts([1 - p, p], 1))}`, drawCurves);
+
+  const fi = () => Number(feature.value);
+  const critName = () => (criterion.value === 'gini' ? 'Gini' : 'Entropy');
+  const impurity = counts => (criterion.value === 'gini' ? Engine.giniFromCounts(counts) : Engine.entropyFromCounts(counts));
+  /** Class counts and impurities on each side of threshold th for the current feature. */
+  function evaluate(th) {
+    const L = [0, 0], R = [0, 0];
+    X.forEach((x, i) => { (x[fi()] <= th ? L : R)[y[i]]++; });
+    const nL = L[0] + L[1], nR = R[0] + R[1], n = nL + nR;
+    const iL = impurity(L), iR = impurity(R), parent = impurity([L[0] + R[0], L[1] + R[1]]);
+    const weighted = (nL * iL + nR * iR) / n;
+    return { L, R, nL, nR, n, iL, iR, parent, weighted, gain: parent - weighted };
+  }
+  function formula(c, n) {
+    if (!n) return 'empty group → 0';
+    if (criterion.value === 'gini') return `1 − (${c[0]}/${n})² − (${c[1]}/${n})² = ${fix(impurity(c), 3)}`;
+    const terms = c.filter(k => k > 0).map(k => `(${k}/${n})·log₂(${k}/${n})`);
+    return `−${terms.join(' − ')} = ${fix(impurity(c), 3)}`;
+  }
+  function groupHTML(title, c, n, imp) {
+    const blue = n ? (c[0] / n) * 100 : 0;
+    return `<span class="label">${title}</span>`
+      + `<div class="mixbar"><span style="width:${blue}%"></span><span style="width:${n ? 100 - blue : 0}%"></span></div>`
+      + `<div class="small"><b>${n}</b> points: ${c[0]} blue, ${c[1]} orange</div>`
+      + `<div class="small">${critName()} = <b>${fix(imp, 3)}</b></div><div class="formula">${formula(c, n)}</div>`;
+  }
+  /** Weighted impurity at a fine grid of thresholds: the curve the "best split" search walks along. */
+  const sweep = () => Array.from({ length: 193 }, (_, i) => { const th = 0.02 + i * 0.005; return [th, evaluate(th).weighted]; });
+
+  function drawPlot() {
+    const f = Viz.frame(canvas), { ctx, colors: c } = f;
+    const vertical = fi() === 0;
+    ctx.fillStyle = Viz.rgba(c.ink, 0.05);
+    if (vertical) ctx.fillRect(f.pad.l, f.pad.t, f.sx(t) - f.pad.l, f.ih);
+    else ctx.fillRect(f.pad.l, f.sy(t), f.iw, f.h - f.pad.b - f.sy(t));
+    Viz.drawPoints(f, X, y, { r: 5.5 });
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 3;
+    ctx.beginPath();
+    if (vertical) { ctx.moveTo(f.sx(t), f.pad.t); ctx.lineTo(f.sx(t), f.h - f.pad.b); }
+    else { ctx.moveTo(f.pad.l, f.sy(t)); ctx.lineTo(f.w - f.pad.r, f.sy(t)); }
+    ctx.stroke();
+    const hx = vertical ? f.sx(t) : f.pad.l + f.iw / 2, hy = vertical ? f.pad.t + f.ih / 2 : f.sy(t);
+    ctx.beginPath(); ctx.arc(hx, hy, 8, 0, Math.PI * 2);
+    ctx.fillStyle = c.accent; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = c.surface; ctx.stroke();
+    ctx.font = `600 12px ${Viz.FAMILY}`;
+    ctx.fillStyle = c.muted;
+    const name = FEATURE_NAMES[fi()];
+    if (vertical) {
+      const ly = f.h - f.pad.b - 8;
+      ctx.textAlign = 'right'; ctx.fillText(`yes: ${name} ≤ ${fix(t)}`, f.sx(t) - 10, ly);
+      ctx.textAlign = 'left'; ctx.fillText(`no: ${name} > ${fix(t)}`, f.sx(t) + 10, ly);
+    } else {
+      ctx.textAlign = 'right';
+      ctx.fillText(`no: ${name} > ${fix(t)}`, f.w - f.pad.r - 6, f.sy(t) - 8);
+      ctx.fillText(`yes: ${name} ≤ ${fix(t)}`, f.w - f.pad.r - 6, f.sy(t) + 18);
+    }
+  }
+  function render() {
+    const e = evaluate(t), name = FEATURE_NAMES[fi()];
+    const curve = sweep();
+    const maxGain = e.parent - Math.min(...curve.map(p => p[1]));
+    drawPlot();
+    $('#spl-left').innerHTML = groupHTML(`Left · ${name} ≤ ${fix(t)}`, e.L, e.nL, e.iL);
+    $('#spl-right').innerHTML = groupHTML(`Right · ${name} > ${fix(t)}`, e.R, e.nR, e.iR);
+    $('#spl-summary').innerHTML =
+      `<div><span>${critName()} before the split (all ${e.n} points)</span><b>${fix(e.parent, 3)}</b></div>`
+      + `<div><span>Weighted after: ${e.nL}/${e.n} × ${fix(e.iL, 3)} + ${e.nR}/${e.n} × ${fix(e.iR, 3)}</span><b>${fix(e.weighted, 3)}</b></div>`
+      + `<div><span><b>Information gain</b> (before − after)</span><b style="color:var(--accent)">${fix(e.gain, 3)}</b></div>`
+      + `<div class="gain-meter" title="Gain relative to the best possible on this feature"><span style="width:${maxGain > 0 ? clamp((e.gain / maxGain) * 100, 0, 100) : 0}%"></span></div>`;
+    const best = Engine.bestSplit(X, y, { criterion: criterion.value });
+    $('#spl-overall').textContent = `Best over both features: ${FEATURE_NAMES[best.feature]} ≤ ${fix(best.threshold)} (gain ${fix(best.gain, 3)}). A tree's root would use this one.`;
+    const c = Viz.colors(), yMax = criterion.value === 'gini' ? 0.5 : 1;
+    const bestHere = Engine.bestSplit(X, y, { criterion: criterion.value, features: [fi()] });
+    Viz.lineChart($('#spl-chart'), {
+      x: [0, 1], y: [0, yMax], xLabel: `threshold on ${name}`, yFmt: v => v.toFixed(2), xFmt: v => v.toFixed(1),
+      series: [
+        { points: [[0, e.parent], [1, e.parent]], color: c.muted, dash: [5, 5], width: 1.5, label: 'before split' },
+        { points: curve, color: c.accent, label: `${critName()} after split (lower is better)` },
+      ],
+      vline: { x: t, color: c.ink },
+      markers: [{ x: bestHere.threshold, y: bestHere.impurity, color: c.good, r: 6 }, { x: t, y: e.weighted, color: c.accent }],
+    });
+  }
+  function drawCurves() {
+    const c = Viz.colors(), p = pSlider.value;
+    const ps = Array.from({ length: 101 }, (_, i) => i / 100);
+    const g = q => Engine.giniFromCounts([1 - q, q], 1), h = q => Engine.entropyFromCounts([1 - q, q], 1);
+    Viz.lineChart($('#spl-curves'), {
+      x: [0, 1], y: [0, 1], xFmt: v => `${Math.round(v * 100)}%`, yFmt: v => v.toFixed(2), xLabel: 'share of orange in the group',
+      series: [{ points: ps.map(q => [q, g(q)]), color: c.accent, label: 'Gini' }, { points: ps.map(q => [q, h(q)]), color: c.c1, label: 'Entropy' }],
+      vline: { x: p }, markers: [{ x: p, y: g(p), color: c.accent }, { x: p, y: h(p), color: c.c1 }],
+    });
+  }
+
+  let dragging = false;
+  const setFromPointer = e => {
+    const p = Viz.pointerToData(canvas, e);
+    if (!p) return;
+    t = Math.round(clamp(fi() === 0 ? p.x : p.y, 0.02, 0.98) * 100) / 100;
+    thr.value = t;
+    render();
+  };
+  canvas.addEventListener('pointerdown', e => { stopAnim(); dragging = true; canvas.setPointerCapture(e.pointerId); setFromPointer(e); });
+  canvas.addEventListener('pointermove', e => { if (dragging) setFromPointer(e); });
+  const endDrag = () => { dragging = false; };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  $('#spl-best').addEventListener('click', () => {
+    stopAnim();
+    const best = Engine.bestSplit(X, y, { criterion: criterion.value, features: [fi()] });
+    const start = performance.now(), duration = 1500;
+    const tick = now => {
+      const k = Math.min(1, (now - start) / duration);
+      t = k < 1 ? 0.02 + 0.96 * k : best.threshold;
+      thr.value = t;
+      render();
+      anim = k < 1 ? requestAnimationFrame(tick) : null;
+    };
+    anim = requestAnimationFrame(tick);
+  });
+
+  App.onRedraw(() => { render(); drawCurves(); });
+  render();
+  drawCurves();
+}
+
+/* ---------- 04 Growing a tree ---------- */
+function initGrowing() {
+  const canvas = $('#grw-canvas'), svg = $('#grw-tree'), info = $('#grw-node'), datasetEl = $('#grw-dataset');
+  const DEFAULT_INFO = 'Hover a node in the tree below to light up the region it is responsible for.';
+  const MAX = 10;
+  let seed = 1, X = [], y = [], tree = null, hoverId = null;
+  const depth = bindRange('grw-depth', v => (v === 0 ? '0 (just a leaf)' : v), () => refit());
+  const criterion = bindSeg('grw-criterion', () => refit());
+  const addClass = bindSeg('grw-class', () => {});
+
+  function load() {
+    const d = Data.make(datasetEl.value, { n: 120, seed });
+    X = d.X; y = d.y;
+    refit();
+  }
+  function refit() {
+    tree = X.length ? new Engine.DecisionTree({ maxDepth: depth.value, criterion: criterion.value, nClasses: 2 }).fit(X, y) : null;
+    hoverId = null;
+    drawTree(); drawPlot(); drawStats(); describe();
+  }
+  function drawPlot() {
+    const f = Viz.frame(canvas);
+    if (tree) {
+      Viz.drawRegions(f, (a, b) => tree.predictProba([a, b])[1]);
+      TreeViz.drawPartitions(f, tree, { highlightId: hoverId });
+    }
+    Viz.drawPoints(f, X, y);
+    if (!X.length) {
+      f.ctx.fillStyle = f.colors.muted; f.ctx.font = `14px ${Viz.FAMILY}`; f.ctx.textAlign = 'center';
+      f.ctx.fillText('Click anywhere to add points', f.w / 2, f.h / 2);
+    }
+  }
+  function drawTree() {
+    if (!tree) { svg.innerHTML = ''; svg.removeAttribute('viewBox'); return; }
+    TreeViz.renderTree(svg, TreeViz.fromEngineTree(tree.root, { criterion: criterion.value }), {
+      onHover: id => {
+        hoverId = id == null ? null : Number(id);
+        TreeViz.markTree(svg, new Set(id == null ? [] : [id]));
+        drawPlot();
+        describe();
+      },
+    });
+  }
+  function describe() {
+    const node = tree && hoverId != null ? tree.nodes().find(n => n.id === hoverId) : null;
+    if (!node) { info.textContent = DEFAULT_INFO; return; }
+    info.innerHTML = node.isLeaf
+      ? `<b>Leaf</b> at depth ${node.depth}: ${node.n} training points (${node.counts[0]} blue, ${node.counts[1]} orange). Anything that lands in the outlined rectangle is predicted <b>${CLASS_NAMES[node.value]}</b>.`
+      : `<b>Decision node</b> at depth ${node.depth}: ${node.n} points reach it, and it asks "${FEATURE_NAMES[node.feature]} ≤ ${fix(node.threshold)}?" (information gain ${fix(node.gain, 3)}).`;
+  }
+  function drawStats() {
+    renderStats($('#grw-stats'), [
+      { k: 'Depth used', v: tree ? `${tree.depth()} / ${depth.value}` : '–' },
+      { k: 'Leaves', v: tree ? tree.leaves().length : 0 },
+      { k: 'Train accuracy', v: tree ? pct(Engine.accuracy(y, tree.predict(X))) : '–', tone: 'accent' },
+    ]);
+  }
+  const step = delta => { depth.value = clamp(depth.value + delta, 0, MAX); refit(); };
+  $('#grw-plus').addEventListener('click', () => step(1));
+  $('#grw-minus').addEventListener('click', () => step(-1));
+  datasetEl.addEventListener('change', load);
+  $('#grw-new').addEventListener('click', () => { seed++; load(); });
+  $('#grw-clear').addEventListener('click', () => { X = []; y = []; refit(); });
+  canvas.addEventListener('click', e => {
+    const p = Viz.pointerToData(canvas, e);
+    if (!p || !p.inside) return;
+    X = [...X, [clamp(p.x, 0.01, 0.99), clamp(p.y, 0.01, 0.99)]];
+    y = [...y, Number(addClass.value)];
+    refit();
+  });
+  App.onRedraw(drawPlot);
+  load();
+}
+
+/* ---------- 05 Overfitting ---------- */
+function initOverfitting() {
+  const canvas = $('#ovf-canvas');
+  const MAX_DEPTH = 14;
+  let seed = 5, split = null, curve = [];
+  const depth = bindRange('ovf-depth', v => v, () => render());
+  const leaf = bindRange('ovf-leaf', v => v, () => { computeCurve(); render(); });
+  const noise = bindRange('ovf-noise', v => `${Math.round(v * 100)}%`, () => { makeData(); render(); });
+
+  function makeData() {
+    const d = Data.moons({ n: 260, seed, noise: 0.22 });
+    const rng = Rand.createRng(seed * 7 + 1);
+    split = Engine.trainTestSplit(d.X, Data.flipLabels(d.y, noise.value, rng), 0.35, rng);
+    computeCurve();
+  }
+  /** Fit one tree per depth so the chart shows the whole underfit -> overfit story at once. */
+  function computeCurve() {
+    curve = [];
+    for (let d = 1; d <= MAX_DEPTH; d++) {
+      const tree = new Engine.DecisionTree({ maxDepth: d, minSamplesLeaf: leaf.value, nClasses: 2 }).fit(split.Xtrain, split.ytrain);
+      curve.push({
+        d, tree,
+        train: Engine.accuracy(split.ytrain, tree.predict(split.Xtrain)),
+        test: Engine.accuracy(split.ytest, tree.predict(split.Xtest)),
+      });
+    }
+  }
+  function verdictFor(cur, best) {
+    if (cur.d < best.d && best.test - cur.test > 0.02) return ['under', 'Underfitting: too simple for the pattern'];
+    if (cur.d > best.d && cur.train - cur.test > 0.05 && best.test - cur.test > 0.005) return ['over', 'Overfitting: memorising noise'];
+    return ['sweet', 'Close to the sweet spot'];
+  }
+  function render() {
+    const cur = curve[depth.value - 1];
+    const best = curve.reduce((b, c) => (c.test > b.test ? c : b));
+    const f = Viz.frame(canvas);
+    Viz.drawRegions(f, (a, b) => cur.tree.predictProba([a, b])[1]);
+    const nTrain = split.Xtrain.length;
+    Viz.drawPoints(f, [...split.Xtrain, ...split.Xtest], [...split.ytrain, ...split.ytest], { hollow: i => i >= nTrain, r: 4 });
+
+    const gap = cur.train - cur.test;
+    renderStats($('#ovf-stats'), [
+      { k: 'Train accuracy', v: pct(cur.train) },
+      { k: 'Test accuracy', v: pct(cur.test), tone: 'accent' },
+      { k: 'Gap', v: `${gap >= 0 ? '' : '−'}${Math.abs(Math.round(gap * 100))} pts`, tone: gap > 0.08 ? 'bad' : '' },
+      { k: 'Leaves', v: cur.tree.leaves().length },
+    ]);
+    const [kind, text] = verdictFor(cur, best);
+    const v = $('#ovf-verdict');
+    v.className = `verdict ${kind}`;
+    v.textContent = text;
+
+    const c = Viz.colors();
+    const lo = Math.max(0.3, Math.floor(Math.min(...curve.map(p => p.test), ...curve.map(p => p.train)) * 10) / 10);
+    Viz.lineChart($('#ovf-chart'), {
+      x: [1, MAX_DEPTH], y: [lo, 1], xTicks: curve.map(p => p.d), yFmt: v2 => pct(v2), xLabel: 'max depth',
+      series: [
+        { points: curve.map(p => [p.d, p.train]), color: c.muted, dash: [6, 4], label: 'train' },
+        { points: curve.map(p => [p.d, p.test]), color: c.accent, label: 'test' },
+      ],
+      vline: { x: cur.d, color: c.ink },
+      markers: [{ x: best.d, y: best.test, color: c.good, r: 7 }, { x: cur.d, y: cur.test, color: c.accent }, { x: cur.d, y: cur.train, color: c.muted }],
+    });
+  }
+  $('#ovf-new').addEventListener('click', () => { seed++; makeData(); render(); });
+  App.onRedraw(render);
+  makeData();
+  render();
+}
+
+/* ---------- 06 Regression trees ---------- */
+function initRegression() {
+  const canvas = $('#reg-canvas'), info = $('#reg-info'), showTrue = $('#reg-true');
+  const X_MAX = 1.25, DEFAULT_INFO = info.textContent;
+  let seed = 3, data = null, tree = null, hoverX = null;
+  const depth = bindRange('reg-depth', v => (v === 0 ? '0 (one leaf)' : v), () => refit());
+  const leaf = bindRange('reg-leaf', v => v, () => refit());
+  const noise = bindRange('reg-noise', v => v.toFixed(2), () => { makeData(); refit(); });
+
+  const makeData = () => { data = Data.regression1D({ n: 60, seed, noise: noise.value }); };
+  function refit() {
+    tree = new Engine.DecisionTree({ task: 'regression', maxDepth: depth.value, minSamplesLeaf: leaf.value }).fit(data.X, data.y);
+    draw(); describe();
+    renderStats($('#reg-stats'), [
+      { k: 'Leaves (steps)', v: tree.leaves().length },
+      { k: 'Depth used', v: tree.depth() },
+      { k: 'Train MSE', v: fix(Engine.meanSquaredError(data.y, tree.predict(data.X)), 4), tone: 'accent' },
+    ]);
+  }
+  /** Leaves sorted left to right, each with its [lo, hi] interval on x. */
+  function orderedLeaves() {
+    const boxes = tree.nodeBoxes([[0, X_MAX]]);
+    return tree.leaves().map(l => ({ leaf: l, lo: boxes.get(l.id)[0][0], hi: boxes.get(l.id)[0][1] })).sort((a, b) => a.lo - b.lo);
+  }
+  function draw() {
+    const f = Viz.frame(canvas, { x: [0, X_MAX], y: [-0.05, 1.0] }), { ctx, colors: c } = f;
+    const hoverLeaf = hoverX != null ? tree.leafFor([hoverX]) : null;
+    const leaves = orderedLeaves();
+    leaves.forEach(({ leaf: l, lo, hi }, i) => {
+      if (l === hoverLeaf) ctx.fillStyle = Viz.rgba(c.accent, 0.16);
+      else if (i % 2) ctx.fillStyle = Viz.rgba(c.ink, 0.04);
+      else return;
+      ctx.fillRect(f.sx(lo), f.pad.t, f.sx(hi) - f.sx(lo), f.ih);
+    });
+    // Region with no training data, to show that trees don't extrapolate.
+    ctx.save();
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = c.muted; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(f.sx(1), f.pad.t); ctx.lineTo(f.sx(1), f.h - f.pad.b); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = c.muted; ctx.font = `12px ${Viz.FAMILY}`; ctx.textAlign = 'left';
+    ctx.fillText('no training data', f.sx(1) + 6, f.pad.t + 16);
+    if (showTrue.checked) {
+      ctx.save();
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = c.muted; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i <= 200; i++) { const x = (i / 200) * X_MAX; i ? ctx.lineTo(f.sx(x), f.sy(Data.trueCurve(x))) : ctx.moveTo(f.sx(x), f.sy(Data.trueCurve(x))); }
+      ctx.stroke();
+      ctx.restore();
+    }
+    data.X.forEach(([x], i) => {
+      const inLeaf = hoverLeaf && tree.leafFor([x]) === hoverLeaf;
+      ctx.beginPath(); ctx.arc(f.sx(x), f.sy(data.y[i]), inLeaf ? 5.5 : 4, 0, Math.PI * 2);
+      ctx.fillStyle = hoverLeaf && !inLeaf ? Viz.rgba(c.c0, 0.35) : c.c0; ctx.fill();
+      ctx.lineWidth = 1.2; ctx.strokeStyle = c.surface; ctx.stroke();
+    });
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    leaves.forEach(({ leaf: l, lo, hi }, i) => {
+      const yv = f.sy(l.value);
+      if (i === 0) ctx.moveTo(f.sx(lo), yv); else ctx.lineTo(f.sx(lo), yv);
+      ctx.lineTo(f.sx(hi), yv);
+    });
+    ctx.stroke();
+  }
+  function describe() {
+    if (hoverX == null) { info.textContent = DEFAULT_INFO; return; }
+    const { leaf: l, lo, hi } = orderedLeaves().find(o => o.leaf === tree.leafFor([hoverX]));
+    const beyond = hoverX > 1 ? ' Past x = 1 there is no data, so the tree simply repeats its last leaf.' : '';
+    info.innerHTML = `x = ${fix(hoverX)} falls in the leaf covering ${fix(lo)} to ${fix(Math.min(hi, X_MAX))}. That leaf holds <b>${l.n}</b> training points, and its prediction is their average: <b>${fix(l.value, 3)}</b>.${beyond}`;
+  }
+  canvas.addEventListener('pointermove', e => {
+    const p = Viz.pointerToData(canvas, e);
+    hoverX = p && p.inside ? clamp(p.x, 0, X_MAX) : null;
+    draw(); describe();
+  });
+  canvas.addEventListener('pointerleave', () => { hoverX = null; draw(); describe(); });
+  showTrue.addEventListener('change', draw);
+  $('#reg-new').addEventListener('click', () => { seed++; makeData(); refit(); });
+  App.onRedraw(draw);
+  makeData();
+  refit();
+}
+
+/* ---------- 07 Random forests ---------- */
+function initForests() {
+  const canvas = $('#rf-canvas'), thumbsEl = $('#rf-thumbs');
+  const N_TREES = 100, N_THUMBS = 6;
+  let seed = 9, split = null, forest = null, curve = [], treeAccs = [];
+  const nTrees = bindRange('rf-trees', v => v, () => render());
+  const depth = bindRange('rf-depth', v => v, () => { train(); render(); });
+  const features = bindSeg('rf-features', () => { train(); render(); });
+  thumbsEl.innerHTML = Array.from({ length: N_THUMBS }, () => '<figure class="thumb"><canvas class="square"></canvas><figcaption></figcaption></figure>').join('');
+  const thumbs = $$('.thumb', thumbsEl);
+
+  function makeData() {
+    const d = Data.moons({ n: 240, seed, noise: 0.26 });
+    split = Engine.trainTestSplit(d.X, d.y, 0.4, Rand.createRng(seed + 11));
+  }
+  /** Train 100 trees once; the slider then just chooses how many of them vote. */
+  function train() {
+    forest = new Engine.RandomForest({ nTrees: N_TREES, maxDepth: depth.value, maxFeatures: features.value === 'sqrt' ? 'sqrt' : null, seed }).fit(split.Xtrain, split.ytrain);
+    // Test accuracy of the first k trees for every k, using running vote totals.
+    const votes = split.Xtest.map(() => [0, 0]);
+    curve = []; treeAccs = [];
+    forest.trees.forEach((t, k) => {
+      const preds = t.predict(split.Xtest);
+      preds.forEach((p, i) => { votes[i][p]++; });
+      treeAccs.push(Engine.accuracy(split.ytest, preds));
+      curve.push([k + 1, Engine.accuracy(split.ytest, votes.map(v => (v[1] > v[0] ? 1 : 0)))]);
+    });
+  }
+  function drawThumbs(k) {
+    thumbs.forEach((fig, i) => {
+      const tree = forest.trees[i], bag = forest.bags[i];
+      const copies = new Array(split.Xtrain.length).fill(0);
+      for (const j of bag.indices) copies[j]++;
+      const f = Viz.frame($('canvas', fig), { pad: 3 });
+      Viz.drawRegions(f, (a, b) => tree.predictProba([a, b])[1], { res: 48 });
+      // Points never drawn are hidden; points drawn several times are bigger.
+      Viz.drawPoints(f, split.Xtrain, split.ytrain, { r: 1.7, emphasis: j => (copies[j] ? 0.7 + 0.3 * copies[j] : 0) });
+      const unique = 1 - bag.oob.length / split.Xtrain.length;
+      $('figcaption', fig).textContent = `Tree ${i + 1} · ${pct(unique)} unique · ${pct(treeAccs[i])} test`;
+      fig.classList.toggle('off', i >= k);
+    });
+  }
+  function render() {
+    const k = nTrees.value, c = Viz.colors();
+    const f = Viz.frame(canvas);
+    Viz.drawRegions(f, (a, b) => forest.predictProba([a, b], k)[1], { res: 80, smooth: k > 1 });
+    const nTrain = split.Xtrain.length;
+    Viz.drawPoints(f, [...split.Xtrain, ...split.Xtest], [...split.ytrain, ...split.ytest], { hollow: i => i >= nTrain, r: 4 });
+    const avgTree = Engine.mean(treeAccs);
+    const oob = forest.oobScore(split.Xtrain, split.ytrain, k);
+    renderStats($('#rf-stats'), [
+      { k: 'Avg single tree', v: pct(avgTree) },
+      { k: `Forest of ${k}`, v: pct(curve[k - 1][1]), tone: 'accent' },
+      { k: 'OOB estimate', v: oob.score == null ? '–' : pct(oob.score) },
+    ]);
+    drawThumbs(k);
+    const lo = Math.max(0.5, Math.floor(Math.min(...curve.map(p => p[1]), avgTree) * 10) / 10 - 0.05);
+    Viz.lineChart($('#rf-chart'), {
+      x: [1, N_TREES], y: [lo, 1], yFmt: pct, xFmt: v => Math.round(v), xLabel: 'number of trees voting',
+      series: [
+        { points: [[1, avgTree], [N_TREES, avgTree]], color: c.muted, dash: [6, 4], width: 1.5, label: 'average single tree' },
+        { points: curve, color: c.accent, label: 'forest (test accuracy)' },
+      ],
+      vline: { x: k, color: c.ink },
+      markers: [{ x: k, y: curve[k - 1][1], color: c.accent }],
+    });
+  }
+  $('#rf-new').addEventListener('click', () => { seed++; makeData(); train(); render(); });
+  App.onRedraw(render);
+  makeData();
+  train();
+  render();
+}
+
+/* ---------- 08 Boosting ---------- */
+function initBoosting() {
+  const top = $('#gb-canvas'), bottom = $('#gb-resid'), caption = $('#gb-caption'), playBtn = $('#gb-play');
+  const MAX_TREES = 300, GRID = Array.from({ length: 241 }, (_, i) => i / 240);
+  let gb = null, split = null, testPred = [], history = [], timer = null;
+  const lr = bindRange('gb-lr', v => v.toFixed(2), () => reset());
+  const depth = bindRange('gb-depth', v => (v === 1 ? '1 (stumps)' : v), () => reset());
+
+  function makeData() {
+    const d = Data.regression1D({ n: 90, seed: 21, noise: 0.08 });
+    split = Engine.trainTestSplit(d.X, d.y, 0.3, Rand.createRng(21));
+  }
+  const snapshot = () => ({
+    m: gb.stages.length,
+    train: Engine.meanSquaredError(split.ytrain, gb.trainPred),
+    test: Engine.meanSquaredError(split.ytest, testPred),
+  });
+  function reset() {
+    stop();
+    gb = new Engine.GradientBoosting({ learningRate: lr.value, maxDepth: depth.value }).init(split.Xtrain, split.ytrain);
+    testPred = split.ytest.map(() => gb.base);
+    history = [snapshot()];
+    render();
+  }
+  function add(n) {
+    for (let i = 0; i < n && gb.stages.length < MAX_TREES; i++) {
+      const st = gb.step();
+      testPred = testPred.map((p, j) => p + st.learningRate * st.tree.predictOne(split.Xtest[j]));
+      history.push(snapshot());
+    }
+    if (gb.stages.length >= MAX_TREES) stop();
+    render();
+  }
+  function stop() { if (timer) clearInterval(timer); timer = null; playBtn.textContent = 'Play'; }
+  function togglePlay() {
+    if (timer) { stop(); return; }
+    playBtn.textContent = 'Pause';
+    timer = setInterval(() => add(1), 220);
+  }
+  function curvePath(f, fn) {
+    f.ctx.beginPath();
+    GRID.forEach((x, i) => (i ? f.ctx.lineTo(f.sx(x), f.sy(fn(x))) : f.ctx.moveTo(f.sx(x), f.sy(fn(x)))));
+    f.ctx.stroke();
+  }
+  function render() {
+    const m = gb.stages.length, c = Viz.colors();
+    // Top: data and model
+    const f = Viz.frame(top, { x: [0, 1], y: [-0.05, 1.0] });
+    split.Xtrain.forEach(([x], i) => {
+      f.ctx.beginPath(); f.ctx.arc(f.sx(x), f.sy(split.ytrain[i]), 3.5, 0, Math.PI * 2);
+      f.ctx.fillStyle = c.c0; f.ctx.fill();
+    });
+    if (m > 0) {
+      f.ctx.save(); f.ctx.setLineDash([5, 4]); f.ctx.strokeStyle = c.muted; f.ctx.lineWidth = 1.6;
+      curvePath(f, x => gb.predictOne([x], m - 1));
+      f.ctx.restore();
+    }
+    f.ctx.strokeStyle = c.accent; f.ctx.lineWidth = 3;
+    curvePath(f, x => gb.predictOne([x]));
+
+    // Bottom: residuals the newest tree was trained on, and that tree's (unscaled) fit
+    const r = Viz.frame(bottom, { x: [0, 1], y: [-0.5, 0.5] });
+    r.ctx.strokeStyle = c.line; r.ctx.lineWidth = 1;
+    r.ctx.beginPath(); r.ctx.moveTo(r.pad.l, r.sy(0)); r.ctx.lineTo(r.w - r.pad.r, r.sy(0)); r.ctx.stroke();
+    const before = Math.max(0, m - 1);
+    split.Xtrain.forEach(([x], i) => {
+      const res = split.ytrain[i] - gb.predictOne([x], m > 0 ? before : 0);
+      r.ctx.beginPath(); r.ctx.arc(r.sx(x), r.sy(clamp(res, -0.5, 0.5)), 3.5, 0, Math.PI * 2);
+      r.ctx.fillStyle = c.c1; r.ctx.fill();
+    });
+    if (m > 0) {
+      const newest = gb.stages[m - 1].tree;
+      r.ctx.strokeStyle = c.accent; r.ctx.lineWidth = 2.5;
+      curvePath(r, x => newest.predictOne([x]));
+    }
+    caption.textContent = m === 0
+      ? 'Start: the model is just the average. Press "+1 tree".'
+      : `Tree ${m} was fitted to the orange residuals below, then added to the model above at ×${lr.value.toFixed(2)}.`;
+
+    const last = history[history.length - 1];
+    const bestTest = history.reduce((b, h) => (h.test < b.test ? h : b));
+    renderStats($('#gb-stats'), [
+      { k: 'Trees', v: m },
+      { k: 'Train MSE', v: fix(last.train, 4) },
+      { k: 'Test MSE', v: fix(last.test, 4), tone: 'accent' },
+    ]);
+    Viz.lineChart($('#gb-chart'), {
+      x: [0, Math.max(20, m)], y: [0, Math.max(history[0].train, history[0].test) * 1.05], yFmt: v => v.toFixed(3), xFmt: v => Math.round(v), xLabel: 'number of trees',
+      series: [
+        { points: history.map(h => [h.m, h.train]), color: c.muted, dash: [6, 4], label: 'train' },
+        { points: history.map(h => [h.m, h.test]), color: c.accent, label: 'test' },
+      ],
+      markers: m > 0 ? [{ x: bestTest.m, y: bestTest.test, color: c.good, r: 6 }] : [],
+    });
+  }
+  $('#gb-add1').addEventListener('click', () => add(1));
+  $('#gb-add10').addEventListener('click', () => add(10));
+  $('#gb-reset').addEventListener('click', reset);
+  playBtn.addEventListener('click', togglePlay);
+  App.onRedraw(render);
+  makeData();
+  reset();
+}
+
+/* ---------- 09 Feature importance ---------- */
+function initImportance() {
+  const barsEl = $('#imp-bars'), note = $('#imp-note');
+  let seed = 1;
+  function run() {
+    const d = Data.houses({ n: 400, seed });
+    const rng = Rand.createRng(seed + 99);
+    const s = Engine.trainTestSplit(d.X, d.y, 0.3, rng);
+    const rf = new Engine.RandomForest({ task: 'regression', nTrees: 40, maxDepth: 10, seed }).fit(s.Xtrain, s.ytrain);
+    const impurity = rf.featureImportances();
+    const perm = Engine.permutationImportance(rows => rf.predict(rows), s.Xtest, s.ytest, { metric: 'mse', repeats: 3, rng });
+    // Express both as shares of their total so they can share a scale; negative permutation scores mean "no signal".
+    const permPos = perm.map(v => Math.max(0, v));
+    const permTotal = permPos.reduce((a, b) => a + b, 0);
+    const permShare = permPos.map(v => (permTotal ? v / permTotal : 0));
+    const top = Math.max(...impurity, ...permShare);
+    const line = (cls, v, label) => `<div class="bar-line"><div class="bar-bg"><div class="bar ${cls}" style="width:${(v / top) * 100}%"></div></div><span class="bar-val">${label} ${pct(v)}</span></div>`;
+    barsEl.innerHTML = d.featureNames.map((name, i) =>
+      `<div class="bar-row"><span>${esc(name)}</span><div class="bar-track">${line('', impurity[i], 'impurity')}${line('alt', permShare[i], 'permutation')}</div></div>`).join('');
+    const testMse = Engine.meanSquaredError(s.ytest, rf.predict(s.Xtest));
+    note.textContent = `Seed ${seed}: 40 trees trained on ${s.ytrain.length} houses, scored on ${s.ytest.length} (test MSE ${fix(testMse, 3)}).`;
+  }
+  $('#imp-retrain').addEventListener('click', () => { seed++; run(); });
+  run();
+}
+
+/* ---------- 10 Quiz ---------- */
+const QUIZ = [
+  { q: 'A node holds 5 blue and 5 orange points. What is its Gini impurity?', options: ['0', '0.25', '0.5', '1'], answer: 2,
+    why: 'Gini = 1 − 0.5² − 0.5² = 0.5, the maximum for two classes. (Its entropy would be 1 bit.)' },
+  { q: 'How does a decision tree choose the split at a node?', answer: 1,
+    options: ['It picks a random feature and splits at the median', 'It tries every feature and threshold and keeps the one with the largest impurity decrease', 'It looks several levels ahead to find the best combination of splits', 'It adjusts the thresholds with gradient descent'],
+    why: 'CART is greedy: an exhaustive search over features and thresholds, judged by information gain, one node at a time and with no look-ahead.' },
+  { q: 'Why do tree boundaries look like staircases on diagonal data?', answer: 1,
+    options: ['Because of the learning rate', 'Each split compares one feature with a threshold, so every cut is parallel to an axis', 'Because Gini impurity cannot describe diagonals', 'Because the tree is too shallow'],
+    why: 'A split like "x₁ ≤ 0.4" is a vertical line. A slanted boundary has to be approximated by many small axis-aligned steps.' },
+  { q: 'Your tree scores 100% on the training data and 72% on the test data. What is the most likely problem?', answer: 1,
+    options: ['Underfitting, so make the tree deeper', 'Overfitting, so limit max_depth, raise min_samples_leaf or prune', 'The test set is unreliable, so ignore it', 'The wrong impurity measure, so switch to entropy'],
+    why: 'A large gap between train and test accuracy is the signature of overfitting (high variance). Constraining the tree, or switching to a forest, usually helps.' },
+  { q: 'What does a leaf in a regression tree predict?', answer: 1,
+    options: ['The median of all training targets', 'The average target of the training points in that leaf', 'A straight line fitted to the points in that leaf', 'The most common target value overall'],
+    why: 'Each leaf outputs the mean of its training targets, which is why a regression tree draws a step function.' },
+  { q: 'A regression tree was trained on houses of 50 to 200 m². What does it predict for a 400 m² house?', answer: 1,
+    options: ['Roughly twice the price of a 200 m² house', 'Whatever its rightmost leaf predicts: about the price of the largest houses it saw', 'It raises an error', 'Zero'],
+    why: 'Trees cannot extrapolate. Any input beyond the training range lands in an edge leaf and gets that leaf\'s average.' },
+  { q: 'In a random forest, what is a bootstrap sample?', answer: 1,
+    options: ['A random half of the features', 'n points drawn with replacement from the n training points', 'The held-out test set', 'The points the previous tree got wrong'],
+    why: 'Sampling with replacement gives each tree a slightly different dataset (about 63% unique points). The points left out are its out-of-bag set.' },
+  { q: 'Why does a random forest consider only a random subset of features at each split?', answer: 1,
+    options: ['To make training slower but more thorough', 'To make the trees differ from each other, so their errors cancel out when they vote', 'Because trees can only handle two features', 'To lower the bias of each individual tree'],
+    why: 'If every tree could always use the strongest feature first, the trees would all look alike. Decorrelated trees make averaging far better at reducing variance.' },
+  { q: 'In gradient boosting, what does each new tree learn to predict?', answer: 1,
+    options: ['The original target, from a fresh bootstrap sample', 'The residual errors of the ensemble built so far', 'Which class gets the most votes', 'Random noise, to regularise the model'],
+    why: 'Each tree fits what is still wrong (the residuals, or more generally the negative gradient of the loss) and is added scaled by the learning rate.' },
+  { q: 'Do you need to standardise or rescale features before training a tree?', answer: 2,
+    options: ['Yes, always', 'Only for random forests', 'No: a split is a threshold, which only depends on the order of the values', 'Only for regression trees'],
+    why: 'Multiplying a feature by 1000 only moves its thresholds; the splits and predictions stay the same. Distance-based models such as k-NN and SVMs are the ones that need scaling.' },
+];
+
+function initTreesQuiz() { initQuiz(App, QUIZ); }
+
+startGuide(App, [initIntuition, initAnatomy, initSplits, initGrowing, initOverfitting,
+  initRegression, initForests, initBoosting, initImportance, initTreesQuiz]);
+</script>
+</body>
+</html>

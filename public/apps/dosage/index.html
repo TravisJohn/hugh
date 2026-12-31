@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fdfbf7">
+<script data-theme-init>
+// Set the canvas colour before the stylesheet or the app loads.
+{
+ let choice;
+ try { choice=JSON.parse(localStorage.getItem('dosage.theme')); } catch {}
+ if(choice==='dark'||(choice!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))
+  document.documentElement.dataset.theme='dark';
+}
+</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Dosage — Topic library</title>
+<link rel="icon" href="/apps/dosage/dose.svg">
+<link rel="stylesheet" href="/apps/dosage/styles.css">
+<script type="module" src="/apps/dosage/app.js"></script>
+</head>
+<body>
+<div id="shell">
+<header><div class="wrap bar">
+<button class="brand" data-go="Library"><img src="/apps/dosage/dose.svg" alt="" width="40" height="40">Dosage</button>
+<nav aria-label="Main"></nav>
+<div class="tools">
+<span id="libraryTheme"></span>
+<span id="libraryMusic"></span>
+<button class="round" id="search" aria-label="Search topics" title="Search topics"></button>
+<button id="phone" hidden>Open on phone</button>
+</div>
+</div></header>
+<main class="wrap">
+<div id="find" hidden><label><input id="query" type="search" placeholder="Search topics" aria-label="Search topics" autocomplete="off"></label><button id="cancel">Cancel</button></div>
+<section id="feature" hidden aria-label="Featured topic"></section>
+<div class="section"><h1>Explore topics</h1>
+<label class="formatPicker"><span id="formatLabel">All formats</span>
+<select id="format" aria-label="Filter by format">
+<option value="all">All formats</option><option value="slides">Slides</option>
+<option value="quiz">Quiz</option><option value="article">One-pager</option><option value="scenario">Scenario</option>
+</select></label><div class="layout"></div></div>
+<div class="filters" role="group" aria-label="Filter topics"></div>
+<div id="topics"></div>
+</main>
+</div>
+<dialog id="reader" aria-label="Lesson"></dialog>
+<dialog id="connect" aria-label="Open on phone"></dialog>
+<audio id="studyAudio" src="study.mp3" hidden loop preload="auto"></audio>
+<dialog id="musicHelp" aria-labelledby="musicTitle">
+<h2 id="musicTitle">Study music</h2>
+<p id="musicMessage"></p>
+<button type="button" class="cta" id="retryMusic">Play Small Hours of Study</button>
+<label>Or choose your own audio<input type="file" id="pickAudio" accept="audio/*"></label>
+<form method="dialog"><button>Close</button></form>
+</dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>
