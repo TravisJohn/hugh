@@ -9694,3 +9694,24 @@ the catalog. She has a pause button and starts quiet for people who ask for less
 
 **The tutor is Boa, the app is Bola.** Travis settled it: she is Boa wherever she speaks, is
 asked or coaches, in the instructions sent to the model too. "Bola" stays for the app itself.
+
+## 2026-12-31 - A new front page, for the accountant who is staying
+
+Travis approved `PRD-bola.md` after an interview. The page now speaks to someone who is
+staying in accounting and worries AI will replace them.
+
+- **The page:** "Your job is changing. Let's learn it together.", Boa being honest about AI,
+  four ways to learn with real screens (example answers, and labelled so), and "More on the
+  way". Gone: the AI interviewer copy, the four steps, the old cards, the two paths.
+- **Mastery is open to everyone.** The lock was only in the board, so no server change.
+- **The Upgrade page and the "5 free sessions" meter are removed.** They counted the old
+  interview sessions, enforced nothing, and the contact address did not work. The monthly AI
+  limit is unchanged.
+- **Boa knows who she is talking to.** Ask now draws examples from accounting work. She
+  refuses to teach accounting, tax or audit rules, because no course covers them.
+- **Sign-up wording:** the header still says "Sign up", which the October fix requires. The
+  big buttons say "Start free". The test now holds both.
+- Two leftovers fixed: an "H" beside Boa's lines in mastery, and a "spike" label on drills.
+
+Not checked: a real Ask reply with the new instructions, and mastery with a real account.
+Waiting on Travis: two or three sentences about their time in accounting.

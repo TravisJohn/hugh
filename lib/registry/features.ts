@@ -455,7 +455,7 @@ export const FEATURES: readonly FeatureDefinition[] = [
     blurb: "Landing page, sign-in, the activity grid, and the gate pages.",
     routes: [
       "/", "/home", "/(auth)/login", "/(auth)/signup",
-      "/pending", "/blocked", "/privacy", "/upgrade",
+      "/pending", "/blocked", "/privacy",
     ],
     apiRoutes: ["auth/self-approve"],
     libDirs:       [],

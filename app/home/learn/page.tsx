@@ -9,7 +9,6 @@ import DashboardPanel from "@/components/dashboard/DashboardPanel";
 import PlayfulMascot from "@/components/brand/PlayfulMascot";
 import PointerGaze from "@/components/brand/PointerGaze";
 import { type LearningGoal } from "@/types";
-import { checkSessionQuota, FREE_SESSION_LIMIT } from "@/lib/quota";
 import { canUsePackLearn } from "@/lib/packs/access";
 import { groupedCatalog } from "@/lib/packs/catalog";
 import { resolveSelection } from "@/lib/packs/selection";
@@ -31,14 +30,11 @@ export default async function LearnDashboardPage({ searchParams }: {
   const initialSelection = resolveSelection(groups, params.group, params.course);
 
 
-  const [{ data: goals, error: goalsError }, quota] = await Promise.all([
-    supabase
-      .from("learning_goals")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false }),
-    checkSessionQuota(supabase, user.id),
-  ]);
+  const { data: goals, error: goalsError } = await supabase
+    .from("learning_goals")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
 
   // A dropped error here renders as "you have no goals", which is
   // indistinguishable from having lost them. Say what actually happened.
@@ -107,51 +103,6 @@ export default async function LearnDashboardPage({ searchParams }: {
           </div>
         </header>
 
-
-        {/* Usage bar — only shown to free users */}
-        {quota.plan === "free" && (
-          <div className={`shrink-0 border-b px-3 py-2 sm:px-8 sm:py-3 ${
-            quota.used >= FREE_SESSION_LIMIT
-              ? "border-amber-500/20 bg-amber-500/5"
-              : "border-slate-800 bg-transparent"
-          }`}>
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex flex-1 items-center gap-3">
-                {/* Progress bar */}
-                <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-700">
-                  <div
-                    className={`h-full rounded-full transition-all ${
-                      quota.used >= FREE_SESSION_LIMIT
-                        ? "bg-amber-400"
-                        : quota.used >= FREE_SESSION_LIMIT * 0.8
-                        ? "bg-amber-400"
-                        : "bg-sky-500"
-                    }`}
-                    style={{ width: `${Math.min(100, (quota.used / FREE_SESSION_LIMIT) * 100)}%` }}
-                  />
-                </div>
-                <span className="text-xs text-slate-500">
-                  {quota.used} of {FREE_SESSION_LIMIT} free sessions used this month
-                </span>
-              </div>
-              {quota.used >= FREE_SESSION_LIMIT ? (
-                <Link
-                  href="/upgrade"
-                  className="shrink-0 rounded-lg bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-400 transition-colors hover:bg-amber-500/20"
-                >
-                  Upgrade →
-                </Link>
-              ) : quota.used >= FREE_SESSION_LIMIT - 1 ? (
-                <Link
-                  href="/upgrade"
-                  className="shrink-0 text-xs text-slate-500 transition-colors hover:text-slate-400"
-                >
-                  See Pro →
-                </Link>
-              ) : null}
-            </div>
-          </div>
-        )}
 
         {/* Scrollable content */}
         <div className="flex-1 overflow-y-auto">

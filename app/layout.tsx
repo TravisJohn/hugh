@@ -16,18 +16,21 @@ const fredoka = Fredoka({
   subsets: ["latin"],
 });
 
+const DESCRIPTION =
+  "A growing set of light learning apps for accountants who want to get comfortable with data and AI. Talk it through with Boa, on source-checked courses, and prove it in your own words.";
+
 export const metadata: Metadata = {
   title: `${EDITION.name}: learn data and AI by conversation`,
-  description: "Bola teaches through conversation like a chatbot, keeps you to a source-checked syllabus the way a course does, and counts something as learned only once you've proven it in your own words.",
+  description: DESCRIPTION,
   openGraph: {
     title:       `${EDITION.name}: learn data and AI by conversation`,
-    description: "For accountants moving into data or adding AI skills. Learn by talking it through, on a source-checked syllabus, and prove it in your own words.",
+    description: DESCRIPTION,
     siteName:    EDITION.name,
   },
   twitter: {
     card:        "summary",
     title:       `${EDITION.name}: learn data and AI by conversation`,
-    description: "For accountants moving into data or adding AI skills. Learn by talking it through, on a source-checked syllabus, and prove it in your own words.",
+    description: DESCRIPTION,
   },
 };
 

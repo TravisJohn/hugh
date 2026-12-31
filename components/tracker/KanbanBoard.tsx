@@ -2,7 +2,6 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import Link from "next/link";
 import {
   DndContext,
   DragOverlay,
@@ -12,7 +11,7 @@ import {
   type DragStartEvent,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { Trophy, Medal, Crown } from "lucide-react";
+import { Trophy, Medal } from "lucide-react";
 import {
   outcomeOfStatus, outcomeOfThrown,
   type SaveOutcome, type SaveFailure,
@@ -37,15 +36,12 @@ interface Props {
   pulseId?:          string;
   validatedId?:      string;
   masteredId?:       string;
-  isPremium?:        boolean;
-  isAdmin?:          boolean;
 }
 
 export default function KanbanBoard({
   initialMilestones, cardSources, goalId, trackId, focusMilestoneId,
   backlogPriorityMode = "auto",
   pulseId: initialPulseId, validatedId, masteredId,
-  isPremium = false, isAdmin = false,
 }: Props) {
   const router   = useRouter();
   const pathname = usePathname();
@@ -62,7 +58,6 @@ export default function KanbanBoard({
     ?? KANBAN_COLUMNS.find(col => initialMilestones.some(m => m.kanban_column === col))
     ?? "backlog"
   );
-  const [showPremiumGate, setShowPremiumGate]     = useState(false);
 
   // Set when an optimistic change was rolled back because the save was refused.
   const [saveFailure, setSaveFailure] = useState<SaveFailure | null>(null);
@@ -162,12 +157,6 @@ export default function KanbanBoard({
   function moveMilestoneToColumn(milestoneId: string, newColumn: KanbanColumn) {
     const current     = milestones.find(m => m.id === milestoneId);
     if (!current || current.kanban_column === newColumn) return;
-
-    // Non-premium users can't drag to Mastered
-    if (newColumn === "done" && !isPremium && !isAdmin) {
-      setShowPremiumGate(true);
-      return;
-    }
 
     // Mirror locally what the server does on a move: entering a stage clears
     // that stage's result, so the card has to earn it again. The server derives
@@ -399,48 +388,6 @@ export default function KanbanBoard({
         onClose={handleDrawerClose}
         onCoverageChange={handleCoverageChange}
       />
-
-      {/* ── Premium gate modal ─────────────────────────────────────────── */}
-      {showPremiumGate && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-          onClick={() => setShowPremiumGate(false)}
-        >
-          <div
-            className="w-full max-w-sm mx-4 rounded-3xl border border-amber-500/30 bg-[#1c1200] p-6 space-y-4 shadow-2xl"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/20">
-                <Crown size={18} className="text-amber-400" />
-              </div>
-              <div>
-                <p className="font-semibold text-white">Bola Pro feature</p>
-                <p className="text-xs text-amber-600/80">Mastery Sessions</p>
-              </div>
-            </div>
-
-            <p className="text-sm text-slate-400 leading-relaxed">
-              Moving a card to <span className="text-amber-300 font-medium">Mastered</span> unlocks a voice-led proficiency session with Boa — 3 exchanges scored by AI. You need a Pro subscription to access Mastery Sessions.
-            </p>
-
-            <Link
-              href="/upgrade"
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-500 py-3 text-sm font-bold text-black hover:bg-amber-400 transition-colors"
-            >
-              <Crown size={14} />
-              See Bola Pro
-            </Link>
-
-            <button
-              onClick={() => setShowPremiumGate(false)}
-              className="w-full text-center text-xs text-slate-600 hover:text-slate-400 transition-colors py-1"
-            >
-              Maybe later
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* ── Save-refused notice ───────────────────────────────────────────
           Sits where the celebration sits, and stays until dismissed. A move

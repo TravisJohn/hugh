@@ -6,6 +6,7 @@ import {
   Briefcase, Users, MessageCircle, GraduationCap,
   Mic, MicOff, Loader2, Trophy, RotateCcw, AlertCircle,
 } from "lucide-react";
+import Mascot from "@/components/brand/Mascot";
 import ExitLink from "@/components/ui/ExitLink";
 import type { MasteryRecord } from "@/lib/mastery/outcome";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
@@ -388,9 +389,7 @@ export default function MasteryClient({ milestoneId, milestoneTitle, personaId, 
               {messages.map((msg, i) =>
                 msg.role === "hugh" ? (
                   <div key={i} className="flex gap-3 max-w-[85%]">
-                    <div className="shrink-0 mt-1 flex h-7 w-7 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-300">
-                      H
-                    </div>
+                    <Mascot size={28} framing="icon" still label="Boa" className="mt-1 shrink-0" />
                     <div className="rounded-2xl rounded-tl-sm border border-slate-700/60 bg-slate-800/60 px-4 py-3">
                       <p className="text-sm text-slate-200 leading-relaxed">{msg.text}</p>
                     </div>

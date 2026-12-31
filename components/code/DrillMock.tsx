@@ -639,7 +639,7 @@ export default function DrillMock({ content, packId }: { content: DrillContent; 
           </Link>
           <span className="font-semibold text-slate-100">Bola Code</span>
           <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-amber-300">
-            Drill · spike
+            Drill
           </span>
           <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">Round {round}</span>
         </div>

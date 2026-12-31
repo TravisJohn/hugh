@@ -11,6 +11,10 @@ const RETIRED_PROMISES: readonly RegExp[] = [
   /you can learn anything/i,
   /any data or analytics topic of your own/i,
   /paste a job description/i,
+  // The mock-interview trainer and the paid plan it sold (PRD-bola.md). Neither exists.
+  /AI interviewer/i,
+  /free sessions/i,
+  /upgrade to Bola Pro/i,
 ];
 
 const ROOT = process.cwd();
@@ -23,7 +27,7 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-describe("the app no longer promises open topics", () => {
+describe("the app no longer promises what it does not do", () => {
   it("leaves no retired promise anywhere a learner could read it", () => {
     const hits = ["app", "components"].flatMap(dir => sourceFiles(join(ROOT, dir)))
       .flatMap(file => {

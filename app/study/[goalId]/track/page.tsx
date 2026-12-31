@@ -37,15 +37,13 @@ export default async function StudyTrackPage({ params, searchParams }: Props) {
   const masteredId  = typeof sp.mastered  === "string" ? sp.mastered  : undefined;
 
   const supabase = await createClient();
-  const { user, profile } = await verifyUserAccess(supabase);
+  const { user } = await verifyUserAccess(supabase);
 
   const [{ data: goal }, { data: track }] = await Promise.all([
     supabase.from("learning_goals").select("*").eq("id", goalId).eq("user_id", user.id).single(),
     supabase.from("tracks").select("*").eq("goal_id", goalId).eq("user_id", user.id).maybeSingle(),
   ]);
 
-  const isPremium = (profile?.plan === "pro") || (profile?.is_admin === true);
-  const isAdmin   = profile?.is_admin === true;
 
   if (!goal) notFound();
 
@@ -144,7 +142,7 @@ export default async function StudyTrackPage({ params, searchParams }: Props) {
         {view === "board" && t ? (
           /* Kanban board */
           <div className="min-h-0 flex-1 overflow-hidden px-3 py-3 sm:px-6 sm:py-5">
-            <KanbanBoard initialMilestones={milestones} cardSources={boardSources(milestones)} goalId={goalId} trackId={t.id} focusMilestoneId={t.focus_milestone_id} backlogPriorityMode={t.backlog_priority_mode} pulseId={pulseId} validatedId={validatedId} masteredId={masteredId} isPremium={isPremium} isAdmin={isAdmin} />
+            <KanbanBoard initialMilestones={milestones} cardSources={boardSources(milestones)} goalId={goalId} trackId={t.id} focusMilestoneId={t.focus_milestone_id} backlogPriorityMode={t.backlog_priority_mode} pulseId={pulseId} validatedId={validatedId} masteredId={masteredId} />
           </div>
         ) : (
           <TrackBuildPanel
