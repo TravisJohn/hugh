@@ -6,6 +6,7 @@
 // course picker. Decoration only: nothing is recorded or sent.
 
 import { useEffect, useRef, useState } from "react";
+import { MASCOT_NAME } from "@/lib/brand/edition";
 import { nextFace, type MascotMood } from "@/lib/brand/mascot";
 import Mascot from "./Mascot";
 
@@ -36,7 +37,7 @@ export default function PlayfulMascot({ size, resting = "idle", className }: Pro
     <button
       type="button"
       onClick={poke}
-      aria-label="Bola, a blue snake in a bow tie. Press to see a funny face."
+      aria-label={`${MASCOT_NAME}, a blue snake in a bow tie. Press to see a funny face.`}
       className="block cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
     >
       <Mascot size={size} mood={mood} className={className} />

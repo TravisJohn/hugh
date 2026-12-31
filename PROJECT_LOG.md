@@ -9685,4 +9685,4 @@ connected; the live app stays at heyhugh.vercel.app until launch.
 
 **Bola says hello herself.** Travis asked for "Built for Accountants" up front and a proper
 introduction. The front page now opens with that badge, then Bola in a speech bubble:
-"Hey, my name is Bola!" The headline is "Learn data and AI by talking it through."
+"Hey, my name is Boa!" Travis named the snake Boa; the app stays Bola. The headline is "Learn data and AI by talking it through."

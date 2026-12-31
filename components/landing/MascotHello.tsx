@@ -1,9 +1,9 @@
 import PlayfulMascot from "@/components/brand/PlayfulMascot";
 import PointerGaze from "@/components/brand/PointerGaze";
-import { PRODUCT } from "@/lib/brand/edition";
+import { MASCOT_NAME, PRODUCT } from "@/lib/brand/edition";
 
 /**
- * Bola introduces herself, in her own words, in a speech bubble drawn with her
+ * Boa introduces herself, in her own words, in a speech bubble drawn with her
  * cream belly and dark outline. Beside her on a wide screen, above her head on a
  * phone. The glow is scaled, so it must hold only the mascot: widening its box
  * makes a phone page slide sideways.
@@ -24,9 +24,9 @@ export default function MascotHello() {
           aria-hidden="true"
           className="absolute -bottom-[11px] left-1/2 h-5 w-5 -translate-x-1/2 rotate-45 border-b-[3px] border-r-[3px] border-[#16264D] bg-[#FDF3DF] sm:bottom-auto sm:top-10 sm:-left-[11px] sm:translate-x-0 sm:border-r-0 sm:border-l-[3px]"
         />
-        <p className="font-display text-2xl font-semibold leading-tight">Hey, my name is {PRODUCT}!</p>
+        <p className="font-display text-2xl font-semibold leading-tight">Hey, my name is {MASCOT_NAME}!</p>
         <p className="mt-2 text-base leading-snug">
-          I&apos;m a boa, and I&apos;m so excited to learn data and AI with you.
+          Welcome to {PRODUCT}. I&apos;m so excited to learn data and AI with you.
         </p>
         <p className="mt-2 text-sm font-medium text-[#1F5FBF]">Go on, give me a poke.</p>
       </div>

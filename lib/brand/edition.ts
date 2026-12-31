@@ -3,6 +3,9 @@
 
 export const PRODUCT = "Bola";
 
+/** The snake's own name. The app is Bola; she is Boa. */
+export const MASCOT_NAME = "Boa";
+
 export const EDITION = {
   audience: "Accountants",
   name:     `${PRODUCT} for Accountants`,
