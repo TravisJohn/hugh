@@ -16,7 +16,8 @@ the job they have (PRD-accountants.md). That is wording so far: the courses and
 cases are the general ones, and no page may claim accounting content until it
 exists.
 
-Headings use Fredoka (`font-display`), body text Inter.
+Headings, and the whole front page, use Schibsted Grotesk (`font-display`); body
+text inside the app is Inter.
 
 ## What is Hugh?
 Hugh is an AI-powered **learning platform** for data and analytics. A learner
@@ -54,10 +55,12 @@ BY its goal. Do not reintroduce a chat surface outside `/study/[goalId]/ask`.
 | `/monitor` | Monitor — hand-kept tracking: Skills · Job Applications (résumés/cover letters + applications) · Your Usage |
 | `/admin` | Admin console — users, approvals, usage and cost |
 
-The public landing page (`/`) follows `PRD-bola.md`: it speaks to an accountant
-who is staying in accounting. It shows four ways to learn (Ask, cases, drills,
-mastery) with real screenshots in `public/landing/`; retake them when those
-screens change. It must not suggest a course or case about accounting exists,
+The public landing page (`/`) speaks to an accountant who is staying in
+accounting, as a journey: where I am, where I want to be, how I get there
+(`lib/brand/journey.ts`). What is picked there is not saved or sent. Its ways to
+learn are examples of what is being built, and the page says so; the six existing
+apps are parked, not deleted, until Travis decides how they fit.
+It must not suggest a course or case about accounting exists,
 or promise that anyone's job is safe. Everything is free for now: there is no
 paid plan to buy and no upgrade page, only the monthly AI limit
 (`lib/tokenBudget.ts`). An admin can still raise one person's limit.

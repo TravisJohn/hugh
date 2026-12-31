@@ -9715,3 +9715,20 @@ staying in accounting and worries AI will replace them.
 
 Not checked: a real Ask reply with the new instructions, and mastery with a real account.
 Waiting on Travis: two or three sentences about their time in accounting.
+
+## Starting again: a new landing page (2026-12-31)
+
+Travis saw the meter and the shelf and said it wasn't how they wanted it: "Lets start again".
+The six existing apps are parked, not deleted, until the app itself is pinned down. The meter
+and the shelf stay on `feat/meter-shelf`; its migration 065 was never applied.
+
+- **The journey, in Travis's words:** where I am at, where I want to be, how. The visitor picks
+  one from each side, Boa answers each pick, and the four ways to learn change their examples to
+  match. Nothing picked is saved or sent, and there is no AI cost.
+- **The look:** half ledger paper, half yellow, with Boa on the join. Light, not the old dark app.
+- **New font:** Schibsted Grotesk replaces Fredoka, which Travis disliked.
+- **Honest wording:** the ways to learn are labelled as examples still being built.
+- Removed: `LevelWithYou`, `WaysToLearn` and the four screenshots of the old apps.
+
+Checked at four screen sizes with no sideways scroll. Not decided: where someone lands after they
+sign up. Today it is still the old six cards.

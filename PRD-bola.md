@@ -19,6 +19,10 @@ In Travis's words: "bunch of apps that is ever growing and understand that you a
 
 ## The front page
 
+> **Started again on 2026-12-31.** Travis asked for a fresh landing page built on a journey:
+> where I am at, where I want to be, and the different ways to get there. The table below
+> describes the page it replaced. The current one is `components/landing/Journey.tsx`.
+
 | Part | What it says or does |
 |---|---|
 | Opening | "Built for Accountants", Boa talking, and the headline **"Your job is changing. Let's learn it together."** One button: Start free |

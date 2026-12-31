@@ -81,11 +81,11 @@ export default function MascotBubble({ line, turn, ...playing }: Props) {
     >
       {line.tone === "think" ? (
         <>
-          <span className="absolute -bottom-5 left-[42%] h-4 w-4 rounded-full border-[3px] border-inherit bg-inherit sm:bottom-1/3 sm:-left-6" />
-          <span className="absolute -bottom-9 left-[40%] h-2.5 w-2.5 rounded-full border-2 border-inherit bg-inherit sm:bottom-1/4 sm:-left-10" />
+          <span className="absolute -bottom-5 left-[42%] h-4 w-4 rounded-full border-[3px] border-inherit bg-inherit" />
+          <span className="absolute -bottom-9 left-[40%] h-2.5 w-2.5 rounded-full border-2 border-inherit bg-inherit" />
         </>
       ) : (
-        <span className="absolute -bottom-[11px] left-1/2 h-5 w-5 -translate-x-1/2 rotate-45 border-b-[3px] border-r-[3px] border-solid border-inherit bg-inherit sm:bottom-auto sm:top-1/2 sm:-left-[11px] sm:-translate-y-1/2 sm:translate-x-0 sm:border-l-[3px] sm:border-r-0" />
+        <span className="absolute -bottom-[11px] left-1/2 h-5 w-5 -translate-x-1/2 rotate-45 border-b-[3px] border-r-[3px] border-solid border-inherit bg-inherit" />
       )}
       <div className="h-full w-full overflow-hidden rounded-[inherit]">
         <p ref={text} className={`w-max text-balance ${look.text} ${line.big ? BIG[line.tone] ?? "" : ""}`}>

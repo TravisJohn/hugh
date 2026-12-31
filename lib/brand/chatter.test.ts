@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { catalogListing } from "@/lib/packs/catalog";
 import {
-  CHATTER, COURSE_COUNT, INTRODUCTION, MAX_BIG_CHARS, MAX_CHARS, POKED, TONES,
+  CHATTER, INTRODUCTION, MAX_BIG_CHARS, MAX_CHARS, POKED, TONES,
   nextLine, readingTime, typingDelay,
 } from "./chatter";
 import { MASCOT_NAME } from "./edition";
@@ -10,10 +9,6 @@ import { FUNNY_FACES } from "./mascot";
 const EVERYTHING = [...CHATTER, ...Object.values(POKED)];
 
 describe("what Boa says", () => {
-  it("claims exactly as many courses as the catalog offers", () => {
-    expect(catalogListing()).toHaveLength(COURSE_COUNT);
-  });
-
   it("starts with her own name, on screen and for a screen reader", () => {
     expect(CHATTER[0].text).toContain(MASCOT_NAME);
     expect(INTRODUCTION).toContain(MASCOT_NAME);

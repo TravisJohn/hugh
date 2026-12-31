@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fredoka, Inter } from "next/font/google";
+import { Inter, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 import { EDITION } from "@/lib/brand/edition";
 import PomodoroProvider from "@/components/learn/PomodoroProvider";
@@ -9,15 +9,15 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-// Headings only: round and heavy, like the mascot's outline. Body text stays in
-// Inter, which keeps small text and numbers easy to read.
-const fredoka = Fredoka({
-  variable: "--font-fredoka",
+// Headings, and all of the front page: a sturdy newspaper face. Body text inside
+// the app stays in Inter, which keeps small text and numbers easy to read.
+const schibsted = Schibsted_Grotesk({
+  variable: "--font-schibsted",
   subsets: ["latin"],
 });
 
 const DESCRIPTION =
-  "A growing set of light learning apps for accountants who want to get comfortable with data and AI. Talk it through with Boa, on source-checked courses, and prove it in your own words.";
+  "Bola helps accountants make the move to data and AI. Tell Boa where you are and where you want to be, and find the way of learning that suits you.";
 
 export const metadata: Metadata = {
   title: `${EDITION.name}: learn data and AI by conversation`,
@@ -40,7 +40,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${fredoka.variable} h-full`}>
+    <html lang="en" className={`${inter.variable} ${schibsted.variable} h-full`}>
       <body className="h-full bg-[#0F172A] font-sans text-slate-100 antialiased">
         <PomodoroProvider>
           {children}
